@@ -15,6 +15,8 @@ from pathlib import Path
 
 import httpx
 
+from stock_report.ai import facts, records
+from stock_report.ai import render as render_mod
 from stock_report.config import DEFAULT_CACHE_DIR, DEFAULT_REPORT_DIR, HTTP_TIMEOUT, TAIPEI, finmind_token
 from stock_report.data.cache import FileCache
 from stock_report.data.finmind import FinMindClient
@@ -40,7 +42,7 @@ from stock_report.report.builder import (
     sector_status,
 )
 
-EXIT_OK, EXIT_ERROR, EXIT_UNSUPPORTED = 0, 1, 3
+EXIT_OK, EXIT_ERROR, EXIT_UNSUPPORTED, EXIT_ANALYSIS = 0, 1, 3, 4
 USER_AGENT = "stock-report/0.1"
 
 
@@ -63,6 +65,16 @@ def main(
     now: Callable[[], datetime] | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    # 子指令以第一個參數分派；不用 argparse 的 subparsers，以免和既有的位置參數 <代號> 衝突
+    if argv and argv[0] in ("render", "review"):
+        try:
+            if argv[0] == "render":
+                return _render_main(argv[1:])
+            return _review_main(argv[1:], http, now, sleep)
+        except Exception as exc:  # 未預期的錯誤：只輸出一行訊息，不印 stack trace
+            _err(f"未預期的錯誤：{type(exc).__name__}: {exc}")
+            return EXIT_ERROR
     args = build_parser().parse_args(argv)
     if args.debug:
         logging.basicConfig(level=logging.DEBUG, format="%(asctime)s.%(msecs)03d %(name)s %(message)s", datefmt="%H:%M:%S")
@@ -74,7 +86,7 @@ def main(
     now = now or (lambda: datetime.now(TAIPEI))
     owns_http = http is None
     if owns_http:
-        http = httpx.Client(timeout=HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True)
+        http = _http_client()
     try:
         return _run(args, http, now, sleep)
     except Exception as exc:  # 未預期的錯誤：只輸出一行訊息，不印 stack trace
@@ -117,11 +129,15 @@ def _run(args: argparse.Namespace, http: httpx.Client, now: Callable[[], datetim
     market = _market_data(twse, finmind, company, prices, started.date())
     inp = ReportInput(code, company, prices, results, started, listing_status=twse.listing_status, market=market)
     context = build_context(inp)
+    output = args.output or DEFAULT_REPORT_DIR / f"{code}_{context['base_date']}.html"
+    facts_path = facts.facts_path(output)
+    facts_text = facts.dumps(facts.build_facts(context, code, company.name, output.name, started))
+    context["facts_sha256"] = facts.sha256(facts_text)
     html = render(context)
 
-    output = args.output or DEFAULT_REPORT_DIR / f"{code}_{context['base_date']}.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding="utf-8")
+    facts_path.write_text(facts_text, encoding="utf-8")
 
     print(f"{code} {company.name}，報告基準日 {context['base_date']}")
     print("資料取得狀態：")
@@ -134,7 +150,62 @@ def _run(args: argparse.Namespace, http: httpx.Client, now: Callable[[], datetim
         print(f"  註：{note}")
     _print_market_summary(market)
     print(f"報告：{output}")
+    print(f"事實清單：{facts_path}")
     return EXIT_OK
+
+
+def _render_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="stock-report render", description="檢查 analysis.md 並合併成含 AI 段落的報告")
+    parser.add_argument("code", help="上市股票代號")
+    parser.add_argument("--analysis", type=Path, required=True, help="AI 寫的 analysis.md")
+    parser.add_argument("--report", type=Path, help="指定報告（預設 reports/ 中該代號最新的報告）")
+    parser.add_argument("--output", type=Path, help="輸出路徑（預設 <報告>_ai.html）")
+    args = parser.parse_args(argv)
+    try:
+        report = args.report or render_mod.find_report(args.code.strip(), DEFAULT_REPORT_DIR)
+        text = args.analysis.read_text(encoding="utf-8")
+        rendered = render_mod.render(report, text, args.output)
+    except render_mod.RenderError as exc:
+        _err(str(exc))
+        return EXIT_ERROR
+    except OSError as exc:
+        _err(f"無法讀取檔案：{exc}")
+        return EXIT_ERROR
+    if not rendered.result.ok:
+        print(f"analysis.md 未通過檢查，共 {len(rendered.result.issues)} 項：", file=sys.stderr)
+        for issue in rendered.result.issues:
+            print(f"  {issue}", file=sys.stderr)
+        return EXIT_ANALYSIS
+    print(f"報告：{rendered.output}")
+    try:
+        new = records.build_records(rendered.result.parsed, rendered.facts, rendered.output, records.now())
+        records.append(new)
+    except OSError as exc:
+        _err(f"報告已產生，但建議紀錄寫入失敗：{exc}")
+        return EXIT_ERROR
+    print(f"建議紀錄：{records.RECORDS_PATH}（新增 {len(new)} 筆）")
+    return EXIT_OK
+
+
+def _review_main(argv, http, now, sleep) -> int:
+    from stock_report.ai import review
+
+    parser = argparse.ArgumentParser(prog="stock-report review", description="評估到期的建議紀錄")
+    parser.add_argument("--code", help="只評估這個代號")
+    parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR, help="快取目錄（預設 .cache/）")
+    args = parser.parse_args(argv)
+    owns_http = http is None
+    if owns_http:
+        http = _http_client()
+    try:
+        return review.main(args, http, now, sleep)
+    finally:
+        if owns_http:
+            http.close()
+
+
+def _http_client() -> httpx.Client:
+    return httpx.Client(timeout=HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True)
 
 
 def _market_data(

@@ -329,3 +329,32 @@ def test_sector_skipped_reason_base_date_missing(tmp_path, capsys):
     text = capsys.readouterr().out
     assert "加權指數：成功" in text
     assert "類股指數（半導體類指數）：未取得（加權指數查無報告基準日）" in text
+
+
+# ---- add-ai-advisor ----
+
+
+def test_facts_written_next_to_report(tmp_path, capsys):
+    import json
+    import re
+
+    from stock_report.ai.facts import sha256
+
+    out = tmp_path / "a.html"
+    assert run(tmp_path, wide_net(), "2330", "--output", str(out)) == 0
+    facts_file = tmp_path / "a.facts.json"
+    assert facts_file.exists()
+    data = json.loads(facts_file.read_text())
+    assert data["schema_version"] == 1 and data["report"] == "a.html"
+    assert data["facts"]["ma.20"]["source"] == "臺灣證券交易所 STOCK_DAY"
+    html = out.read_text()
+    meta = re.search(r'<meta name="facts-sha256" content="([0-9a-f]{64})">', html).group(1)
+    assert meta == sha256(facts_file.read_text())
+    assert "<!--AI-SECTIONS-->" in html
+    assert f"事實清單：{facts_file}" in capsys.readouterr().out
+
+
+def test_default_facts_path(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert run(tmp_path, wide_net(), "2330") == 0
+    assert (tmp_path / "reports" / "2330_2026-12-04.facts.json").exists()

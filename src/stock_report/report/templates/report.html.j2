@@ -18,6 +18,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{% if facts_sha256 %}<meta name="facts-sha256" content="{{ facts_sha256 }}">{% endif %}
 <title>{{ code }} {{ company.name }} 個股報告 {{ base_date }}</title>
 <style>
 :root {
@@ -31,6 +32,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 16px; }
 h1 { font-size: 1.6rem; margin: .5rem 0; }
 h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; padding-bottom: .3rem; border-bottom: 2px solid var(--rule); }
 h3 { font-size: 1rem; margin: 1.2rem 0 .4rem; }
+.ai-badge { display: inline-block; background: #fff3cd; border: 1px solid #e0c36a; border-radius: 4px; padding: .1rem .5rem; font-size: .85rem; }
+.fact { font-weight: 600; } .fact-date { color: var(--muted); font-size: .75rem; }
 .disclaimer { background: var(--panel); border-left: 4px solid var(--muted); padding: .6rem .9rem; margin: 1rem 0; }
 .src { color: var(--muted); font-size: .85rem; margin: .4rem 0; }
 .note { color: var(--muted); font-size: .85rem; }
@@ -87,6 +90,7 @@ ol.formulas li { margin-bottom: .4rem; }
 <p class="src">公司簡稱與產業別來源：臺灣證券交易所 OpenAPI 上市公司基本資料，資料日期：{{ company.as_of or "—" }}</p>
 </section>
 
+<!--AI-SECTIONS-->
 <section data-section="price">
 <h2>價格與技術指標</h2>
 <p class="note">價格未經除權息還原；除權息前後的均線與指標會受影響。圖表為最近 {{ price.chart_days }} 個交易日。</p>

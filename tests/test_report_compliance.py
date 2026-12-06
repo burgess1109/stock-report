@@ -3,6 +3,7 @@ import re
 import pytest
 
 from report_helpers import sample_input
+from stock_report.ai.render import AI_DISCLAIMER
 from stock_report.report.builder import DISCLAIMER, build_context, render
 
 FORBIDDEN = ["支撐", "壓力", "買點", "賣點", "目標價", "停損", "建議買進", "建議賣出"]
@@ -24,8 +25,39 @@ def test_no_external_resources(html):
     assert not re.search(r"url\(", html, re.I)
 
 
+AI_SECTIONS = ("aishort", "ailong", "ainews")
+
+
+def data_block_text(html: str) -> str:
+    """資料區塊的文字：移除三個 AI 區塊與免責聲明（AI 段落另依 ai-analysis 的用語規則檢查）。"""
+    for sec in AI_SECTIONS:
+        html = re.sub(rf'<section data-section="{sec}">.*?</section>', "", html, flags=re.S)
+    return html.replace(DISCLAIMER, "").replace(AI_DISCLAIMER, "")
+
+
 def test_no_forbidden_words(html):
-    text = html.replace(DISCLAIMER, "")
+    text = data_block_text(html)
+    for word in FORBIDDEN:
+        assert word not in text, word
+
+
+def test_data_report_disclaimer(html):
+    assert html.count(DISCLAIMER) == 2
+
+
+def test_ai_sections_excluded_from_data_scan(tmp_path):
+    """render 後 AI 段落寫了「支撐」「壓力」，資料區塊的掃描不受影響，且資料區塊本身仍不含禁用詞。"""
+    from pathlib import Path
+
+    from conftest import FIXTURES
+    from stock_report.cli import main
+    from test_cli import run, wide_net
+
+    assert run(tmp_path, wide_net(), "2330") == 0
+    assert main(["render", "2330", "--analysis", str(FIXTURES / "ai" / "analysis_valid.md")]) == 0
+    html = Path("reports/2330_2026-12-04_ai.html").read_text()
+    assert "支撐" in html and "壓力" in html  # 在 AI 段落中
+    text = data_block_text(html)
     for word in FORBIDDEN:
         assert word not in text, word
 
