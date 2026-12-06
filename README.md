@@ -24,37 +24,47 @@ uv sync
 
 ## 使用
 
+在專案根目錄開啟 Claude Code，輸入：
+
+```
+/stock-report 2330
+```
+
+也可以直接說「幫我分析 2330」。AI 會依 `.claude/skills/stock-report/SKILL.md` 自動完成以下步驟，不需要自己執行任何指令：
+
+1. 執行 `uv run stock-report 2330`，產生資料報告 `reports/2330_<基準日>.html` 與事實清單 `reports/2330_<基準日>.facts.json`。
+2. 讀 facts.json，上網搜尋近期新聞、法說會與產業資訊。
+3. 寫分析 `reports/2330_<基準日>.analysis.md`。數字一律引用 facts.json 的代號，新聞只用來補充 facts.json 沒有的內容。
+4. 執行 `uv run stock-report render`，檢查分析的格式、代號引用、用語與新聞來源。沒通過就依錯誤修正，最多重試 3 次。
+5. 回報結果：
+   - `reports/2330_<基準日>_ai.html`：加上「AI 短期分析」「AI 長期建議」「新聞與事件」的報告。
+   - 對話中摘要短期與長期的方向、失效條件、適用期間與依據。
+   - `records/advice.jsonl` 新增短期、長期建議各一筆，供日後追蹤。
+
+### 追蹤過去的建議
+
+在 Claude Code 說「檢視過去的建議」，AI 會執行 `uv run stock-report review`：對適用期間已結束的建議，列出期間內是否觸發失效條件、方向是否與實際漲跌一致，並統計觸發率與方向一致率。
+
+`records/` 不進 git，因為可能透露個人關注的標的。
+
+## 命令列參考
+
+以下指令由 AI 在上述流程中自動執行，一般使用不需要手動操作；開發或除錯時可直接使用：
+
 ```sh
-uv run stock-report 2330
-uv run stock-report 2330 --output /tmp/2330.html
+uv run stock-report 2330                      # 只產生資料報告與 facts.json，不含 AI 段落
+uv run stock-report render 2330 --analysis reports/2330_2026-12-04.analysis.md
+uv run stock-report review [--code 2330]
 uv run stock-report --help
 ```
 
-- 預設輸出位置為 `reports/<代號>_<報告基準日>.html`。
-- 執行完會列出每個資料集的取得狀態。
-- 加上 `--debug` 會輸出每次對外請求的時間戳記。
-- 報告旁會另外輸出 `<報告檔名>.facts.json`：所有計算結果的清單，供 AI 段落引用。
-
-## AI 段落（render）與建議追蹤（review）
-
-AI 段落由 Claude Code 依 `.claude/skills/stock-report/SKILL.md` 的流程產生：讀 facts.json、搜尋新聞、寫 analysis.md，再交給 `render` 檢查與合併。
-
-```sh
-uv run stock-report render 2330 --analysis reports/2330_2026-12-04.analysis.md
-uv run stock-report review
-uv run stock-report review --code 2330
-```
-
-- **render**：
-  - 檢查 analysis.md 的格式、代號引用、用語與新聞來源，全部通過才產生 `reports/<代號>_<基準日>_ai.html`。原報告不變，也不重新抓資料。
-  - 未通過時列出所有問題，結束碼 4。
+- `stock-report <代號>`：
+  - 可加 `--output <路徑>` 指定輸出位置，`--debug` 輸出每次對外請求的時間戳記。
+  - 執行完會列出每個資料集的取得狀態。
+- `render`：
+  - 全部檢查通過才產生 `_ai.html`；原報告不變，也不重新抓資料。
   - 規則見 `openspec/specs/ai-analysis/spec.md`。
-- **建議紀錄**：
-  - render 成功時，短期與長期建議各寫一筆到 `records/advice.jsonl`。
-  - `records/` 不進 git，因為可能透露個人關注的標的。
-- **review**：
-  - 對適用期間已結束的建議，列出期間內是否觸發失效條件、方向是否與實際漲跌一致，並統計觸發率與方向一致率。
-  - 只讀取紀錄，不修改紀錄。
+- `review`：只讀取紀錄，不修改紀錄。
 
 結束碼：
 
