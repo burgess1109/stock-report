@@ -172,6 +172,33 @@ ol.formulas li { margin-bottom: .4rem; }
 {{ src(price_source) }}
 </section>
 
+<section data-section="market">
+<h2>大盤與類股比較</h2>
+{% set s = market %}
+{% if not s.available %}
+<div class="unavailable"><p><strong>無法取得：{{ s.reason }}</strong></p></div>
+{% else %}
+<p class="note">所屬類股：{% if s.sector_name %}{{ s.sector_name }}{% else %}{{ s.no_sector_note }}，以下只和大盤比較{% endif %}。價格與指數一律未還原；交易日以加權指數為準。</p>
+<div class="table-wrap"><table>
+<tr><th>期間</th><th>起算日</th><th>個股</th><th>加權指數</th>{% if s.sector_name %}<th>{{ s.sector_name }}</th>{% endif %}<th>相對大盤（百分點）</th>{% if s.sector_name %}<th>相對類股（百分點）</th>{% endif %}</tr>
+{% for r in s.rows %}
+<tr><td>{{ r.days }} 日</td><td>{{ r.target_date or "—" }}</td>
+<td class="{{ r.stock | dir }}">{{ r.stock | cell(2, "%", True) }}</td>
+<td class="{{ r.market | dir }}">{{ r.market | cell(2, "%", True) }}</td>
+{% if s.sector_name %}<td class="{{ r.sector | dir }}">{{ r.sector | cell(2, "%", True) }}</td>{% endif %}
+<td class="{{ r.vs_market | dir }}">{{ r.vs_market | cell(2, "", True) }}</td>
+{% if s.sector_name %}<td class="{{ r.vs_sector | dir }}">{{ r.vs_sector | cell(2, "", True) }}</td>{% endif %}</tr>
+{% endfor %}
+</table></div>
+{% for r in s.rows if r.notes %}<p class="note">{{ r.days }} 日：{{ r.notes | join("；") }}。</p>{% endfor %}
+{% for n in s.taiex_notes %}<p class="note">{{ n }}。</p>{% endfor %}
+<p class="note">區間漲跌幅 =（報告基準日收盤 − 起算日收盤）÷ 起算日收盤 × 100；相對差距 = 個股漲跌幅 − 指數漲跌幅。</p>
+<h3>加權指數（最近 {{ s.chart_days }} 個交易日）</h3>
+{{ s.chart | safe }}
+{% endif %}
+{% for src_block in s.sources %}{{ src(src_block) }}{% endfor %}
+</section>
+
 <section data-section="institutional">
 <h2>三大法人</h2>
 {% set s = institutional %}
@@ -381,6 +408,38 @@ ol.formulas li { margin-bottom: .4rem; }
 <p class="note">數值直接採用資料來源提供的本益比、股價淨值比、殖利率，算法由資料來源定義。百分位 = 區間內小於或等於最新值的交易日數 ÷ 有效交易日數 × 100。</p>
 {% endif %}
 {{ src(s.source) }}
+</section>
+
+<section data-section="peers">
+<h2>同業比較</h2>
+{% set s = peers %}
+{% macro item(row, key, value) %}{% if key in row.unavailable %}無法取得：{{ row.unavailable[key] }}{% elif key in row.missing %}—（{{ row.missing[key] }}）{% else %}{{ value }}{% endif %}{% endmacro %}
+{% if not s.available %}
+<div class="unavailable"><p><strong>無法取得：{{ s.reason }}</strong></p></div>
+{% else %}
+<p class="note">{{ s.note }}。依推估市值取前 5 家，不含本股。</p>
+{% if not s.has_peers %}<p class="note">此產業別沒有其他上市公司。</p>{% endif %}
+<div class="table-wrap"><table>
+<tr><th>公司</th><th>推估市值（億元）</th><th>近 4 季毛利率</th><th>近 4 季營業利益率</th><th>近 4 季 ROE</th><th>本益比</th><th>股價淨值比</th><th>月營收年增率</th></tr>
+{% for r in s.rows %}
+<tr>{% if r.is_self %}<td><strong>{{ r.code }} {{ r.name }}（本股）</strong></td>{% else %}<td>{{ r.code }} {{ r.name }}</td>{% endif %}
+<td>{{ est(r.market_cap | yi, s.formula) }}</td>
+<td>{{ item(r, "gross_margin", r.gross_margin | cell(2, "%")) }}{% if r.ttm_end %} <span class="note">{{ r.ttm_end | ql }}</span>{% endif %}</td>
+<td>{{ item(r, "operating_margin", r.operating_margin | cell(2, "%")) }}{% if r.ttm_end %} <span class="note">{{ r.ttm_end | ql }}</span>{% endif %}</td>
+<td>{{ item(r, "roe", r.roe | cell(2, "%")) }}{% if r.ttm_end %} <span class="note">{{ r.ttm_end | ql }}</span>{% endif %}</td>
+<td>{{ item(r, "per", r.per | cell(2)) }}{% if r.per_date %} <span class="note">{{ r.per_date }}</span>{% endif %}</td>
+<td>{{ item(r, "pbr", r.pbr | cell(2)) }}{% if r.per_date %} <span class="note">{{ r.per_date }}</span>{% endif %}</td>
+<td class="{{ r.revenue_yoy | dir }}">{{ item(r, "revenue_yoy", r.revenue_yoy | cell(2, "%", True)) }}{% if r.revenue_month %} <span class="note">{{ r.revenue_month[0] }}-{{ "%02d" % r.revenue_month[1] }}</span>{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">推估算法：{{ s.formula }}（收盤價日期 {{ s.closes_date or "—" }}；已發行普通股數出表日期 {{ s.listing_date or "—" }}）。各公司的資料日期標在數值旁，不強行對齊。</p>
+{% if s.has_na %}<p class="note">表中「不適用」：{{ s.na_reason }}。</p>{% endif %}
+{% if s.no_close %}<p class="note">{{ s.no_close }} 家因當日無收盤價未列入排名。</p>{% endif %}
+{% if s.no_shares %}<p class="note">{{ s.no_shares }} 家因已發行普通股數缺值未列入排名。</p>{% endif %}
+{% endif %}
+{% for src_block in s.sources %}{{ src(src_block) }}{% endfor %}
+{% if s.available %}<p class="src">已發行普通股數來源：臺灣證券交易所 OpenAPI 上市公司基本資料，資料日期：{{ s.listing_date or "—" }}</p>
+<p class="src">比較項目來源：FinMind {{ s.finmind_datasets | join("、") }}（各公司的資料日期見表格）</p>{% endif %}
 </section>
 
 <section data-section="dividend">

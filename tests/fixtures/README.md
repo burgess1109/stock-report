@@ -24,6 +24,21 @@
 - **裁減**：財報三表只保留 `stock_report.data.finmind.STATEMENT_TYPES` 列出的 `type`，其他科目在錄製時就刪除，以控制檔案大小。所以這些 fixture 不是原始回應的完整內容。
 - **2881 缺少的科目**：損益表只有 `Revenue`、`IncomeAfterTax`、`EquityAttributableToOwnersOfParent`、`EPS`；資產負債表沒有流動資產、流動負債、存貨、應收帳款；現金流量表沒有 `PropertyAndPlantAndEquipment`。這些科目在原始回應中就不存在，不是裁減造成的。
 
+### 加權指數、類股指數、全市場收盤行情（add-market-context）
+
+由 `scripts/record_fixtures.py market` 於 2026-12-06 錄製。
+
+| 檔案 | 內容 |
+| --- | --- |
+| `twse/taiex_202605.json` ～ `taiex_202612.json` | 加權指數 `MI_5MINS_HIST` 原始回應，共 8 個月份；2026-05 於取得範圍改為往前 7 個月後補錄 |
+| `twse/mi_index_20261204.json` 等 5 個檔案 | 類股指數 `MI_INDEX`（`type=IND`）；日期為 2026-12-04 往前第 0、5、20、60、120 個交易日：2026-12-04、11-27、11-06、09-04、06-10 |
+| `twse/stock_day_all_24_17.json` | 全市場當日收盤行情 `STOCK_DAY_ALL`，資料日期 1151204（2026-12-04） |
+| `twse/listing_24_17.json` | 上市公司清單 |
+
+- **裁減**：
+  - `mi_index_*.json` 只保留標題含「價格指數(臺灣證券交易所)」的那張表，其餘表格（臺灣指數公司、跨市場、報酬指數等）在錄製時刪除。
+  - `stock_day_all_24_17.json` 與 `listing_24_17.json` 只保留產業別 24（半導體業）與 17（金融保險業）的 127 家公司。清單只保留測試需要的欄位。
+
 ## 手寫資料（synthetic）
 
 - `twse/stock_day_synthetic_note.json`：找不到含註記 `**` 的真實月份，所以改寫 2330 的 2026-11 資料，在第一列加上 `**`。

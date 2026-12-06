@@ -206,3 +206,126 @@ def test_summary_lists_extended_datasets(tmp_path, capsys):
     text = capsys.readouterr().out
     for name in ("損益表", "資產負債表", "現金流量表", "外資持股", "融券與借券賣出餘額"):
         assert f"{name}：成功（來自網路）" in text
+
+
+# ---- add-market-context ----
+
+
+def wide_net() -> FakeNet:
+    """上市公司清單換成產業別 24、17 共 127 家，讓 2330 有 5 家同業可選。"""
+    from twse_helpers import load_fixture
+
+    net = FakeNet()
+    net.twse.listing = load_fixture("listing_24_17.json")
+    return net
+
+
+def finmind_codes(net: FakeNet) -> list[str]:
+    return [r.url.params["data_id"] for r in net.finmind.requests]
+
+
+def test_market_and_peer_request_order(tmp_path, capsys):
+    net = wide_net()
+    assert run(tmp_path, net, "2330", "--output", str(tmp_path / "r.html")) == 0
+    codes = finmind_codes(net)
+    assert codes[:10] == ["2330"] * 10
+    peers = codes[10:]
+    assert len(peers) == 20 and "2330" not in peers  # 5 家 × 4 個資料集
+    order = net.twse.paths()
+    assert order.index("STOCK_DAY_ALL") > max(i for i, p in enumerate(order) if p in ("MI_5MINS_HIST", "MI_INDEX"))
+    text = capsys.readouterr().out
+    assert "加權指數：成功" in text and "類股指數（半導體類指數）：成功" in text
+    assert "同業資料取得狀態：" in text
+
+
+def test_peer_quota_exhausted_midway(tmp_path, capsys):
+    net = wide_net()
+    orig = net.finmind.handler
+    seen = {"peer": 0}
+
+    def handler(request):
+        if request.url.params["data_id"] != "2330":
+            seen["peer"] += 1
+            if seen["peer"] > 4:  # 第 2 家同業的第一個請求起額度用完
+                net.finmind.requests.append(request)
+                status, body = error("error_quota_synthetic.json")
+                return httpx.Response(status, json=body)
+        return orig(request)
+
+    net.finmind.handler = handler
+    out = tmp_path / "r.html"
+    assert run(tmp_path, net, "2330", "--output", str(out)) == 0
+    text = capsys.readouterr().out
+    lines = [l for l in text.split("同業資料取得狀態：")[1].splitlines() if l.strip().startswith(("2", "3"))]
+    assert lines[0].endswith("：成功")
+    assert all("FinMind 請求額度已用完" in l for l in lines[1:5])
+    assert seen["peer"] == 5  # 額度用完後不再發出請求
+    assert "損益表：成功" in text  # 本股不受影響
+
+
+def test_closes_unavailable_no_peer_requests(tmp_path, capsys):
+    net = wide_net()
+    orig = net.twse.handler
+
+    def handler(request):
+        if request.url.path.endswith("STOCK_DAY_ALL"):
+            net.twse.requests.append(request)
+            raise httpx.ConnectError("boom", request=request)
+        return orig(request)
+
+    net.twse.handler = handler
+    assert run(tmp_path, net, "2330", "--output", str(tmp_path / "r.html")) == 0
+    assert finmind_codes(net) == ["2330"] * 10
+    assert "全市場收盤行情：無法取得：連線失敗" in capsys.readouterr().out
+
+
+def test_taiex_failure_exit_0(tmp_path, capsys):
+    net = wide_net()
+    orig = net.twse.handler
+
+    def handler(request):
+        if request.url.path.endswith("MI_5MINS_HIST"):
+            net.twse.requests.append(request)
+            raise httpx.ConnectError("boom", request=request)
+        return orig(request)
+
+    net.twse.handler = handler
+    assert run(tmp_path, net, "2330", "--output", str(tmp_path / "r.html")) == 0
+    assert "加權指數：無法取得：連線失敗" in capsys.readouterr().out
+
+
+def test_market_rerun_no_requests(tmp_path):
+    net = wide_net()
+    out = str(tmp_path / "r.html")
+    run(tmp_path, net, "2330", "--output", out)
+    n = net.count()
+    assert run(tmp_path, net, "2330", "--output", out) == 0
+    assert net.count() == n
+
+
+def test_market_short_rows_still_exit_0(tmp_path, capsys):
+    from twse_helpers import load_fixture
+
+    net = wide_net()
+    bad = load_fixture("taiex_202612.json")
+    bad["data"][0] = bad["data"][0][:2]
+    net.twse.status_override["taiex_202612"] = bad
+    out = tmp_path / "r.html"
+    assert run(tmp_path, net, "2330", "--output", str(out)) == 0
+    text = capsys.readouterr().out
+    assert "加權指數：無法取得" in text and "欄位數不足" in text
+    assert "類股指數（半導體類指數）：未取得（加權指數無法取得）" in text
+    assert out.exists()
+
+
+def test_sector_skipped_reason_base_date_missing(tmp_path, capsys):
+    from twse_helpers import load_fixture
+
+    net = wide_net()
+    body = load_fixture("taiex_202612.json")
+    body["data"] = [r for r in body["data"] if r[0] != "115/12/04"]  # 加權指數尚無報告基準日
+    net.twse.status_override["taiex_202612"] = body
+    assert run(tmp_path, net, "2330", "--output", str(tmp_path / "r.html")) == 0
+    text = capsys.readouterr().out
+    assert "加權指數：成功" in text
+    assert "類股指數（半導體類指數）：未取得（加權指數查無報告基準日）" in text

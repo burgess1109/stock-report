@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 import pandas as pd
 
@@ -10,8 +11,8 @@ from stock_report.data.finmind import INSTITUTIONAL, PER
 from stock_report.report.builder import DISCLAIMER, build_context, render
 
 SECTIONS = [
-    "title", "basic", "price", "reference", "institutional", "foreign", "margin", "sbl", "revenue", "financial",
-    "valuation", "dividend", "appendix",
+    "title", "basic", "price", "reference", "market", "institutional", "foreign", "margin", "sbl", "revenue",
+    "financial", "valuation", "peers", "dividend", "appendix",
 ]
 
 
@@ -31,7 +32,7 @@ def test_sections_in_order(html):
     assert found == SECTIONS
 
 
-@pytest.mark.parametrize("name", SECTIONS[1:12])
+@pytest.mark.parametrize("name", SECTIONS[1:14])
 def test_each_data_section_has_source_line(html, name):
     assert 'class="src">來源：' in section(html, name)
 
@@ -278,3 +279,99 @@ def test_appendix_single_valuation_entry(html_2408):
 
 def test_sbl_rounding_note(html_2408):
     assert "可能差 1 張" in section(html_2408, "sbl")
+
+
+
+# ---- add-market-context ----
+
+
+def test_market_section(html_2408):
+    s = section(html_2408, "market")
+    assert "所屬類股：半導體類指數" in s
+    for d in ("2026-11-27", "2026-11-06", "2026-09-04", "2026-06-10"):
+        assert d in s
+    assert "<svg" in s and "相對類股（百分點）" in s
+    assert "來源：臺灣證券交易所 MI_5MINS_HIST" in s and "來源：臺灣證券交易所 MI_INDEX" in s
+
+
+def test_market_section_tdr_no_sector():
+    from stock_report.data.twse import ListedCompany
+
+    tdr = ListedCompany("9105", "泰金寶-DR", "產業別代碼 91", None, date(2026, 12, 4), "91", 1_000_000)
+    html = render(build_context(sample_input(company=tdr)))
+    s = section(html, "market")
+    assert "此產業別無對應類股指數" in s
+    assert "相對類股" not in s and "相對大盤（百分點）" in s
+
+
+def test_market_section_base_date_missing():
+    from report_helpers import NANYA
+
+    inp = sample_input(company=NANYA)
+    taiex = inp.market.taiex
+    taiex.frame = taiex.frame[taiex.frame["date"] != date(2026, 12, 4)]
+    s = section(render(build_context(inp)), "market")
+    assert "無法取得：加權指數查無報告基準日" in s
+    assert "<h2>大盤與類股比較</h2>" in s
+
+
+def test_peer_section(html_2408):
+    from stock_report.metrics import peers
+
+    s = section(html_2408, "peers")
+    rows = re.findall(r"<tr>(.*?)</tr>", s, re.S)
+    assert "（本股）" in rows[1] and "2408 南亞科" in rows[1]
+    assert len(rows) == 1 + 1 + 5  # 表頭、本股、5 家同業
+    assert f'title="{peers.MARKET_CAP_FORMULA}"' in s
+    assert peers.PEER_NOTE in s
+    assert "1 家因當日無收盤價未列入排名" in s
+    assert "2026 Q3" in s and "2026-10" in s  # 各項目附資料日期
+
+
+def test_peer_section_financial_na(html_2881):
+    s = section(html_2881, "peers")
+    assert "不適用" in s and "表中「不適用」：金融保險業財報結構不同" in s
+
+
+def test_both_market_sections_unavailable():
+    from report_helpers import NANYA
+    from stock_report.data.models import DatasetResult, DatasetStatus
+    from stock_report.report.builder import MarketData
+
+    inp = sample_input(company=NANYA)
+    inp.market = MarketData(
+        taiex=DatasetResult.unavailable("加權指數", DatasetStatus.UNAVAILABLE_ERROR, "x", "連線失敗：ConnectError"),
+        closes=DatasetResult.unavailable("全市場收盤行情", DatasetStatus.UNAVAILABLE_ERROR, "y", "連線失敗：ConnectError"),
+    )
+    html = render(build_context(inp))
+    assert re.findall(r'<section data-section="([a-z]+)">', html) == SECTIONS
+    assert "無法取得：連線失敗" in section(html, "market")
+    assert "無法取得：無法推估市值（連線失敗" in section(html, "peers")
+
+
+def test_appendix_market_formulas(html_2408):
+    s = section(html_2408, "appendix")
+    for text in ("<strong>交易日</strong>", "<strong>區間漲跌幅</strong>", "<strong>相對大盤、相對類股</strong>",
+                 "<strong>推估市值</strong>", "<strong>同業挑選</strong>", "加權指數", "全市場收盤行情", "類股指數（半導體類指數）"):
+        assert text in s
+
+
+def test_sector_status_all_and_partial():
+    from stock_report.data.models import SourceMeta
+    from stock_report.data.twse import SectorCloses
+    from stock_report.report.builder import sector_status
+
+    d1, d2 = date(2026, 12, 4), date(2026, 11, 27)
+    all_bad = SectorCloses("半導體類指數", {d1: None, d2: None}, {d1: "連線失敗：X", d2: "連線失敗：X"}, SourceMeta("s"))
+    assert sector_status(all_bad) == "無法取得：連線失敗：X"
+    part = SectorCloses("半導體類指數", {d1: 1.0, d2: None}, {d2: "連線失敗：X"}, SourceMeta("s"))
+    assert sector_status(part) == "部分取得：1 個日期無法取得"
+
+
+def test_taiex_notes_rendered():
+    from report_helpers import NANYA
+
+    inp = sample_input(company=NANYA)
+    inp.market.taiex.meta.notes = ["2026-05 及更早月份的加權指數無法取得：系統忙碌"]
+    s = section(render(build_context(inp)), "market")
+    assert "2026-05 及更早月份的加權指數無法取得" in s

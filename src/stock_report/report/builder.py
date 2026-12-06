@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -11,10 +11,10 @@ import pandas as pd
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from stock_report.data import finmind as fm
-from stock_report.data.models import DatasetResult
-from stock_report.data.twse import LISTING_SOURCE, ListedCompany
+from stock_report.data.models import DatasetResult, SourceMeta, success_text
+from stock_report.data.twse import LISTING_SOURCE, ListedCompany, SectorCloses
 from stock_report.dates import years_before
-from stock_report.metrics import chips, financial_statements, fundamentals, technical
+from stock_report.metrics import chips, financial_statements, fundamentals, market_context, peers, technical
 from stock_report.numbers import to_float
 from stock_report.report import charts
 
@@ -65,6 +65,14 @@ FORMULAS = [
     ("存貨與應收帳款", "季增率 =（本季末 − 上一季末）÷ 上一季末 × 100；年增率 =（本季末 − 4 季前季末）÷ 4 季前季末 × 100"),
     ("期末現金核對", "現金流量表期末現金與資產負債表現金及約當現金差額超過 1,000 元時揭露；比率計算採用資產負債表數值"),
     ("金融保險業", "毛利率、營業利益率、流動比率、存貨、應收帳款與各項現金流指標" + financial_statements.FINANCIAL_NA_REASON),
+    ("交易日", "以加權指數月資料中有收盤指數的日期為準；往前第 N 個交易日 = 自報告基準日往前數第 N 個有收盤指數的日期（N = 5、20、60、120）"),
+    ("區間漲跌幅", "（報告基準日收盤 − 往前第 N 個交易日收盤）÷ 往前第 N 個交易日收盤 × 100；個股取未還原收盤價，該日無成交時取之前最近一個有成交的收盤；"
+     "大盤與類股取價格指數收盤"),
+    ("相對大盤、相對類股", "相對大盤（百分點）= 個股區間漲跌幅 − 大盤區間漲跌幅；相對類股（百分點）= 個股區間漲跌幅 − 類股區間漲跌幅；以四捨五入後的漲跌幅相減"),
+    ("類股對照", "依證交所產業別代碼對應類股指數，不使用電子工業類、化學生技醫療類等合併類別；無對應類股的產業別只和大盤比較"),
+    ("推估市值", peers.MARKET_CAP_FORMULA),
+    ("同業挑選", "同一產業別的其他上市公司，依推估市值由大到小取前 5 家，市值相同時依代號；無收盤價或無已發行股數者不參與排名。"
+     "比較項目沿用本股的公式：近 4 季毛利率、營業利益率、ROE，最新本益比、股價淨值比，最新月營收年增率"),
 ]
 
 
@@ -99,6 +107,26 @@ def _missing_ma(n: int, available: int) -> str:
 
 
 @dataclass
+class PeerData:
+    candidate: peers.Candidate
+    results: dict[str, DatasetResult]
+
+
+@dataclass
+class MarketData:
+    """大盤與類股、同業比較所需的資料；未取得的部分為 None。"""
+
+    taiex: DatasetResult | None = None
+    sector_name: str | None = None
+    sector: SectorCloses | None = None
+    sector_skipped: str | None = None  # 有對應類股卻沒有請求類股指數的原因
+    closes: DatasetResult | None = None  # 全市場當日收盤行情
+    candidates: peers.Candidates | None = None
+    self_candidate: peers.Candidate | None = None
+    peers: list[PeerData] = field(default_factory=list)
+
+
+@dataclass
 class ReportInput:
     code: str
     company: ListedCompany
@@ -106,6 +134,7 @@ class ReportInput:
     finmind: dict[str, DatasetResult]
     now: datetime
     listing_status: str = "成功"
+    market: MarketData | None = None
 
 
 def _price_section(inp: ReportInput, daily: pd.DataFrame) -> dict:
@@ -306,6 +335,88 @@ def _financial_section(inp: ReportInput) -> dict:
     }
 
 
+def _meta_block(source: str, meta: SourceMeta, ok: bool, reason: str | None = None) -> dict:
+    """非 DatasetResult 的資料（例如類股指數）的來源列。"""
+    return {
+        "ok": ok, "source": source, "latest_date": meta.latest_date, "date_label": None, "reason": reason, "raw": None,
+        "stale": success_text(meta.from_cache, meta.fetched_at, meta.stale_reason) if meta.stale_reason else None,
+    }
+
+
+def _market_section(inp: ReportInput, daily: pd.DataFrame) -> dict:
+    m = inp.market
+    if m is None or m.taiex is None:
+        return {"available": False, "reason": "未取得", "sources": []}
+    out = {"sources": [source_block(m.taiex)], "sector_name": m.sector_name, "no_sector_note": market_context.NO_SECTOR_NOTE}
+    if not m.taiex.ok:
+        return {**out, "available": False, "reason": m.taiex.reason}
+    base_date = report_base_date(inp.prices)
+    ctx = market_context.period_returns(daily, m.taiex.frame, m.sector, base_date)
+    if ctx is None:
+        return {**out, "available": False, "reason": "加權指數查無報告基準日"}
+    if m.sector is not None:
+        got_any = any(v is not None for v in m.sector.closes.values())
+        reason = None if got_any else next(iter(m.sector.reasons.values()), "查無資料")
+        out["sources"].append(_meta_block(m.sector.meta.source, m.sector.meta, got_any, reason))
+    out["taiex_notes"] = m.taiex.meta.notes
+    window = m.taiex.frame[m.taiex.frame["date"] <= base_date].tail(CHART_DAYS)
+    lo, hi = float(window["close"].min()), float(window["close"].max())
+    pad = (hi - lo) * 0.05 or 1.0
+    out.update(
+        available=True,
+        rows=ctx.rows,
+        chart=charts.lines(window["date"].tolist(), {"加權指數": (window["close"], "--line1")}, lo - pad, hi + pad, "加權指數", every=20),
+        chart_days=len(window),
+    )
+    return out
+
+
+def _peer_section(inp: ReportInput) -> dict:
+    m = inp.market
+    out = {"note": peers.PEER_NOTE, "formula": peers.MARKET_CAP_FORMULA, "sources": []}
+    if m is None or m.closes is None:
+        return {**out, "available": False, "reason": "未取得"}
+    out["sources"].append(source_block(m.closes))
+    if not m.closes.ok:
+        return {**out, "available": False, "reason": f"無法推估市值（{m.closes.reason}）"}
+    rows = [peers.peer_row(m.self_candidate, _self_results(inp), inp.company.is_financial, is_self=True)]
+    # 同業與本股同一產業別，是否為金融保險業必然相同
+    rows += [peers.peer_row(p.candidate, p.results, inp.company.is_financial) for p in m.peers]
+    return {
+        **out,
+        "available": True,
+        "rows": rows,
+        "has_peers": bool(m.peers),
+        "no_close": m.candidates.no_close,
+        "no_shares": m.candidates.no_shares,
+        "closes_date": m.closes.meta.latest_date,
+        "listing_date": inp.company.as_of,
+        "na_reason": "金融保險業財報結構不同",
+        "has_na": any(r.gross_margin is financial_statements.NOT_APPLICABLE for r in rows),
+        "finmind_datasets": list(fm.PEER_DATASETS),
+    }
+
+
+def sector_status(sec: SectorCloses) -> str:
+    """類股指數的狀態：全部日期失敗為無法取得，部分失敗為部分取得。"""
+    failed = len(sec.reasons)
+    if failed and failed == len(sec.closes):
+        return f"無法取得：{next(iter(sec.reasons.values()))}"
+    if failed:
+        return f"部分取得：{failed} 個日期無法取得"
+    return success_text(sec.meta.from_cache, sec.meta.fetched_at, sec.meta.stale_reason)
+
+
+def report_base_date(prices: DatasetResult) -> date:
+    """報告基準日：最近一個有成交（收盤價非缺值）的交易日。CLI 與報告共用，避免兩邊算出不同日期。"""
+    return technical.prepare(prices.frame)["date"].iloc[-1]
+
+
+def _self_results(inp: ReportInput) -> dict[str, DatasetResult]:
+    """本股的比較項目沿用本股已取得的資料，不另外請求。"""
+    return {ds: inp.finmind[ds] for ds in fm.PEER_DATASETS}
+
+
 def _dividend_section(result: DatasetResult) -> dict:
     out = {"source": source_block(result)}
     if not result.ok or result.frame.empty:
@@ -321,18 +432,28 @@ def build_context(inp: ReportInput) -> dict:
         {"name": "上市公司清單", "source": LISTING_SOURCE, "latest_date": inp.company.as_of, "fetched_at": None,
          "start": None, "end": None, "status": inp.listing_status},
     ]
-    for res in [inp.prices, *inp.finmind.values()]:
+    extra = []
+    if inp.market is not None:
+        extra = [r for r in (inp.market.taiex, inp.market.closes) if r is not None]
+    for res in [inp.prices, *inp.finmind.values(), *extra]:
         datasets.append(
             {"name": res.name, "source": res.meta.source, "latest_date": res.meta.latest_date,
              "fetched_at": res.meta.fetched_at, "start": res.meta.start_date, "end": res.meta.end_date,
              "status": res.status_text}
+        )
+    if inp.market is not None and inp.market.sector is not None:
+        sec = inp.market.sector
+        status = sector_status(sec)
+        datasets.append(
+            {"name": f"類股指數（{sec.index_name}）", "source": sec.meta.source, "latest_date": sec.meta.latest_date,
+             "fetched_at": sec.meta.fetched_at, "start": sec.meta.start_date, "end": sec.meta.end_date, "status": status}
         )
     return {
         "disclaimer": DISCLAIMER,
         "code": inp.code,
         "company": inp.company,
         "generated_at": inp.now,
-        "base_date": last["date"],
+        "base_date": report_base_date(inp.prices),
         "basic": {
             "close": float(last["close"]),
             "change": to_float(last["change"]),
@@ -353,6 +474,8 @@ def build_context(inp: ReportInput) -> dict:
         "foreign": _foreign_section(inp.finmind[fm.SHAREHOLDING], inp.company),
         "sbl": _sbl_section(inp.finmind[fm.SHORT_SALE], inp.company),
         "financial": _financial_section(inp),
+        "market": _market_section(inp, daily),
+        "peers": _peer_section(inp),
         "datasets": datasets,
         "formulas": FORMULAS,
         "amount_formula": chips.AMOUNT_FORMULA,

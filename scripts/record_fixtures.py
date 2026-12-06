@@ -1,6 +1,6 @@
 """一次性錄製測試用的真實回應，存到 tests/fixtures/。
 
-用法：uv run python scripts/record_fixtures.py [twse|finmind|fundamentals|all]
+用法：uv run python scripts/record_fixtures.py [twse|finmind|fundamentals|market|all]
 
 會連網；遵守證交所 3 秒請求間隔。token 只放在 header，不會寫進 fixture。
 """
@@ -19,6 +19,10 @@ from stock_report.data.finmind import BALANCE, CASH_FLOW, INCOME, SHAREHOLDING, 
 from stock_report.data.http import send
 from stock_report.data.throttle import Throttle
 from stock_report.data.twse import LISTING_URL as LISTING
+from stock_report.data.twse import MI_INDEX_URL as MI_INDEX
+from stock_report.data.twse import PRICE_INDEX_TABLE as PRICE_TABLE
+from stock_report.data.twse import STOCK_DAY_ALL_URL as STOCK_DAY_ALL
+from stock_report.data.twse import TAIEX_URL as TAIEX
 from stock_report.data.twse import STOCK_DAY_URL as STOCK_DAY
 
 ROOT = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
@@ -95,6 +99,32 @@ def record_fundamentals() -> None:
         print(" ", dataset, code, len(body.get("data") or []))
 
 
+def record_market() -> None:
+    """加權指數 8 個月份、以加權指數為日曆往前第 0/5/20/60/120 個交易日的類股指數、產業別 24 與 17 的全市場收盤行情與清單。"""
+    from stock_report.data.twse import roc_to_date
+
+    dates = []
+    for ym in ("202605", "202606", "202607", "202608", "202609", "202610", "202611", "202612"):
+        body = get(TAIEX, {"date": f"{ym}01", "response": "json"}).json()
+        save(f"twse/taiex_{ym}.json", body)
+        dates += [roc_to_date(row[0]) for row in body.get("data") or []]
+    dates = sorted(d for d in dates if d.isoformat() <= "2026-12-04")[::-1]
+    for n in (0, 5, 20, 60, 120):
+        d = dates[n]
+        body = get(MI_INDEX, {"date": d.strftime("%Y%m%d"), "type": "IND", "response": "json"}).json()
+        # 只保留價格指數(臺灣證券交易所)那張表，控制 fixture 大小
+        body["tables"] = [t for t in body.get("tables") or [] if PRICE_TABLE in (t.get("title") or "")]
+        save(f"twse/mi_index_{d:%Y%m%d}.json", body)
+        print(f"  第 {n} 個交易日 {d}")
+    listing = get(LISTING).json()
+    keep = {row["公司代號"] for row in listing if row.get("產業別") in ("24", "17")}
+    fields = ["出表日期", "公司代號", "公司名稱", "公司簡稱", "產業別", "上市日期", "已發行普通股數或TDR原股發行股數"]
+    save("twse/listing_24_17.json", [{k: row.get(k) for k in fields} for row in listing if row["公司代號"] in keep])
+    all_ = get(STOCK_DAY_ALL).json()
+    save("twse/stock_day_all_24_17.json", [row for row in all_ if row.get("Code") in keep])
+    print(f"  產業別 24、17 共 {len(keep)} 家")
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     if which in ("twse", "all"):
@@ -103,3 +133,5 @@ if __name__ == "__main__":
         record_finmind()
     if which in ("fundamentals", "all"):
         record_fundamentals()
+    if which in ("market", "all"):
+        record_market()

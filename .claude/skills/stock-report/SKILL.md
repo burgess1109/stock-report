@@ -1,6 +1,6 @@
 ---
 name: stock-report
-description: 輸入上市股票代號，產生個股分析報告（HTML）。使用者要看某檔上市股票的價格、技術指標、三大法人、外資持股、融資融券、借券賣出、月營收、財務報表（獲利能力、ROE、財務結構、現金流）、估值（近 3 年與近 10 年）或股利整理時使用。
+description: 輸入上市股票代號，產生個股分析報告（HTML）。使用者要看某檔上市股票的價格、技術指標、三大法人、外資持股、融資融券、借券賣出、月營收、財務報表（獲利能力、ROE、財務結構、現金流）、估值（近 3 年與近 10 年）、股利，或和大盤、所屬類股、同業比較時使用。
 ---
 
 # 產生個股報告
@@ -12,6 +12,8 @@ description: 輸入上市股票代號，產生個股分析報告（HTML）。使
 - 籌碼面：`openspec/specs/chip-metrics/spec.md`
 - 基本面：`openspec/specs/fundamental-metrics/spec.md`
 - 財務報表：`openspec/specs/financial-statements/spec.md`
+- 大盤與類股比較：`openspec/specs/market-context/spec.md`
+- 同業比較：`openspec/specs/peer-comparison/spec.md`
 - 報告與命令列：`openspec/specs/stock-report/spec.md`
 
 ## 步驟

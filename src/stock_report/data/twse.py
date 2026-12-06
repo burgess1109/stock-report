@@ -20,6 +20,14 @@ from stock_report.dates import shift_month
 LISTING_URL = "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
 STOCK_DAY_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY"
 LISTING_SOURCE = "臺灣證券交易所 OpenAPI 上市公司基本資料（t187ap03_L）"
+TAIEX_URL = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST"
+MI_INDEX_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX"
+STOCK_DAY_ALL_URL = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
+TAIEX_SOURCE = "臺灣證券交易所 MI_5MINS_HIST（發行量加權股價指數歷史資料）"
+MI_INDEX_SOURCE = "臺灣證券交易所 MI_INDEX（每日收盤行情－價格指數）"
+STOCK_DAY_ALL_SOURCE = "臺灣證券交易所 OpenAPI STOCK_DAY_ALL（上市個股日成交資訊）"
+TAIEX_FIELDS = ["日期", "開盤指數", "最高指數", "最低指數", "收盤指數"]
+PRICE_INDEX_TABLE = "價格指數(臺灣證券交易所)"
 STOCK_DAY_SOURCE = "臺灣證券交易所 STOCK_DAY"
 
 STOCK_DAY_FIELDS = ["日期", "成交股數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌價差", "成交筆數"]
@@ -58,6 +66,12 @@ class TwseStatError(RuntimeError):
 
 class TwseBlockedError(RuntimeError):
     """證交所回應不是 JSON（可能被暫時封鎖），停止後續請求。"""
+
+
+# 解析回應時可能出現的錯誤；剛取得的回應遇到這些錯誤時改用過期快取
+_PARSE_ERRORS = (TwseStatError, TwseFormatError, ValueError, TypeError, KeyError, IndexError)
+# 市場對照資料不影響必要資料：這些錯誤只讓對應區塊標示無法取得，不中止報告
+_RECOVERABLE = (RequestFailedError, TwseBlockedError, *_PARSE_ERRORS)
 
 
 # ---- 正規化 ----
@@ -184,6 +198,7 @@ class TwseClient:
         self.sleep = sleep
         self.blocked = False
         self.listing_status = ""
+        self.companies: dict[str, ListedCompany] = {}  # 最近一次解析的上市公司清單
 
     def _get_json(self, dataset: str, key: str, url: str, params: dict | None, policy: Policy) -> Fetched:
         """新取得的回應尚未寫入快取，fetched_at 為 None。
@@ -223,6 +238,34 @@ class TwseClient:
     def _store(self, dataset: str, key: str, params: dict | None, payload: Any) -> datetime:
         return self.cache.put("twse", dataset, key, params or {}, payload).fetched_at
 
+    def _fetch_parsed(
+        self,
+        dataset: str,
+        key: str,
+        url: str,
+        params: dict | None,
+        policy: Policy,
+        parse: Callable[[Any], Any],
+        cache_empty: bool = True,
+    ) -> tuple[Any, Fetched]:
+        """取得並解析一份回應。剛取得的回應不能用（系統忙碌、格式異常）時退回過期快取。
+
+        parse 回傳 None 表示回應中沒有所需資料；cache_empty 為 False 時這種回應不寫入快取。
+        回傳的 Fetched 的 fetched_at 為快取時間；未寫入快取時為 None。
+        """
+        got = self._get_json(dataset, key, url, params, policy)
+        try:
+            parsed = parse(got.payload)
+        except _PARSE_ERRORS as exc:
+            stale = None if got.cached else self._stale(dataset, key, str(exc))
+            if stale is None:
+                raise
+            got = stale
+            parsed = parse(got.payload)
+        if not got.cached and (parsed is not None or cache_empty):
+            got = Fetched(got.payload, self._store(dataset, key, params, got.payload), False, got.stale_reason)
+        return parsed, got
+
     # 上市公司清單
 
     def listing(self) -> dict[str, ListedCompany]:
@@ -237,6 +280,7 @@ class TwseClient:
         if not got.cached:
             fetched_at = self._store("listing", "t187ap03_L", None, payload)
         self.listing_status = success_text(got.cached, fetched_at, got.stale_reason)
+        self.companies = out
         return out
 
     def company(self, code: str) -> ListedCompany:
@@ -244,6 +288,107 @@ class TwseClient:
         if code not in companies:
             raise UnsupportedCodeError(f"代號 {code} 不在證交所上市公司清單中（本工具只支援上市股票）")
         return companies[code]
+
+    # 加權指數、類股指數、全市場收盤行情
+
+    def taiex_months(self, base_date: date, months: int = 7) -> DatasetResult:
+        """報告基準日所在月份與往前 months 個月份的加權指數；無法取得時回傳無法取得的結果，不拋錯。
+
+        往前 7 個月份：報告基準日在月初、期間又含春節時，仍能涵蓋往前第 120 個交易日。
+        """
+        frames, fetched, stale_hits, notes, all_cached = [], [], [], [], True
+        # 由新到舊抓：交易日以加權指數逐日往前數，中間缺一個月會讓日期錯位，
+        # 所以遇到第一個失敗的月份就停下，捨棄它與更早的月份，保留連續的日期
+        for y, m in reversed(_months_back(base_date, months)):
+            params = {"date": f"{y}{m:02d}01", "response": "json"}
+            try:
+                frame, got = self._fetch_parsed(
+                    "MI_5MINS_HIST", f"{y}{m:02d}", TAIEX_URL, params, month_policy(y, m),
+                    lambda p, y=y, m=m: _parse_taiex(p, y, m), cache_empty=False,
+                )
+            except _RECOVERABLE as exc:
+                if not frames:
+                    return DatasetResult.unavailable("加權指數", DatasetStatus.UNAVAILABLE_ERROR, TAIEX_SOURCE, str(exc))
+                notes.append(f"{y}-{m:02d} 及更早月份的加權指數無法取得：{exc}")
+                all_cached = False
+                break
+            all_cached &= got.cached
+            if got.fetched_at:
+                fetched.append(got.fetched_at)
+            if got.stale_reason:
+                stale_hits.append(got)
+            if frame is not None:
+                frames.append(frame)
+        frame = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["date", "open", "high", "low", "close"])
+        frame = frame[frame["close"].notna()].sort_values("date").reset_index(drop=True)
+        if frame.empty:
+            return DatasetResult.unavailable("加權指數", DatasetStatus.UNAVAILABLE_ERROR, TAIEX_SOURCE, "查無資料")
+        meta = SourceMeta(
+            source=TAIEX_SOURCE,
+            start_date=frame["date"].iloc[0],
+            end_date=frame["date"].iloc[-1],
+            latest_date=frame["date"].iloc[-1],
+            fetched_at=min(g.fetched_at for g in stale_hits) if stale_hits else (max(fetched) if fetched else None),
+            from_cache=all_cached,
+            stale_reason=stale_hits[0].stale_reason if stale_hits else None,
+            notes=notes,
+        )
+        return DatasetResult("加權指數", DatasetStatus.OK, meta, frame)
+
+    def sector_closes(self, index_name: str, dates: list[date]) -> SectorCloses:
+        """只對指定日期請求類股指數；成功且含價格指數表的回應永久快取。取不到的日期記錄原因，不拋錯。"""
+        closes: dict[date, float | None] = {}
+        reasons: dict[date, str] = {}
+        fetched, stale_hits, all_cached = [], [], True
+        for d in dates:
+            params = {"date": d.strftime("%Y%m%d"), "type": "IND", "response": "json"}
+            try:
+                table, got = self._fetch_parsed(
+                    "MI_INDEX", d.strftime("%Y%m%d"), MI_INDEX_URL, params, permanent(), _parse_sector, cache_empty=False
+                )
+            except _RECOVERABLE as exc:
+                closes[d], reasons[d] = None, str(exc)
+                all_cached = False
+                continue
+            all_cached &= got.cached
+            if got.fetched_at:
+                fetched.append(got.fetched_at)
+            if got.stale_reason:
+                stale_hits.append(got)
+            if table is None:
+                closes[d], reasons[d] = None, "當日查無價格指數資料"
+            elif table.get(index_name) is None:
+                closes[d], reasons[d] = None, f"回應中找不到{index_name}"
+            else:
+                closes[d] = table[index_name]
+        ok = [d for d, v in closes.items() if v is not None]
+        meta = SourceMeta(
+            source=MI_INDEX_SOURCE,
+            start_date=min(ok) if ok else None,
+            end_date=max(ok) if ok else None,
+            latest_date=max(ok) if ok else None,
+            fetched_at=min(g.fetched_at for g in stale_hits) if stale_hits else (max(fetched) if fetched else None),
+            from_cache=all_cached,
+            stale_reason=stale_hits[0].stale_reason if stale_hits else None,
+        )
+        return SectorCloses(index_name, closes, reasons, meta)
+
+    def stock_day_all(self) -> DatasetResult:
+        """最新一個交易日的全部上市證券收盤；無法取得時回傳無法取得的結果，不拋錯。"""
+        try:
+            frame, got = self._fetch_parsed(
+                "STOCK_DAY_ALL", "latest", STOCK_DAY_ALL_URL, None, update_at(14, 30), _parse_stock_day_all
+            )
+        except _RECOVERABLE as exc:
+            return DatasetResult.unavailable("全市場收盤行情", DatasetStatus.UNAVAILABLE_ERROR, STOCK_DAY_ALL_SOURCE, str(exc))
+        if frame.empty:
+            return DatasetResult.unavailable("全市場收盤行情", DatasetStatus.UNAVAILABLE_ERROR, STOCK_DAY_ALL_SOURCE, "查無資料")
+        day = frame["date"].max()
+        meta = SourceMeta(
+            source=STOCK_DAY_ALL_SOURCE, start_date=day, end_date=day, latest_date=day,
+            fetched_at=got.fetched_at, from_cache=got.cached, stale_reason=got.stale_reason,
+        )
+        return DatasetResult("全市場收盤行情", DatasetStatus.OK, meta, frame)
 
     # 個股日成交
 
@@ -261,19 +406,10 @@ class TwseClient:
                     continue
                 key = f"{code}_{y}{m:02d}"
                 params = {"date": f"{y}{m:02d}01", "stockNo": code, "response": "json"}
-                got = self._get_json("STOCK_DAY", key, STOCK_DAY_URL, params, month_policy(y, m))
-                try:
-                    frame = _parse_month(got.payload, y, m)
-                except (TwseStatError, TwseFormatError, ValueError, TypeError) as exc:
-                    # 剛取得的回應不能用（例如系統忙碌、格式異常）：退回該月過期快取
-                    stale = None if got.cached else self._stale("STOCK_DAY", key, str(exc))
-                    if stale is None:
-                        raise
-                    got = stale
-                    frame = _parse_month(got.payload, y, m)
+                frame, got = self._fetch_parsed(
+                    "STOCK_DAY", key, STOCK_DAY_URL, params, month_policy(y, m), lambda p: _parse_month(p, y, m)
+                )
                 fetched_at = got.fetched_at
-                if not got.cached:
-                    fetched_at = self._store("STOCK_DAY", key, params, got.payload)
                 if got.stale_reason:
                     stale_hits.append(got)
                 all_cached &= got.cached
@@ -303,6 +439,74 @@ class TwseClient:
             notes=notes,
         )
         return DatasetResult("個股日成交", DatasetStatus.OK, meta, frame)
+
+
+@dataclass
+class SectorCloses:
+    """類股指數各日期的收盤；取不到的日期記錄原因。"""
+
+    index_name: str
+    closes: dict[date, float | None]
+    reasons: dict[date, str]
+    meta: SourceMeta
+
+
+def _parse_taiex(payload: Any, y: int, m: int) -> pd.DataFrame | None:
+    """加權指數一個月份；「沒有符合條件的資料」回傳 None。"""
+    if not isinstance(payload, dict):
+        raise TwseFormatError(f"{y}-{m:02d} 加權指數回應形狀不符：{type(payload).__name__}")
+    stat = str(payload.get("stat"))
+    if NO_DATA in stat:
+        return None
+    if stat != "OK":
+        raise TwseStatError(f"{y}-{m:02d} 加權指數回應：{stat}")
+    fields = payload.get("fields") or []
+    if fields[: len(TAIEX_FIELDS)] != TAIEX_FIELDS:
+        raise TwseFormatError(f"加權指數欄位與預期不符，實際欄位：{fields}")
+    rows = []
+    for r in payload.get("data") or []:
+        if not isinstance(r, list) or len(r) < len(TAIEX_FIELDS):
+            raise TwseFormatError(f"加權指數資料列欄位數不足：{r!r}")
+        rows.append(
+            {"date": roc_to_date(r[0]), "open": parse_number(r[1]), "high": parse_number(r[2]),
+             "low": parse_number(r[3]), "close": parse_number(r[4])}
+        )
+    return pd.DataFrame(rows, columns=["date", "open", "high", "low", "close"])
+
+
+def _parse_sector(payload: Any) -> dict[str, float | None] | None:
+    """單日收盤行情：取「價格指數(臺灣證券交易所)」表，回傳 {指數名稱: 收盤}；當日無資料回傳 None。"""
+    if not isinstance(payload, dict):
+        raise TwseFormatError(f"類股指數回應形狀不符：{type(payload).__name__}")
+    stat = str(payload.get("stat"))
+    if stat != "OK":
+        if NO_DATA in stat:
+            return None
+        raise TwseStatError(f"類股指數回應：{stat}")
+    for table in payload.get("tables") or []:
+        if PRICE_INDEX_TABLE in str(table.get("title") or ""):
+            out = {}
+            for r in table.get("data") or []:
+                if not isinstance(r, list) or len(r) < 2:
+                    raise TwseFormatError(f"價格指數資料列欄位數不足：{r!r}")
+                out[str(r[0]).strip()] = parse_number(r[1])
+            return out
+    return None
+
+
+def _parse_stock_day_all(payload: Any) -> pd.DataFrame:
+    """全市場收盤行情；空清單不正常，視為格式錯誤（先改用過期快取，且不寫入快取）。"""
+    if not isinstance(payload, list):
+        raise TwseFormatError(f"全市場收盤行情回應形狀不符：{type(payload).__name__}")
+    if not payload:
+        raise TwseFormatError("全市場收盤行情回應為空")
+    rows = [
+        {"date": roc_compact_to_date(str(r["Date"])), "code": str(r["Code"]).strip(), "close": parse_number(r.get("ClosingPrice"))}
+        for r in payload
+    ]
+    frame = pd.DataFrame(rows, columns=["date", "code", "close"])
+    frame["close"] = frame["close"].astype("Float64")
+    return frame
 
 
 def _parse_month(payload: Any, y: int, m: int) -> pd.DataFrame | None:

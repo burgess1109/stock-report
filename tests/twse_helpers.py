@@ -16,6 +16,11 @@ from stock_report.data.twse import TwseClient
 LISTING = json.loads((FIXTURES / "twse" / "listing.json").read_text(encoding="utf-8"))
 
 
+def load_fixture(name: str):
+    path = FIXTURES / "twse" / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
 def stock_day_payload(code: str, ym: str) -> dict:
     path = FIXTURES / "twse" / f"stock_day_{code}_{ym}.json"
     if path.exists():
@@ -36,13 +41,28 @@ class FakeTwse:
         self.fail_months: set[str] = set()
         self.fail_all = False
         self.status_override: dict[str, dict] = {}
+        self.fail_dates: set[str] = set()
+        self.listing = LISTING
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         if self.fail_all:
             raise httpx.ConnectError("boom", request=request)
+        path = request.url.path
+        if path.endswith("STOCK_DAY_ALL"):
+            return httpx.Response(200, json=load_fixture("stock_day_all_24_17.json"))
         if request.url.host == "openapi.twse.com.tw":
-            return httpx.Response(200, json=LISTING)
+            return httpx.Response(200, json=self.listing)
+        if path.endswith("MI_5MINS_HIST"):
+            ym = request.url.params["date"][:6]
+            body = load_fixture(f"taiex_{ym}.json") or {"stat": "很抱歉，沒有符合條件的資料!"}
+            return httpx.Response(200, json=self.status_override.get(f"taiex_{ym}", body))
+        if path.endswith("MI_INDEX"):
+            d = request.url.params["date"]
+            if d in self.fail_dates:
+                raise httpx.ConnectError("boom", request=request)
+            body = load_fixture(f"mi_index_{d}.json") or {"stat": "很抱歉，沒有符合條件的資料!"}
+            return httpx.Response(200, json=body)
         ym = request.url.params["date"][:6]
         if ym in self.fail_months:
             raise httpx.ConnectError("boom", request=request)
@@ -51,7 +71,10 @@ class FakeTwse:
         return httpx.Response(200, json=stock_day_payload(request.url.params["stockNo"], ym))
 
     def stock_day_months(self) -> list[str]:
-        return [r.url.params["date"][:6] for r in self.requests if r.url.host == "www.twse.com.tw"]
+        return [r.url.params["date"][:6] for r in self.requests if r.url.path.endswith("STOCK_DAY")]
+
+    def paths(self) -> list[str]:
+        return [r.url.path.rsplit("/", 1)[-1] for r in self.requests]
 
 
 class Clock:

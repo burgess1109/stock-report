@@ -151,3 +151,30 @@ def test_short_sale_frame(tmp_path):
     last = f.iloc[-1]
     assert last["sbl_balance"] == 92_888_749 and last["short_balance"] == 1_905_000
     assert str(f["sbl_balance"].dtype) == "Int64"
+
+
+def test_peer_periods():
+    from stock_report.data.finmind import PEER_DATASETS, peer_periods
+
+    p = peer_periods(TODAY)
+    assert p[INCOME] == p[BALANCE] == date(2024, 1, 1)
+    assert p[PER] == date(2026, 11, 4)
+    assert p[REVENUE] == date(2025, 9, 1)
+    assert PEER_DATASETS == (INCOME, BALANCE, PER, REVENUE)  # 不含現金流量表
+
+
+def test_fetch_peer_four_requests(tmp_path):
+    fake = FakeFinMind()
+    make_client(tmp_path, fake).fetch_peer("2303", TODAY)
+    assert fake.datasets() == [INCOME, BALANCE, PER, REVENUE]
+    assert all(r.url.params["data_id"] == "2303" for r in fake.requests)
+
+
+def test_peer_cache_hit_after_main_stock(tmp_path):
+    # 先當本股抓過（起始日較早），之後當同業時命中快取
+    fake = FakeFinMind()
+    client = make_client(tmp_path, fake)
+    client.fetch_all("2330", TODAY)
+    n = len(fake.requests)
+    client.fetch_peer("2330", TODAY)
+    assert len(fake.requests) == n

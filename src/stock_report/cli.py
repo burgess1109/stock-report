@@ -10,7 +10,7 @@ import logging
 import sys
 import time
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import httpx
@@ -19,15 +19,26 @@ from stock_report.config import DEFAULT_CACHE_DIR, DEFAULT_REPORT_DIR, HTTP_TIME
 from stock_report.data.cache import FileCache
 from stock_report.data.finmind import FinMindClient
 from stock_report.data.http import RequestFailedError
+from stock_report.data.models import DatasetResult
 from stock_report.data.throttle import Throttle
 from stock_report.data.twse import (
+    ListedCompany,
     StockDayUnavailableError,
     TwseBlockedError,
     TwseClient,
     TwseFormatError,
     UnsupportedCodeError,
 )
-from stock_report.report.builder import ReportInput, build_context, render
+from stock_report.metrics import market_context, peers
+from stock_report.report.builder import (
+    MarketData,
+    PeerData,
+    ReportInput,
+    build_context,
+    render,
+    report_base_date,
+    sector_status,
+)
 
 EXIT_OK, EXIT_ERROR, EXIT_UNSUPPORTED = 0, 1, 3
 USER_AGENT = "stock-report/0.1"
@@ -103,7 +114,8 @@ def _run(args: argparse.Namespace, http: httpx.Client, now: Callable[[], datetim
         return EXIT_ERROR
 
     results = finmind.fetch_all(code, started.date())
-    inp = ReportInput(code, company, prices, results, started, listing_status=twse.listing_status)
+    market = _market_data(twse, finmind, company, prices, started.date())
+    inp = ReportInput(code, company, prices, results, started, listing_status=twse.listing_status, market=market)
     context = build_context(inp)
     html = render(context)
 
@@ -120,8 +132,51 @@ def _run(args: argparse.Namespace, http: httpx.Client, now: Callable[[], datetim
             print(f"    原始訊息：{res.meta.error_message}")
     for note in prices.meta.notes:
         print(f"  註：{note}")
+    _print_market_summary(market)
     print(f"報告：{output}")
     return EXIT_OK
+
+
+def _market_data(
+    twse: TwseClient, finmind: FinMindClient, company: ListedCompany, prices: DatasetResult, today: date
+) -> MarketData:
+    """大盤、類股、同業。請求排在本股所有資料之後；任何失敗只影響對應區塊。"""
+    base_date = report_base_date(prices)
+    data = MarketData(taiex=twse.taiex_months(base_date), sector_name=market_context.sector_index_for(company.industry_code))
+    if data.sector_name:
+        calendar = market_context.trading_dates(data.taiex.frame, base_date) if data.taiex.ok else []
+        if not data.taiex.ok:
+            data.sector_skipped = "加權指數無法取得"
+        elif not calendar or calendar[0] != base_date:
+            data.sector_skipped = "加權指數查無報告基準日"
+        else:
+            dates = [base_date] + [d for d in market_context.target_dates(calendar).values() if d]
+            data.sector = twse.sector_closes(data.sector_name, dates)
+    data.closes = twse.stock_day_all()
+    if not data.closes.ok:
+        return data
+    data.candidates = peers.candidates(twse.companies, data.closes.frame, company.code, company.industry_code)
+    data.self_candidate = peers.self_candidate(company, data.closes.frame)
+    for cand in peers.select(data.candidates):  # 依推估市值由大到小請求
+        data.peers.append(PeerData(cand, finmind.fetch_peer(cand.code, today)))
+    return data
+
+
+def _print_market_summary(market: MarketData) -> None:
+    print(f"  加權指數：{market.taiex.status_text}")
+    if market.sector is not None:
+        print(f"  類股指數（{market.sector_name}）：{sector_status(market.sector)}")
+    elif market.sector_name is None:
+        print("  類股指數：此產業別無對應類股指數")
+    else:
+        print(f"  類股指數（{market.sector_name}）：未取得（{market.sector_skipped}）")
+    print(f"  全市場收盤行情：{market.closes.status_text}")
+    if market.peers:
+        print("同業資料取得狀態：")
+        for peer in market.peers:
+            bad = [f"{r.name}（{r.reason}）" for r in peer.results.values() if not r.ok]
+            status = "成功" if not bad else "無法取得：" + "、".join(bad)
+            print(f"  {peer.candidate.code} {peer.candidate.name}：{status}")
 
 
 if __name__ == "__main__":

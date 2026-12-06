@@ -49,7 +49,28 @@ def finmind_results(fake: FakeFinMind | None = None, code: str = "2330") -> dict
         return make_client(tmp, fake, now=NOW).fetch_all(code, NOW.date())
 
 
+def market_data(company: ListedCompany, prices: DatasetResult, fake_twse=None, fake_finmind=None):
+    """以錄製的指數、全市場收盤行情（產業別 24、17）與 FinMind fixture，走 CLI 相同的流程組出市場資料。"""
+    from stock_report.cli import _market_data
+    from twse_helpers import FakeTwse, load_fixture, make_client as make_twse
+
+    fake_twse = fake_twse or FakeTwse()
+    fake_twse.listing = load_fixture("listing_24_17.json")
+    with tempfile.TemporaryDirectory() as tmp:
+        twse, _, _ = make_twse(tmp, fake_twse, NOW)
+        twse.listing()
+        finmind = make_client(tmp, fake_finmind or FakeFinMind(), now=NOW)
+        return _market_data(twse, finmind, company, prices, NOW.date())
+
+
 def sample_input(
-    fake: FakeFinMind | None = None, prices: pd.DataFrame | None = None, company: ListedCompany = COMPANY
+    fake: FakeFinMind | None = None,
+    prices: pd.DataFrame | None = None,
+    company: ListedCompany = COMPANY,
+    market: bool = True,
 ) -> ReportInput:
-    return ReportInput(company.code, company, price_result(prices), finmind_results(fake, company.code), NOW)
+    price = price_result(prices)
+    return ReportInput(
+        company.code, company, price, finmind_results(fake, company.code), NOW,
+        market=market_data(company, price) if market else None,
+    )

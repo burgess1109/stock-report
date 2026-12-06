@@ -104,6 +104,20 @@ def periods(today: date) -> dict[str, date]:
     }
 
 
+# 同業只取比較項目所需的資料；不取現金流量表
+PEER_DATASETS = (INCOME, BALANCE, PER, REVENUE)
+
+
+def peer_periods(today: date) -> dict[str, date]:
+    """同業各資料集的 start_date：近 4 季與 ROE 期初權益、最新本益比、最新月營收年增率。"""
+    return {
+        INCOME: date(today.year - 2, 1, 1),
+        BALANCE: date(today.year - 2, 1, 1),
+        PER: today - timedelta(days=30),
+        REVENUE: _months_ago(today, 15),  # date 欄位為營收月份的次月
+    }
+
+
 class FinMindClient:
     def __init__(
         self,
@@ -184,6 +198,10 @@ class FinMindClient:
             from_cache=from_cache,
         )
         return DatasetResult(spec.label, DatasetStatus.OK, meta, frame)
+
+    def fetch_peer(self, code: str, today: date) -> dict[str, DatasetResult]:
+        starts = peer_periods(today)
+        return {ds: self.fetch(ds, code, starts[ds], today) for ds in PEER_DATASETS}
 
     def fetch_all(self, code: str, today: date) -> dict[str, DatasetResult]:
         starts = periods(today)
