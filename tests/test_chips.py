@@ -139,3 +139,68 @@ def test_zero_margin_balance_ratio_missing():
     t = c.margin_table(margin([(D1, 0, 0, 600)]))
     assert pd.isna(t.iloc[0]["short_margin_ratio"])
     assert pd.isna(t.iloc[0]["margin_usage"])
+
+
+# ---- 外資持股與借券賣出（add-fundamentals-extended） ----
+
+
+def _frame(dataset: str):
+    from finmind_helpers import fixture_for
+    from stock_report.data.finmind import NORMALIZERS
+
+    return NORMALIZERS[dataset](fixture_for(dataset, "2408")["data"])
+
+
+def test_foreign_holding_both_ratios():
+    from stock_report.data.finmind import SHAREHOLDING
+
+    fh = c.foreign_holding(_frame(SHAREHOLDING), 3_450_205_894, date(2026, 12, 4))
+    assert fh.date == date(2026, 12, 4)
+    assert fh.ratio == 15.97 and fh.declare_date == date(2026, 5, 12)
+    assert fh.estimated_ratio == 14.35
+
+
+def test_foreign_holding_missing_shares_issued():
+    from stock_report.data.finmind import SHAREHOLDING
+
+    assert c.foreign_holding(_frame(SHAREHOLDING), None, None).estimated_ratio is None
+
+
+def test_sbl_lots_2408():
+    from stock_report.data.finmind import SHORT_SALE
+
+    t = c.sbl_table(_frame(SHORT_SALE))
+    assert t.iloc[-1]["sbl_lots"] == 92_889
+
+
+def sbl(rows) -> pd.DataFrame:
+    df = pd.DataFrame(rows, columns=["date", "sbl_balance", "short_balance"])
+    return c.sbl_table(df.astype({"sbl_balance": "Int64", "short_balance": "Int64"}))
+
+
+def test_sbl_daily_changes_sum_to_window():
+    rows = [(date(2026, 11, 20 + i), 1_000_000 + i * i * 7_777, 50_000) for i in range(8)]
+    t = sbl(rows)
+    assert pd.isna(t.iloc[0]["sbl_change"])
+    window = t["sbl_change"].tail(5).sum()
+    assert window == t.iloc[-1]["sbl_balance"] - t.iloc[-6]["sbl_balance"]
+    assert c.sbl_change(t, 5).lots == c.to_lots(window)
+
+
+def test_sbl_change_insufficient_days():
+    ch = c.sbl_change(sbl([(date(2026, 12, 1), 1000, 0), (date(2026, 12, 2), 3000, 0)]), 20)
+    assert ch.actual_days == 1 and ch.lots == 2
+
+
+def test_sbl_relative_2408():
+    from stock_report.data.finmind import SHORT_SALE
+
+    rel = c.sbl_relative(c.sbl_table(_frame(SHORT_SALE)), 3_450_205_894)
+    assert rel.vs_short == 48.76
+    assert rel.share_of_issued == 2.69
+
+
+def test_sbl_relative_zero_short():
+    rel = c.sbl_relative(sbl([(date(2026, 12, 1), 1000, 0)]), None)
+    assert rel.vs_short is None and rel.vs_short_note == "無融券餘額"
+    assert rel.share_of_issued is None

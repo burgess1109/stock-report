@@ -1,4 +1,4 @@
-{% macro est(text) %}{{ text }}<span class="est" title="{{ amount_formula }}">推估</span>{% endmacro %}
+{% macro est(text, formula=amount_formula) %}{{ text }}<span class="est" title="{{ formula }}">推估</span>{% endmacro %}
 {% macro src(s) %}
 {% if s.ok %}
 <p class="src">來源：{{ s.source }}，資料日期：{{ s.date_label or s.latest_date or "—" }}</p>
@@ -182,7 +182,7 @@ ol.formulas li { margin-bottom: .4rem; }
 {% for c in s.cumulative %}
 <tr><td>最近 {{ c.days }} 日{% if c.actual_days < c.days %}（實際 {{ c.actual_days }} 日）{% endif %}</td>
 {% for g in s.groups %}<td class="{{ c.lots[g] | dir }}">{{ c.lots[g] | num(0, True) }}</td>{% endfor %}
-<td class="{{ c.amount['合計'] | dir }}">{{ est(c.amount['合計'] | yi) }}</td></tr>
+<td class="{{ c.amount['合計'] | dir }}">{{ est(c.amount['合計'] | yi(True)) }}</td></tr>
 {% endfor %}
 </table></div>
 <h3>連續買賣超天數</h3>
@@ -193,13 +193,29 @@ ol.formulas li { margin-bottom: .4rem; }
 {% for r in s.rows %}
 <tr><td>{{ r.date }}</td>
 {% for g in ["外資", "投信", "自營商", "合計"] %}<td class="{{ r[g] | dir }}">{{ r[g] | num(0, True) }}</td>{% endfor %}
-<td class="{{ r['合計_金額'] | dir }}">{{ est(r['合計_金額'] | yi) }}</td></tr>
+<td class="{{ r['合計_金額'] | dir }}">{{ est(r['合計_金額'] | yi(True)) }}</td></tr>
 {% endfor %}
 </table></div>
 <p class="note">推估算法：{{ amount_formula }}（收盤價取證交所同日日成交；收盤價缺值時顯示「—」）。累計張數先加總股數再四捨五入。</p>
 {% if s.unknown %}<p class="note">有未分類的法人別，未併入三類：{{ s.unknown | join("、") }}</p>{% endif %}
 {% endif %}
 {{ src(s.source) }}
+</section>
+
+<section data-section="foreign">
+<h2>外資持股</h2>
+{% set s = foreign %}
+{% if not s.source.ok %}{{ unavailable(s.source) }}{% elif s.holding %}{% set h = s.holding %}
+<div class="kpis">
+  <div>外資持股比例（來源值）<b>{{ h.ratio | cell(2, "%") }}</b></div>
+  <div>外資持股比例（推估值）<b>{{ est(h.estimated_ratio | cell(2, "%"), s.formula) }}</b></div>
+  <div>外資持股<b>{{ (h.shares / 1000) | num(0) if h.shares is not none else "—" }} 張</b></div>
+</div>
+<p class="note">來源值：資料日期 {{ h.date }}；該資料使用的發行股數申報日為 {{ h.declare_date or "—" }}。</p>
+<p class="note">推估算法：{{ s.formula }}。外資持股資料日期 {{ h.date }}；已發行普通股數 {{ h.shares_issued | num(0) if h.shares_issued else "—" }} 股，出表日期 {{ h.shares_as_of or "—" }}。{% if not h.shares_issued %}已發行普通股數缺值，推估值無法計算。{% endif %}</p>
+{% endif %}
+{{ src(s.source) }}
+<p class="src">已發行普通股數來源：臺灣證券交易所 OpenAPI 上市公司基本資料</p>
 </section>
 
 <section data-section="margin">
@@ -231,6 +247,31 @@ ol.formulas li { margin-bottom: .4rem; }
 {{ src(s.source) }}
 </section>
 
+<section data-section="sbl">
+<h2>借券賣出</h2>
+{% set s = sbl %}
+{% if not s.source.ok %}{{ unavailable(s.source) }}{% elif s.rows %}
+<div class="kpis">
+  <div>借券賣出餘額<b>{{ s.latest_lots | num(0) }} 張</b></div>
+  {% for c in s.changes %}<div>{{ c.days }} 日變化<b class="{{ c.lots | dir }}">{{ c.lots | num(0, True) }} 張</b></div>{% endfor %}
+  <div>占已發行股數<b>{{ est(s.relative.share_of_issued | cell(2, "%"), s.formula) }}</b></div>
+  <div>借券賣出 ÷ 融券<b>{{ s.relative.vs_short | cell(2, " 倍") }}</b></div>
+</div>
+{% for c in s.changes if c.actual_days < c.days %}<p class="note">{{ c.days }} 日變化以實際 {{ c.actual_days }} 日計算。</p>{% endfor %}
+{% if s.relative.vs_short_note %}<p class="note">借券賣出 ÷ 融券：{{ s.relative.vs_short_note }}。</p>{% endif %}
+<p class="note">推估算法：{{ s.formula }}（已發行普通股數出表日期 {{ s.shares_as_of or "—" }}）。借券賣出 ÷ 融券取自同一資料集同一日的餘額。</p>
+<h3>近 {{ s.rows | length }} 個交易日明細</h3>
+<div class="table-wrap"><table>
+<tr><th>日期</th><th>借券賣出餘額（張）</th><th>日增減（張）</th><th>融券餘額（張）</th></tr>
+{% for r in s.rows %}
+<tr><td>{{ r.date }}</td><td>{{ r.sbl_lots | num(0) }}</td><td class="{{ r.sbl_change_lots | dir }}">{{ r.sbl_change_lots | num(0, True) }}</td><td>{{ (r.short_balance / 1000) | num(0) if r.short_balance is not none else "—" }}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">來源單位為股，換算為張（÷ 1000，四捨五入）。日增減以股數相減後再換算成張，所以和餘額欄位的張數相減可能差 1 張；5／20 日變化同樣以股數計算。</p>
+{% endif %}
+{{ src(s.source) }}
+</section>
+
 <section data-section="revenue">
 <h2>月營收</h2>
 {% set s = revenue %}
@@ -256,18 +297,87 @@ ol.formulas li { margin-bottom: .4rem; }
 {{ src(s.source) }}
 </section>
 
+<section data-section="financial">
+<h2>財務報表</h2>
+{% set s = financial %}
+{% macro dep(reason, value) %}{% if reason %}無法取得：{{ reason }}{% else %}{{ value }}{% endif %}{% endmacro %}
+{% set ir, br, cr = s.reasons["損益表"], s.reasons["資產負債表"], s.reasons["現金流量表"] %}
+{% for name, reason in s.reasons.items() if reason %}<div class="unavailable"><p><strong>{{ name }}無法取得：{{ reason }}</strong></p></div>{% endfor %}
+{% if s.is_financial %}<p class="note">本公司屬金融保險業：毛利率、營業利益率、流動比率、存貨、應收帳款與各項現金流指標{{ s.na_reason }}。</p>{% endif %}
+{% if s.ttm %}{% set t = s.ttm %}{% set p = t.profitability %}
+<h3>近 4 季摘要（{{ t.quarters[0] | ql }} ～ {{ t.end_date | ql }}）</h3>
+<div class="kpis">
+  <div>毛利率<b>{% if p.gross_margin is na %}{{ s.na_reason }}{% else %}{{ dep(ir, p.gross_margin | cell(2, "%")) }}{% endif %}</b></div>
+  <div>營業利益率<b>{% if p.operating_margin is na %}{{ s.na_reason }}{% else %}{{ dep(ir, p.operating_margin | cell(2, "%")) }}{% endif %}</b></div>
+  <div>稅後淨利率<b>{{ dep(ir, p.net_margin | cell(2, "%")) }}</b></div>
+  <div>ROE<b>{{ dep(ir or br, p.roe | cell(2, "%")) }}</b></div>
+  <div>ROA<b>{{ dep(ir or br, p.roa | cell(2, "%")) }}</b></div>
+  <div>營業現金流（億元）<b>{% if t.ocf is na %}{{ s.na_reason }}{% else %}{{ dep(cr, t.ocf | yi) }}{% endif %}</b></div>
+  <div>資本支出（億元）<b>{% if t.capex is na %}{{ s.na_reason }}{% else %}{{ dep(cr, t.capex | yi) }}{% endif %}</b></div>
+  <div>自由現金流（億元）<b>{% if t.fcf is na %}{{ s.na_reason }}{% else %}{{ dep(cr, t.fcf | yi) }}{% endif %}</b></div>
+  <div>營業現金流 ÷ 稅後淨利<b>{% if t.ocf_to_net_income is na %}{{ s.na_reason }}{% else %}{{ dep(cr, t.ocf_to_net_income | cell(2, " 倍")) }}{% endif %}</b></div>
+</div>
+{% if t.ocf_to_net_income_note %}<p class="note">營業現金流 ÷ 稅後淨利：{{ t.ocf_to_net_income_note }}。</p>{% endif %}
+<p class="note">ROE、ROA 的分母為最新季末與 4 季前季末的平均值。現金流量表為年初至今累計值，已換算為單季後加總。</p>
+<h3>存貨與應收帳款</h3>
+<div class="table-wrap"><table>
+<tr><th>項目</th><th>最新季末（億元）</th><th>季增率</th><th>年增率</th></tr>
+{% for w in s.working_capital %}
+<tr><td>{{ w.label }}</td><td>{{ dep(br, w.latest | yi) }}</td><td class="{{ w.qoq | dir }}">{{ dep(br, w.qoq | cell(2, "%", True)) }}</td><td class="{{ w.yoy | dir }}">{{ dep(br, w.yoy | cell(2, "%", True)) }}</td></tr>
+{% endfor %}
+</table></div>
+{% endif %}
+{% if s.cash_mismatches is na %}<p class="note">{{ s.cash_check_na }}。</p>{% else %}{% for m in s.cash_mismatches %}
+<p class="note">期末現金核對：{{ m.date }} 現金流量表期末現金 {{ m.cash_flow_end | yi }} 億元，資產負債表現金及約當現金 {{ m.balance_sheet | yi }} 億元，差額 {{ m.difference | yi(True) }} 億元；比率計算採用資產負債表數值。</p>
+{% endfor %}{% endif %}
+{% if s.quarters %}
+<details><summary>最近 {{ s.quarters | length }} 季季表</summary>
+<div class="table-wrap"><table>
+<tr><th>季度</th><th>營業收入（億元）</th><th>EPS</th><th>毛利率</th><th>營業利益率</th><th>稅後淨利率</th><th>負債比率</th><th>流動比率</th><th>現金占總資產</th><th>營業現金流（億元）</th><th>資本支出（億元）</th><th>自由現金流（億元）</th></tr>
+{% for r in s.quarters %}
+<tr><td>{{ r.date | ql }}</td><td>{{ dep(ir, r.revenue | yi) }}</td><td>{{ dep(ir, r.eps | num) }}</td>
+<td>{{ dep(ir, r.margins.gross_margin | cell(2, "%")) }}</td><td>{{ dep(ir, r.margins.operating_margin | cell(2, "%")) }}</td><td>{{ dep(ir, r.margins.net_margin | cell(2, "%")) }}</td>
+<td>{{ dep(br, r.structure.debt_ratio | cell(2, "%")) }}</td><td>{{ dep(br, r.structure.current_ratio | cell(2, "%")) }}</td><td>{{ dep(br, r.structure.cash_to_assets | cell(2, "%")) }}</td>
+<td>{{ dep(cr, r.ocf | yi) }}</td><td>{{ dep(cr, r.capex | yi) }}</td><td>{{ dep(cr, r.fcf | yi) }}</td></tr>
+{% endfor %}
+</table></div>
+{% for r in s.quarters if r.missing_items %}<p class="note">{{ r.date | ql }}：「—」表示財報無此科目（{{ r.missing_items | join("、") }}）或所需季度資料不足。</p>{% endfor %}
+</details>
+{% endif %}
+{% if s.annual.rows %}
+<details><summary>最近 {{ s.annual.rows | length }} 個完整年度</summary>
+<div class="table-wrap"><table>
+<tr><th>年度</th><th>毛利率</th><th>營業利益率</th><th>稅後淨利率</th><th>ROE</th><th>ROA</th><th>EPS 合計</th></tr>
+{% for a in s.annual.rows %}{% set p = a.profitability %}
+<tr><td>{{ a.year }}</td><td>{{ p.gross_margin | cell(2, "%") }}</td><td>{{ p.operating_margin | cell(2, "%") }}</td><td>{{ p.net_margin | cell(2, "%") }}</td><td>{{ p.roe | cell(2, "%") }}</td><td>{{ p.roa | cell(2, "%") }}</td><td>{{ a.eps | num }}</td></tr>
+{% endfor %}
+</table></div>
+{% if s.annual.rows | length < 10 %}<p class="note">財報資料不足 10 年，年度表實際起始年度為 {{ s.annual.first_year }}。</p>{% endif %}
+<p class="note">年度 ROE、ROA 的分母為當年底與前一年底的平均值；EPS 合計為四季 EPS 加總。當年度未滿 4 季不列入。</p>
+</details>
+{% endif %}
+{% if s.is_financial %}<p class="note">表中「不適用」：{{ s.na_reason }}。</p>{% endif %}
+{% for src_block in s.sources %}{{ src(src_block) }}{% endfor %}
+</section>
+
 <section data-section="valuation">
 <h2>估值</h2>
 {% set s = valuation %}
 {% if not s.source.ok %}{{ unavailable(s.source) }}{% else %}
 <div class="table-wrap"><table>
-<tr><th>指標</th><th>最新值</th><th>日期</th><th>近 3 年最小</th><th>中位數</th><th>最大</th><th>歷史百分位</th></tr>
-{% for label, st, unit in s.rows %}
-<tr><td>{{ label }}（{{ unit }}）</td><td>{{ st.latest | num }}</td><td>{{ st.latest_date or "—" }}</td><td>{{ st.minimum | num }}</td><td>{{ st.median | num }}</td><td>{{ st.maximum | num }}</td>
+<tr><th>指標</th><th>最新值</th><th>日期</th><th>區間</th><th>最小</th><th>中位數</th><th>最大</th><th>歷史百分位</th></tr>
+{% for label, stats, unit in s.rows %}
+{% for key, wlabel, late in s.windows %}{% set st = stats[key] %}
+<tr>{% if loop.first %}<td rowspan="{{ s.windows | length }}">{{ label }}（{{ unit }}）</td><td rowspan="{{ s.windows | length }}">{{ st.latest | num }}</td><td rowspan="{{ s.windows | length }}">{{ st.latest_date or "—" }}</td>{% endif %}
+<td>{{ wlabel }}</td><td>{{ st.minimum | num }}</td><td>{{ st.median | num }}</td><td>{{ st.maximum | num }}</td>
 <td>{% if st.percentile is not none %}{{ st.percentile | num }}%{% else %}—{% endif %}</td></tr>
 {% endfor %}
+{% endfor %}
 </table></div>
-{% for label, st, unit in s.rows if st.excluded_days %}<p class="note">{{ label }}：已排除 {{ st.excluded_days }} 個無{{ label }}的交易日。</p>{% endfor %}
+{% for key, wlabel, late in s.windows %}
+{% if late %}<p class="note">{{ wlabel }}：資料不足，實際起始日 {{ late }}。</p>{% endif %}
+{% for label, stats, unit in s.rows if stats[key].excluded_days %}<p class="note">{{ label }}：{{ wlabel }}已排除 {{ stats[key].excluded_days }} 個無{{ label }}的交易日。</p>{% endfor %}
+{% endfor %}
 <p class="note">數值直接採用資料來源提供的本益比、股價淨值比、殖利率，算法由資料來源定義。百分位 = 區間內小於或等於最新值的交易日數 ÷ 有效交易日數 × 100。</p>
 {% endif %}
 {{ src(s.source) }}

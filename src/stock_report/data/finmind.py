@@ -15,7 +15,7 @@ from stock_report.data.cache import FileCache, Policy, permanent, update_at
 from stock_report.data.http import RequestFailedError, send
 from stock_report.data.models import DatasetResult, DatasetStatus, SourceMeta
 from stock_report.data.throttle import Throttle
-from stock_report.dates import shift_month
+from stock_report.dates import shift_month, years_before
 
 API_URL = "https://api.finmindtrade.com/api/v4/data"
 
@@ -24,6 +24,24 @@ MARGIN = "TaiwanStockMarginPurchaseShortSale"
 REVENUE = "TaiwanStockMonthRevenue"
 PER = "TaiwanStockPER"
 DIVIDEND = "TaiwanStockDividend"
+INCOME = "TaiwanStockFinancialStatements"
+BALANCE = "TaiwanStockBalanceSheet"
+CASH_FLOW = "TaiwanStockCashFlowsStatement"
+SHAREHOLDING = "TaiwanStockShareholding"
+SHORT_SALE = "TaiwanDailyShortSaleBalances"
+
+# 財報各表取用的 type（見 openspec/specs/financial-statements/spec.md）；其餘科目不使用
+STATEMENT_TYPES = {
+    INCOME: (
+        "Revenue", "GrossProfit", "OperatingIncome", "IncomeAfterTaxes", "IncomeAfterTax",
+        "EquityAttributableToOwnersOfParent", "EPS",
+    ),
+    BALANCE: (
+        "TotalAssets", "Liabilities", "CurrentAssets", "CurrentLiabilities", "CashAndCashEquivalents",
+        "Inventories", "AccountsReceivableNet", "EquityAttributableToOwnersOfParent",
+    ),
+    CASH_FLOW: ("CashFlowsFromOperatingActivities", "PropertyAndPlantAndEquipment", "CashBalancesEndOfPeriod"),
+}
 
 
 @dataclass(frozen=True)
@@ -39,6 +57,12 @@ SPECS = {
     PER: DatasetSpec(PER, "本益比／淨值比／殖利率", update_at(18)),
     REVENUE: DatasetSpec(REVENUE, "月營收", update_at(0, weekdays_only=False)),
     DIVIDEND: DatasetSpec(DIVIDEND, "股利政策", update_at(0, weekdays_only=False)),
+    # 延伸資料集排在既有資料集之後請求：額度若中途用完，既有區塊先拿到資料
+    INCOME: DatasetSpec(INCOME, "損益表", update_at(0, weekdays_only=False)),
+    BALANCE: DatasetSpec(BALANCE, "資產負債表", update_at(0, weekdays_only=False)),
+    CASH_FLOW: DatasetSpec(CASH_FLOW, "現金流量表", update_at(0, weekdays_only=False)),
+    SHAREHOLDING: DatasetSpec(SHAREHOLDING, "外資持股", update_at(21)),
+    SHORT_SALE: DatasetSpec(SHORT_SALE, "融券與借券賣出餘額", update_at(21)),
 }
 
 
@@ -63,21 +87,20 @@ def _months_ago(d: date, months: int) -> date:
     return date(y, m, 1)
 
 
-def _years_ago(d: date, years: int) -> date:
-    try:
-        return d.replace(year=d.year - years)
-    except ValueError:  # 2 月 29 日
-        return d.replace(year=d.year - years, day=28)
-
-
 def periods(today: date) -> dict[str, date]:
     """各資料集的 start_date。以今天往回推，讓同日重跑能命中快取。"""
     return {
         INSTITUTIONAL: today - timedelta(days=120),
         MARGIN: today - timedelta(days=120),
-        PER: _years_ago(today, 3),
+        PER: years_before(today, 10),  # 近 3 年統計從同一份資料篩選
         REVENUE: _months_ago(today, 37),  # date 欄位為營收月份的次月，多抓一個月才有完整 36 個營收月份
         DIVIDEND: date(today.year - 11, 1, 1),
+        # 涵蓋最近 10 個完整年度，以及第一年平均值所需的前一年年底
+        INCOME: date(today.year - 11, 1, 1),
+        BALANCE: date(today.year - 11, 1, 1),
+        CASH_FLOW: date(today.year - 11, 1, 1),
+        SHAREHOLDING: today - timedelta(days=120),
+        SHORT_SALE: today - timedelta(days=120),
     }
 
 
@@ -234,10 +257,65 @@ def _dividend(rows: list[dict]) -> pd.DataFrame:
     return frame
 
 
+def _statement(dataset: str) -> Callable[[list[dict]], pd.DataFrame]:
+    """財報長表轉寬表：一季一列、一科目一欄。只取 STATEMENT_TYPES 列出的科目，重複的 (date, type) 取最後一筆。"""
+    types = STATEMENT_TYPES[dataset]
+
+    def normalize(rows: list[dict]) -> pd.DataFrame:
+        df = pd.DataFrame(rows, columns=["date", "type", "value"])
+        df = df[df["type"].isin(types)].copy()
+        df["date"] = df["date"].map(_to_date)
+        df["value"] = df["value"].astype("float64")
+        wide = (
+            df.drop_duplicates(["date", "type"], keep="last")
+            .pivot(index="date", columns="type", values="value")
+            .reindex(columns=list(types))
+        )
+        if dataset == INCOME:
+            # 稅後淨利：IncomeAfterTaxes，沒有時改用 IncomeAfterTax（例如金融業）
+            wide["NetIncome"] = wide["IncomeAfterTaxes"].combine_first(wide["IncomeAfterTax"])
+            wide = wide.drop(columns=["IncomeAfterTaxes", "IncomeAfterTax"])
+        wide.columns.name = None
+        return wide.sort_index().reset_index()
+
+    return normalize
+
+
+_SHAREHOLDING_COLUMNS = ["date", "ForeignInvestmentShares", "ForeignInvestmentSharesRatio", "NumberOfSharesIssued", "RecentlyDeclareDate"]
+
+
+def _shareholding(rows: list[dict]) -> pd.DataFrame:
+    frame = pd.DataFrame(rows, columns=_SHAREHOLDING_COLUMNS)
+    for col in ("date", "RecentlyDeclareDate"):
+        frame[col] = frame[col].map(_to_date)
+    frame[["ForeignInvestmentShares", "NumberOfSharesIssued"]] = frame[["ForeignInvestmentShares", "NumberOfSharesIssued"]].astype("Int64")
+    frame["ForeignInvestmentSharesRatio"] = frame["ForeignInvestmentSharesRatio"].astype("Float64")
+    return frame.sort_values("date").reset_index(drop=True)
+
+
+_SHORT_SALE_COLUMNS = {
+    "SBLShortSalesCurrentDayBalance": "sbl_balance",  # 借券賣出餘額（股）
+    "MarginShortSalesCurrentDayBalance": "short_balance",  # 融券餘額（股）
+}
+
+
+def _short_sale(rows: list[dict]) -> pd.DataFrame:
+    frame = pd.DataFrame(rows, columns=["date", *_SHORT_SALE_COLUMNS]).rename(columns=_SHORT_SALE_COLUMNS)
+    frame["date"] = frame["date"].map(_to_date)
+    for col in _SHORT_SALE_COLUMNS.values():
+        frame[col] = frame[col].astype("Int64")
+    return frame.sort_values("date").reset_index(drop=True)
+
+
 NORMALIZERS: dict[str, Callable[[list[dict]], pd.DataFrame]] = {
     INSTITUTIONAL: _institutional,
     MARGIN: _margin,
     REVENUE: _revenue,
     PER: _per,
     DIVIDEND: _dividend,
+    INCOME: _statement(INCOME),
+    BALANCE: _statement(BALANCE),
+    CASH_FLOW: _statement(CASH_FLOW),
+    SHAREHOLDING: _shareholding,
+    SHORT_SALE: _short_sale,
 }

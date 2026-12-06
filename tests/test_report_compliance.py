@@ -8,9 +8,13 @@ from stock_report.report.builder import DISCLAIMER, build_context, render
 FORBIDDEN = ["支撐", "壓力", "買點", "賣點", "目標價", "停損", "建議買進", "建議賣出"]
 
 
-@pytest.fixture(scope="module")
-def html() -> str:
-    return render(build_context(sample_input()))
+@pytest.fixture(scope="module", params=["2330", "2408", "2881"])
+def html(request) -> str:
+    """一般股、含財報與借券的 2408、金融業 2881，確保新區塊也受合規檢查。"""
+    from report_helpers import COMPANY, FUBON, NANYA
+
+    company = {"2330": COMPANY, "2408": NANYA, "2881": FUBON}[request.param]
+    return render(build_context(sample_input(company=company)))
 
 
 def test_no_external_resources(html):

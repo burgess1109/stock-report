@@ -1,0 +1,2638 @@
+{
+ "msg": "success",
+ "status": 200,
+ "data": [
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 7428590000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 5179350000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 6056484000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 21371486000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 106120469000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 44576548000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 48287090000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 57748816000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5913910000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 7188552000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 5463715000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 21767467000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 107619121000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 46519745000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 47645851000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 59878184000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 3746947000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5758982000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 6009267000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 18677701000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 105334989000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 39005919000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 52385002000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 52839390000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 5949340000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 3103705000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5442511000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 17822621000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 104006037000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 35229599000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 54737689000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 49151662000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 14544633000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5088798000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 5933499000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 32433499000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 117550947000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 30435988000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 49194306000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 68244096000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 15961401000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 3941162000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 6182713000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 33799564000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 118386252000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 39001962000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 57739542000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 60525813000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 13248008000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 4421791000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 5779735000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 26727825000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 117144373000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 38692248000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 55006354000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 62017482000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 9101632000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5768718000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 4849492000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 25211686000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 136977142000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 33709907000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 51331995000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 85542818000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 20299894000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5782714000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 4656170000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 33623654000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 158925934000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 31177194000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 61788174000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 97027809000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 23015384000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 6605124000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 5215293000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 39031158000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 38942945000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 69210123000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 97420237000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 166747214000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 24539888000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 7085090000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 5948015000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 43670212000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 160528660000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 25380324000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 46720704000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 113688265000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 33768677000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 8525608000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 6888530000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 62406327000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 150779302000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 14703104000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 18664114000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 131999865000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 50196810000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 11044995000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 7868893000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 71965565000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 158567638000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 13401733000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 14037645000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 144529993000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 61536556000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 14748248000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 8376818000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 87637130000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 174148963000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 26532767000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 27286807000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 146862156000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 57258699000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 15663667000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 9326928000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 85804374000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 181645289000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 21051636000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 21753833000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 159891456000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 57384006000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 9763741000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 12167737000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 82386911000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 182585813000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 16763342000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 17678515000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 164907298000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 60373690000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 7027650000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 15974288000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 86275376000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 184559325000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 16101563000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 16918069000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 167641256000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 60860911000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 7335028000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 17894754000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 89598562000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 185349128000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 35007787000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 35777672000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 149571456000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 43183908000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 17561426000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 72203814000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 165647598000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 13089092000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 13864950000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 151782648000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 8048012000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 44148979000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 7291735000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 18122496000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 72862627000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 165100652000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 12271542000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 13089099000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 152011553000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 47532381000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 8445897000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 17818520000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 77159336000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 166466370000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 11745226000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 153962686000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 12503684000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 51335225000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 9892078000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 16586421000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 81473522000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 168212926000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 15002493000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 152464632000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 15748294000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 47125617000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 9636173000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 15455652000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 76104218000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 167206465000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 10719801000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 153398569000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 13807896000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 51725906000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 7867928000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 14126982000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 76744601000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 165631980000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 8778672000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 153812027000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 11819953000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 59112539000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 8701485000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 12332671000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 83052615000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 169801090000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 9500805000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 157319610000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 12481480000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 67737583000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 10812992000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 11077152000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 92987404000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 177760829000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 16287728000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 158647283000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 19113546000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 71557947000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 12961380000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 10870335000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 98291636000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 186304200000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 17028125000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 166512713000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 19791487000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 80699971000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 11568536000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 11611235000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 106459698000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 191420863000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 15691562000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 172978068000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 18442795000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 92537152000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 10877024000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 11878524000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 118371075000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 200974235000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 17269392000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 19959719000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 181014516000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 94972887000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 10094430000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 14133360000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 122843287000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 210542409000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 27398864000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 32745387000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 177797022000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 83011825000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 6730921000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 18945617000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 112524635000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 204079535000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 14960307000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 20407129000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 183672406000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 73593262000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 4359244000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 23384447000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 105512317000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 202235750000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 16178823000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 21277700000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 180958050000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 65002067000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 3494445000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 26274596000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 99706081000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 197755503000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 19835325000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 25454127000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 172301376000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 59665022000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 4498583000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 28033890000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 97050096000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 195471994000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 17393727000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 22838165000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 172633829000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 60474193000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 4974526000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 28041545000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 97986564000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 193968322000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 16490237000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 21959261000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 172009061000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 58812043000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5095790000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 27634399000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 96510066000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 192350673000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 20117564000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 25426518000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 166924155000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 62356186000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5375195000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 27770325000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 100393288000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 195081753000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 21875357000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 27260579000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 167821174000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 65491350000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 6267518000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 29054303000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 106750404000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 200896195000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 24009197000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 33143400000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 167752795000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 61157437000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5164831000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 31606529000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 104568806000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 203649322000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 29833405000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 38895566000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 164753756000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 61902779000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 4132016000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 35318045000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 107945837000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 206706317000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 32779981000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 41653042000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 165053275000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 62602620000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 4796170000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 37588408000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 111851255000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 214737315000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 30829129000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 163871441000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 50865874000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 52571722000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 5938394000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 35528632000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 100853562000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 203745126000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 24178384000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 49079275000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 154665851000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 52313170000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 10632645000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 32063706000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 101879375000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 202562637000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 19691385000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 45219776000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 157342861000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 58074065000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 16545661000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 27287519000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 108540791000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 208452718000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 19019912000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 37914362000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 170399852000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 86281008000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 25247069000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 24330735000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 141606845000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 240968098000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 25207062000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 47930660000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 192900167000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 217602535000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 40247197000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 21530230000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 284521498000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 387758196000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 41174906000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 65059683000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 322560603000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "CashAndCashEquivalents",
+   "value": 289927660000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "AccountsReceivableNet",
+   "value": 62235967000.0,
+   "origin_name": "應收帳款淨額"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "Inventories",
+   "value": 20853221000.0,
+   "origin_name": "存貨"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "CurrentAssets",
+   "value": 378756591000.0,
+   "origin_name": "流動資產合計"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "TotalAssets",
+   "value": 509574525000.0,
+   "origin_name": "資產總額"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "CurrentLiabilities",
+   "value": 75403940000.0,
+   "origin_name": "流動負債合計"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "Liabilities",
+   "value": 98883230000.0,
+   "origin_name": "負債總額"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 410553249000.0,
+   "origin_name": "歸屬於母公司業主之權益合計"
+  }
+ ]
+}

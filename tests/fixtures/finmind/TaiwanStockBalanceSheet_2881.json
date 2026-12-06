@@ -1,0 +1,202 @@
+{
+ "msg": "success",
+ "status": 200,
+ "data": [
+  {
+   "date": "2025-03-31",
+   "stock_id": "2881",
+   "type": "CashAndCashEquivalents",
+   "value": 342449070000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2881",
+   "type": "TotalAssets",
+   "value": 12125079808000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2881",
+   "type": "Liabilities",
+   "value": 11196002957000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2881",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 914177134000.0,
+   "origin_name": "歸屬於母公司業主之權益"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2881",
+   "type": "CashAndCashEquivalents",
+   "value": 413560838000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2881",
+   "type": "TotalAssets",
+   "value": 11902138662000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2881",
+   "type": "Liabilities",
+   "value": 11071813653000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2881",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 816197196000.0,
+   "origin_name": "歸屬於母公司業主之權益"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2881",
+   "type": "CashAndCashEquivalents",
+   "value": 405376543000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2881",
+   "type": "TotalAssets",
+   "value": 12402055230000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2881",
+   "type": "Liabilities",
+   "value": 11444419033000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2881",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 943355859000.0,
+   "origin_name": "歸屬於母公司業主之權益"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2881",
+   "type": "CashAndCashEquivalents",
+   "value": 417429421000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2881",
+   "type": "TotalAssets",
+   "value": 12875478154000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2881",
+   "type": "Liabilities",
+   "value": 11877670227000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2881",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 982581684000.0,
+   "origin_name": "歸屬於母公司業主之權益"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2881",
+   "type": "CashAndCashEquivalents",
+   "value": 358727505000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2881",
+   "type": "TotalAssets",
+   "value": 13120104726000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2881",
+   "type": "Liabilities",
+   "value": 12085399702000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2881",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1019121449000.0,
+   "origin_name": "歸屬於母公司業主之權益"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2881",
+   "type": "CashAndCashEquivalents",
+   "value": 380279317000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2881",
+   "type": "TotalAssets",
+   "value": 13765402889000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2881",
+   "type": "Liabilities",
+   "value": 12481299141000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2881",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1267649785000.0,
+   "origin_name": "歸屬於母公司業主之權益"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2881",
+   "type": "CashAndCashEquivalents",
+   "value": 327169293000.0,
+   "origin_name": "現金及約當現金"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2881",
+   "type": "TotalAssets",
+   "value": 14006133971000.0,
+   "origin_name": "資產總計"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2881",
+   "type": "Liabilities",
+   "value": 12648211664000.0,
+   "origin_name": "負債總"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2881",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1340894648000.0,
+   "origin_name": "歸屬於母公司業主之權益"
+  }
+ ]
+}

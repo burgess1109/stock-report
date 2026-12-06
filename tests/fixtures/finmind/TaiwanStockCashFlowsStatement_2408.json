@@ -1,0 +1,993 @@
+{
+ "msg": "success",
+ "status": 200,
+ "data": [
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -964406000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 7428590000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 5310628000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -1746753000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 7188552000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 9728747000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -3067004000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 3746947000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 14350812000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -3841842000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 3103705000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 18522241000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -866375000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 14544633000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 4449362000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -2554932000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 15961401000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 7792463000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -7345788000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 13248008000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 11168591000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -22335748000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 9101632000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 15946009000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -6147471000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 20299894000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 5498120000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 23015384000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -18311088000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 8511210000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 24539888000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -26529950000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 13835072000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -29394879000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 33768677000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 22691854000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -1940662000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 7943490000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 50196810000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -4720239000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 61536556000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 19721391000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 57258699000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -7680547000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 32817403000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -20425865000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 57384006000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 48244002000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 60373690000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 5915615000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -1722794000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 60860911000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 7506642000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -3549433000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 43183908000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -4655843000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 12609483000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 44148979000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 17407007000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -5496257000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 47532381000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -837711000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 4079863000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 51335225000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -1857977000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 9149753000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 47125617000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -4927070000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 14626202000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 51725906000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -8476438000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 22612037000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 59112539000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 8387625000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -1484631000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -2718066000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 67737583000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 19094327000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -6518917000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 71557947000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 30135359000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -11260234000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 80699971000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 44107461000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 92537152000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -1164584000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 11317878000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -6543610000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 17643640000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 94972887000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -14060575000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 20382252000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 83011825000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -20711174000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 21081738000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 73593262000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 65002067000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -5816996000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -2208884000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -8624626000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 59665022000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -5785516000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -11055299000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 60474193000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -6672383000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -13244557000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 58812043000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -6095024000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -2850922000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 62356186000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 2400630000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -5437695000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 2209291000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 65491350000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -12770731000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 2167561000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 61157437000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -16142714000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 1951879000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 61902779000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -6486902000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 62602620000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -1821796000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -9326973000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 52571722000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -2697895000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 3063656000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -11205466000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 52313170000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 18568388000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -13445504000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 58074065000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 31548820000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -2809008000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 86281008000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 87407707000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -6855338000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 217602535000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "PropertyAndPlantAndEquipment",
+   "value": -27638362000.0,
+   "origin_name": "取得不動產、廠房及設備"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 289927660000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 184832960000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  }
+ ]
+}

@@ -1,0 +1,1980 @@
+{
+ "msg": "success",
+ "status": 200,
+ "data": [
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 6299243000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 6290339000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 4767500000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 12027943000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 5673224000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2015-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.61,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 4264873000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 4254402000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 3907974000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 11155776000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 4687927000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2015-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 1.75,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 4731494000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 4726612000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 2952080000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 10337320000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3857587000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2015-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 1.94,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 1875790000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1869814000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 1859832000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 10354866000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3089258000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2015-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.77,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 1844798000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1848942000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 2632815000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 10397555000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3398826000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2016-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.68,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 404972000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 396620000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 1650657000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 8933094000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 2536718000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2016-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.14,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 1401314000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1401674000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 1699211000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 10203896000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3171178000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2016-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.51,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 20077501000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 20074041000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 2569552000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 12097960000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3744371000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2016-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 7.34,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 3282690000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 3275298000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 3852640000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 12230574000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 4900517000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2017-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 1.19,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 6496570000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 6489667000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 4166792000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 12625502000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 5543926000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2017-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.36,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 8548358000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 8545521000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 4245498000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 13293362000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 5881524000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2017-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 3.09,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 21967006000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 21971441000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 6526370000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 16768786000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 8318180000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2017-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 7.71,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 7226155000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 7226930000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 8319016000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 18797439000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 9740678000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2018-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.39,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 11309831000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 11309831000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 11510244000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 24592217000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 13537402000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2018-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 3.68,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 4.15,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 12872085000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 12872085000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 12434071000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 24374586000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2018-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 14366094000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 7952779000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 7952779000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 7092139000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 16957562000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 8971829000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2018-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.57,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 3586006000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 3586006000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 3019538000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 11371805000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 4632564000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2019-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 1.18,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 2747927000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 2747927000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 2805141000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 12440791000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 4347847000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2019-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.9,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 2204797000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 2204797000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 2252191000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 14799353000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 4136925000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2019-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.72,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 1285869000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1285869000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 1439950000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 13115509000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3376751000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2019-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.42,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 1928274000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1928274000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 1832197000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 14418870000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3436199000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2020-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.63,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 3220242000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 3220242000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 3229175000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 16489357000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 5042171000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2020-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 1.05,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 1613376000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1613376000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 2069484000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 15323867000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3961743000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2020-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.53,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 924149000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 924149000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 1303618000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 14773420000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3251465000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2020-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.3,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 2704333000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 2704333000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 3026984000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 17730613000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 5162012000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2021-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.88,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 6163367000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 6163367000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 7063069000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 22637468000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 9583326000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2021-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.0,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 7527195000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 7527195000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 9072940000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 23837128000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 11735197000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2021-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.44,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 6454120000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 6454120000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 8023330000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 21398949000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 10563413000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2021-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.09,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 6550137000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 6550137000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 6262060000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 19946325000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 8750427000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2022-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.11,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 6574723000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 6574723000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 5364288000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 18030672000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 7958199000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2022-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 2.12,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 2640591000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 2640591000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 920035000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 11021725000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3596560000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2022-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.85,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -1146420000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -1146420000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -1543914000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 7953553000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 1036908000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2022-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.37,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -1684687000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -1684687000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -2885363000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 6424883000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -554160000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2023-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.54,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -770874000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -770874000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -3184531000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 7027071000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -788302000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2023-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.25,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -2504571000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -2504571000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -4340041000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 7736374000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -1952670000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2023-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.81,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -2479502000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -2479502000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -4050256000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 8703978000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -1187708000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2023-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.8,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -1208488000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -1208488000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -2918268000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 9502937000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -276624000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2024-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.39,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -814485000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -814485000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -2319178000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 9921043000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 286964000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2024-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.26,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -1486690000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -1486690000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -2505370000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 8132593000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 263625000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2024-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.48,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -1573687000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -1573687000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -2811812000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 6575094000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -694550000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2024-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.51,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -0.63,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -1940639000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -1940639000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -3155337000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 7187940000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -1074672000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": -1.32,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": -4102113000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": -4102113000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": -4501185000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 10526094000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": -2163843000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 0.5,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 1563334000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 1563334000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 1119158000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 18778868000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 3463871000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 3.58,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 11092174000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 11093190000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 11780652000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 30093618000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 14760844000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 8.41,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 26058254000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 26059487000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 30111283000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 49086932000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 33325482000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 14.66,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 50191769000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 50192038000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 60826277000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 82549073000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 65617460000.0,
+   "origin_name": "營業毛利（毛損）"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "EPS",
+   "value": 25.4,
+   "origin_name": "基本每股盈餘"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "IncomeAfterTaxes",
+   "value": 87626910000.0,
+   "origin_name": "本期淨利（淨損）"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "EquityAttributableToOwnersOfParent",
+   "value": 87627170000.0,
+   "origin_name": "淨利（淨損）歸屬於母公司業主"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "OperatingIncome",
+   "value": 106894017000.0,
+   "origin_name": "營業利益（損失）"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "Revenue",
+   "value": 133648966000.0,
+   "origin_name": "營業收入"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2408",
+   "type": "GrossProfit",
+   "value": 114493435000.0,
+   "origin_name": "營業毛利（毛損）"
+  }
+ ]
+}

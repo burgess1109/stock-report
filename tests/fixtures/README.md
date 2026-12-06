@@ -11,6 +11,19 @@
 - `finmind/*_2330.json`：FinMind 五個資料集的原始回應，以匿名身分取得。
 - `finmind/error_permission.json`：權限不足的實際回應（HTTP 400，`Your level is free...`）。取得方式是查詢三大法人時不帶 `data_id`。
 
+### 財報、外資持股、借券（add-fundamentals-extended）
+
+由 `scripts/record_fixtures.py fundamentals` 於 2026-12-05 錄製，以匿名身分取得。
+
+| 檔案 | 代號 | 期間 |
+| --- | --- | --- |
+| `finmind/TaiwanStockFinancialStatements_2408.json`、`TaiwanStockBalanceSheet_2408.json`、`TaiwanStockCashFlowsStatement_2408.json` | 2408 | 2015 Q1 ～ 2026 Q3，共 47 季，每季科目齊全 |
+| `finmind/TaiwanStockShareholding_2408.json`、`TaiwanDailyShortSaleBalances_2408.json` | 2408 | 2026-08-06 ～ 2026-12-04 |
+| `finmind/TaiwanStockFinancialStatements_2881.json`、`TaiwanStockBalanceSheet_2881.json`、`TaiwanStockCashFlowsStatement_2881.json` | 2881（金融保險業） | 2025 Q1 ～ 2026 Q3 |
+
+- **裁減**：財報三表只保留 `stock_report.data.finmind.STATEMENT_TYPES` 列出的 `type`，其他科目在錄製時就刪除，以控制檔案大小。所以這些 fixture 不是原始回應的完整內容。
+- **2881 缺少的科目**：損益表只有 `Revenue`、`IncomeAfterTax`、`EquityAttributableToOwnersOfParent`、`EPS`；資產負債表沒有流動資產、流動負債、存貨、應收帳款；現金流量表沒有 `PropertyAndPlantAndEquipment`。這些科目在原始回應中就不存在，不是裁減造成的。
+
 ## 手寫資料（synthetic）
 
 - `twse/stock_day_synthetic_note.json`：找不到含註記 `**` 的真實月份，所以改寫 2330 的 2026-11 資料，在第一列加上 `**`。

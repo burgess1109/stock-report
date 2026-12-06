@@ -181,3 +181,28 @@ def test_token_from_dotenv_used_and_not_leaked(tmp_path, capsys):
     assert "匿名" not in text and "DOTENV-SECRET" not in text
     assert net.finmind.requests[0].headers["Authorization"] == "Bearer DOTENV-SECRET"
     assert "DOTENV-SECRET" not in out.read_text()
+
+
+def test_statement_quota_still_produces_report(tmp_path, capsys):
+    from stock_report.data.finmind import INCOME
+
+    net = FakeNet()
+    net.finmind.override[INCOME] = error("error_quota_synthetic.json")
+    out = tmp_path / "r.html"
+    assert run(tmp_path, net, "2330", "--output", str(out)) == 0
+    text = capsys.readouterr().out
+    assert "損益表：無法取得：FinMind 請求額度已用完" in text
+    # 額度用完後不再請求，後續延伸資料集同樣標示
+    for name in ("資產負債表", "現金流量表", "外資持股", "融券與借券賣出餘額"):
+        assert f"{name}：無法取得：FinMind 請求額度已用完" in text
+    assert "月營收：成功" in text
+    html = out.read_text()
+    assert "損益表無法取得：FinMind 請求額度已用完" in html
+
+
+def test_summary_lists_extended_datasets(tmp_path, capsys):
+    net = FakeNet()
+    assert run(tmp_path, net, "2330", "--output", str(tmp_path / "r.html")) == 0
+    text = capsys.readouterr().out
+    for name in ("損益表", "資產負債表", "現金流量表", "外資持股", "融券與借券賣出餘額"):
+        assert f"{name}：成功（來自網路）" in text

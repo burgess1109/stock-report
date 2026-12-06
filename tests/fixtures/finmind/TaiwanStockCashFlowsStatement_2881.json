@@ -1,0 +1,104 @@
+{
+ "msg": "success",
+ "status": 200,
+ "data": [
+  {
+   "date": "2025-03-31",
+   "stock_id": "2881",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 640396199000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2025-03-31",
+   "stock_id": "2881",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 11379389000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2881",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 626124360000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2025-06-30",
+   "stock_id": "2881",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 36787898000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2881",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 9048353000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-09-30",
+   "stock_id": "2881",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 610494113000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2881",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": 14407546000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2025-12-31",
+   "stock_id": "2881",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 664534630000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2881",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 671829409000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2026-03-31",
+   "stock_id": "2881",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -32098859000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2881",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -109469797000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2026-06-30",
+   "stock_id": "2881",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 654321375000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2881",
+   "type": "CashFlowsFromOperatingActivities",
+   "value": -92783921000.0,
+   "origin_name": "營業活動之淨現金流入（流出）"
+  },
+  {
+   "date": "2026-09-30",
+   "stock_id": "2881",
+   "type": "CashBalancesEndOfPeriod",
+   "value": 642190393000.0,
+   "origin_name": "期末現金及約當現金餘額"
+  }
+ ]
+}

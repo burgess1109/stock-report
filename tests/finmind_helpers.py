@@ -18,6 +18,15 @@ def load(name: str) -> dict:
     return json.loads((FIXTURES / "finmind" / name).read_text(encoding="utf-8"))
 
 
+def fixture_for(dataset: str, code: str) -> dict:
+    """優先用該代號錄製的 fixture；沒有時依序退回 2330、2408 的 fixture。"""
+    for c in (code, "2330", "2408"):
+        path = FIXTURES / "finmind" / f"{dataset}_{c}.json"
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))
+    raise FileNotFoundError(f"沒有 {dataset} 的 fixture")
+
+
 class FakeFinMind:
     def __init__(self) -> None:
         self.requests: list[httpx.Request] = []
@@ -29,7 +38,7 @@ class FakeFinMind:
         if dataset in self.override:
             status, body = self.override[dataset]
             return httpx.Response(status, json=body)
-        return httpx.Response(200, json=load(f"{dataset}_2330.json"))
+        return httpx.Response(200, json=fixture_for(dataset, request.url.params.get("data_id", "2330")))
 
     def datasets(self) -> list[str]:
         return [r.url.params["dataset"] for r in self.requests]

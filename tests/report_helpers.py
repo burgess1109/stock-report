@@ -15,7 +15,9 @@ from stock_report.report.builder import ReportInput
 from test_technical import load_prices
 
 NOW = datetime(2026, 12, 4, 22, 0, tzinfo=TAIPEI)
-COMPANY = ListedCompany("2330", "台積電", "半導體業", date(1994, 9, 5), date(2026, 12, 3))
+COMPANY = ListedCompany("2330", "台積電", "半導體業", date(1994, 9, 5), date(2026, 12, 3), "24", 25_932_364_970)
+NANYA = ListedCompany("2408", "南亞科", "半導體業", date(2000, 8, 17), date(2026, 12, 4), "24", 3_450_205_894)
+FUBON = ListedCompany("2881", "富邦金", "金融保險業", date(2001, 12, 19), date(2026, 12, 4), "17", 14_007_364_952)
 
 
 def sample_prices() -> pd.DataFrame:
@@ -40,11 +42,14 @@ def price_result(frame: pd.DataFrame | None = None) -> DatasetResult:
     return DatasetResult("個股日成交", DatasetStatus.OK, meta, frame)
 
 
-def finmind_results(fake: FakeFinMind | None = None) -> dict[str, DatasetResult]:
+def finmind_results(fake: FakeFinMind | None = None, code: str = "2330") -> dict[str, DatasetResult]:
+    """沒有該代號 fixture 的資料集，FakeFinMind 會退回 2330／2408 的 fixture。"""
     fake = fake or FakeFinMind()
     with tempfile.TemporaryDirectory() as tmp:
-        return make_client(tmp, fake, now=NOW).fetch_all("2330", NOW.date())
+        return make_client(tmp, fake, now=NOW).fetch_all(code, NOW.date())
 
 
-def sample_input(fake: FakeFinMind | None = None, prices: pd.DataFrame | None = None) -> ReportInput:
-    return ReportInput("2330", COMPANY, price_result(prices), finmind_results(fake), NOW)
+def sample_input(
+    fake: FakeFinMind | None = None, prices: pd.DataFrame | None = None, company: ListedCompany = COMPANY
+) -> ReportInput:
+    return ReportInput(company.code, company, price_result(prices), finmind_results(fake, company.code), NOW)

@@ -1,5 +1,7 @@
 import re
 
+import pandas as pd
+
 import pytest
 
 from finmind_helpers import FakeFinMind, error
@@ -7,7 +9,10 @@ from report_helpers import sample_input, sample_prices
 from stock_report.data.finmind import INSTITUTIONAL, PER
 from stock_report.report.builder import DISCLAIMER, build_context, render
 
-SECTIONS = ["title", "basic", "price", "reference", "institutional", "margin", "revenue", "valuation", "dividend", "appendix"]
+SECTIONS = [
+    "title", "basic", "price", "reference", "institutional", "foreign", "margin", "sbl", "revenue", "financial",
+    "valuation", "dividend", "appendix",
+]
 
 
 @pytest.fixture(scope="module")
@@ -26,7 +31,7 @@ def test_sections_in_order(html):
     assert found == SECTIONS
 
 
-@pytest.mark.parametrize("name", SECTIONS[1:9])
+@pytest.mark.parametrize("name", SECTIONS[1:12])
 def test_each_data_section_has_source_line(html, name):
     assert 'class="src">來源：' in section(html, name)
 
@@ -110,3 +115,166 @@ def test_stale_note_from_flag_not_text():
 def test_revenue_source_shows_revenue_month_label():
     s = section(render(build_context(sample_input())), "revenue")
     assert "資料日期：2026-10（營收所屬月份）" in s
+
+
+
+# ---- add-fundamentals-extended ----
+
+
+@pytest.fixture(scope="module")
+def html_2408() -> str:
+    from report_helpers import NANYA
+
+    return render(build_context(sample_input(company=NANYA)))
+
+
+@pytest.fixture(scope="module")
+def html_2881() -> str:
+    from report_helpers import FUBON
+
+    return render(build_context(sample_input(company=FUBON)))
+
+
+def test_sbl_section(html_2408):
+    s = section(html_2408, "sbl")
+    assert "92,889 張" in s
+    assert "48.76 倍" in s
+    assert re.search(r"2\.69%<span class=\"est\"", s)
+    assert "來源：FinMind TaiwanDailyShortSaleBalances，資料日期：2026-12-04" in s
+
+
+def test_foreign_holding_section(html_2408):
+    s = section(html_2408, "foreign")
+    assert "15.97%" in s and "2026-05-12" in s
+    assert re.search(r"14\.35%<span class=\"est\"", s)
+    assert "已發行普通股數 3,450,205,894 股，出表日期 2026-12-04" in s
+
+
+def test_financial_section_sources(html_2408):
+    s = section(html_2408, "financial")
+    for ds in ("TaiwanStockFinancialStatements", "TaiwanStockBalanceSheet", "TaiwanStockCashFlowsStatement"):
+        assert f"來源：FinMind {ds}，資料日期：2026-09-30" in s
+    assert "85.67%" in s  # 2026 Q3 毛利率
+    assert "<details>" in s
+
+
+def test_financial_section_cash_flow_unavailable():
+    from report_helpers import NANYA
+    from stock_report.data.finmind import CASH_FLOW
+
+    fake = FakeFinMind()
+    fake.override[CASH_FLOW] = (500, {"msg": "boom"})
+
+    def boom(request):
+        if request.url.params["dataset"] == CASH_FLOW:
+            import httpx
+
+            raise httpx.ConnectError("x", request=request)
+        return FakeFinMind.handler(fake, request)
+
+    fake.handler = boom
+    html = render(build_context(sample_input(fake, company=NANYA)))
+    s = section(html, "financial")
+    assert "現金流量表無法取得：連線失敗" in s
+    assert "無法取得：連線失敗" in s.split("營業現金流（億元）")[1][:80]
+    assert "85.67%" in s  # 損益表照常
+    assert "<h2>估值</h2>" in section(html, "valuation")
+
+
+def test_financial_not_applicable_vs_dash(html_2881):
+    s = section(html_2881, "financial")
+    assert "毛利率<b>不適用（金融保險業財報結構不同）</b>" in s
+    assert "ROE<b>—" not in s
+
+
+def test_valuation_two_windows_rendered(html_2408):
+    s = section(html_2408, "valuation")
+    assert "近 3 年" in s and "近 10 年" in s
+
+
+def test_appendix_new_formulas(html_2408):
+    s = section(html_2408, "appendix")
+    for text in ("現金流量表單季換算", "ROE、ROA", "負債比率", "自由現金流", "外資持股比例推估值", "借券賣出占已發行股數"):
+        assert text in s
+    assert "融券與借券賣出餘額" in s and "損益表" in s
+
+
+def test_financial_cash_check_single_line_for_financial(html_2881):
+    s = section(html_2881, "financial")
+    assert s.count("期末現金核對不適用（現金流量表的現金定義與資產負債表不同）") == 1
+    assert "期末現金核對：" not in s
+
+
+def test_valuation_weekend_start_not_flagged():
+    from report_helpers import NANYA
+    from stock_report.data.finmind import PER
+
+    # 2016-12-05（星期一）起的 10 年資料：區間起點 2016-12-04 為星期日，不應標註資料不足
+    days = pd.bdate_range("2016-12-05", "2026-12-04").date
+    data = [{"date": d.isoformat(), "stock_id": "2408", "PER": 10.0, "PBR": 1.0, "dividend_yield": 1.0} for d in days]
+    fake = FakeFinMind()
+    fake.override[PER] = (200, {"msg": "success", "status": 200, "data": data})
+    s = section(render(build_context(sample_input(fake, company=NANYA))), "valuation")
+    assert "資料不足" not in s
+
+
+def test_valuation_late_start_flagged():
+    from report_helpers import NANYA
+    from stock_report.data.finmind import PER
+
+    days = pd.bdate_range("2020-03-02", "2026-12-04").date
+    data = [{"date": d.isoformat(), "stock_id": "2408", "PER": 10.0, "PBR": 1.0, "dividend_yield": 1.0} for d in days]
+    fake = FakeFinMind()
+    fake.override[PER] = (200, {"msg": "success", "status": 200, "data": data})
+    s = section(render(build_context(sample_input(fake, company=NANYA))), "valuation")
+    assert "近 10 年：資料不足，實際起始日 2020-03-02" in s
+    assert "近 3 年：資料不足" not in s
+
+
+def test_financial_section_income_unavailable():
+    import httpx
+
+    from report_helpers import NANYA
+    from stock_report.data.finmind import INCOME
+
+    fake = FakeFinMind()
+
+    def boom(request):
+        if request.url.params["dataset"] == INCOME:
+            raise httpx.ConnectError("x", request=request)
+        return FakeFinMind.handler(fake, request)
+
+    fake.handler = boom
+    s = section(render(build_context(sample_input(fake, company=NANYA))), "financial")
+    assert "損益表無法取得：連線失敗" in s
+    assert "近 4 季摘要（2025 Q4 ～ 2026 Q3）" in s
+    assert "19.41%" in s  # 負債比率照常
+    assert "974.25" in s  # 單季營業現金流照常
+    assert "財報無此科目" not in s
+    assert "毛利率<b>無法取得：連線失敗" in s
+
+
+def test_estimate_tooltips_use_own_formula(html_2408):
+    from stock_report.metrics import chips
+
+    foreign = section(html_2408, "foreign")
+    sbl = section(html_2408, "sbl")
+    assert f'title="{chips.FOREIGN_ESTIMATE_FORMULA}"' in foreign
+    assert f'title="{chips.SBL_SHARE_FORMULA}"' in sbl
+    assert chips.AMOUNT_FORMULA not in foreign and chips.AMOUNT_FORMULA not in sbl
+    assert f'title="{chips.AMOUNT_FORMULA}"' in section(html_2408, "institutional")
+
+
+def test_ttm_heading_uses_quarter_labels(html_2408):
+    assert "近 4 季摘要（2025 Q4 ～ 2026 Q3）" in section(html_2408, "financial")
+
+
+def test_appendix_single_valuation_entry(html_2408):
+    s = section(html_2408, "appendix")
+    assert s.count("<strong>估值區間") == 1
+    assert "近 3 年與近 10 年兩組區間並列" in s
+    assert "<strong>股利彙總</strong>" in s
+
+
+def test_sbl_rounding_note(html_2408):
+    assert "可能差 1 張" in section(html_2408, "sbl")

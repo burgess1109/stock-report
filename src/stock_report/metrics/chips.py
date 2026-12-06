@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from datetime import date
 
 import pandas as pd
 
@@ -130,3 +131,92 @@ def margin_change(table: pd.DataFrame, n: int) -> MarginChange:
         margin=float(last["margin_balance"] - base["margin_balance"]),
         short=float(last["short_balance"] - base["short_balance"]),
     )
+
+
+# ---- 外資持股 ----
+
+FOREIGN_ESTIMATE_FORMULA = "外資持股比例推估值 = 外資持股股數 ÷ 已發行普通股數（證交所上市公司清單）× 100"
+SBL_SHARE_FORMULA = "借券賣出占已發行股數 = 借券賣出餘額股數 ÷ 已發行普通股數（證交所上市公司清單）× 100"
+
+
+@dataclass
+class ForeignHolding:
+    date: date
+    ratio: float | None  # 來源值（ForeignInvestmentSharesRatio）
+    shares: int | None
+    declare_date: date | None  # 發行股數申報日
+    estimated_ratio: float | None  # 推估值
+    shares_issued: int | None
+    shares_as_of: date | None
+
+
+def foreign_holding(frame: pd.DataFrame, shares_issued: int | None, shares_as_of: date | None) -> ForeignHolding | None:
+    """最新一筆外資持股：來源值與以已發行普通股數重算的推估值並列。"""
+    if frame.empty:
+        return None
+    last = frame.sort_values("date").iloc[-1]
+    shares = None if pd.isna(last["ForeignInvestmentShares"]) else int(last["ForeignInvestmentShares"])
+    estimated = None
+    if shares is not None and shares_issued:
+        estimated = round(shares / shares_issued * 100, 2)
+    return ForeignHolding(
+        date=last["date"],
+        ratio=None if pd.isna(last["ForeignInvestmentSharesRatio"]) else float(last["ForeignInvestmentSharesRatio"]),
+        shares=shares,
+        declare_date=last["RecentlyDeclareDate"],
+        estimated_ratio=estimated,
+        shares_issued=shares_issued,
+        shares_as_of=shares_as_of,
+    )
+
+
+# ---- 借券賣出 ----
+
+
+def sbl_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """借券賣出每日明細：日增減以序列中前一筆的餘額相減（股），再換算張數。"""
+    df = frame.sort_values("date").reset_index(drop=True).copy()
+    df["sbl_balance"] = df["sbl_balance"].astype("float64")
+    df["short_balance"] = df["short_balance"].astype("float64")
+    df["sbl_change"] = df["sbl_balance"].diff()
+    df["sbl_lots"] = df["sbl_balance"].map(lambda v: None if pd.isna(v) else to_lots(v))
+    df["sbl_change_lots"] = df["sbl_change"].map(lambda v: None if pd.isna(v) else to_lots(v))
+    return df
+
+
+@dataclass
+class SblChange:
+    days: int
+    actual_days: int
+    lots: int | None
+
+
+def sbl_change(table: pd.DataFrame, n: int) -> SblChange:
+    """N 日變化 = 餘額(t) − 餘額(t−N)（股），再換算張數；資料不足時以最早一筆為基準並標註實際天數。"""
+    if table.empty:
+        return SblChange(n, 0, None)
+    base = table.iloc[max(len(table) - 1 - n, 0)]
+    diff = table.iloc[-1]["sbl_balance"] - base["sbl_balance"]
+    return SblChange(n, min(n, len(table) - 1), None if pd.isna(diff) else to_lots(diff))
+
+
+@dataclass
+class SblRelative:
+    date: date
+    share_of_issued: float | None  # 推估
+    vs_short: float | None
+    vs_short_note: str | None
+
+
+def sbl_relative(table: pd.DataFrame, shares_issued: int | None) -> SblRelative | None:
+    """借券賣出占已發行股數（推估）與相對融券的倍數；兩者取自同一資料集的同一日。"""
+    if table.empty:
+        return None
+    last = table.iloc[-1]
+    sbl, short = last["sbl_balance"], last["short_balance"]
+    share = None if pd.isna(sbl) or not shares_issued else round(sbl / shares_issued * 100, 2)
+    if pd.isna(short) or short == 0:
+        vs, note = None, "無融券餘額"
+    else:
+        vs, note = (None if pd.isna(sbl) else round(sbl / short, 2)), None
+    return SblRelative(last["date"], share, vs, note)

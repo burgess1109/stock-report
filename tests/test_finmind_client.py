@@ -4,7 +4,19 @@ import httpx
 
 from finmind_helpers import FakeFinMind, error, load, make_client
 from stock_report.config import TAIPEI
-from stock_report.data.finmind import DIVIDEND, INSTITUTIONAL, MARGIN, PER, REVENUE, classify
+from stock_report.data.finmind import (
+    BALANCE,
+    CASH_FLOW,
+    DIVIDEND,
+    INCOME,
+    INSTITUTIONAL,
+    MARGIN,
+    PER,
+    REVENUE,
+    SHAREHOLDING,
+    SHORT_SALE,
+    classify,
+)
 from stock_report.data.models import DatasetStatus
 
 TODAY = date(2026, 12, 4)
@@ -122,9 +134,9 @@ def test_next_day_still_valid_cache_makes_no_request(tmp_path):
     make_client(tmp_path, fake, now=fri).fetch_all("2330", fri.date())
     n = len(fake.requests)
     results = make_client(tmp_path, fake, now=sat).fetch_all("2330", sat.date())
-    # 只有每日 00:00 視為更新點的月營收、股利會重抓；星期一至五更新的三個資料集走快取
-    assert sorted(fake.datasets()[n:]) == sorted([REVENUE, DIVIDEND])
-    for ds in (INSTITUTIONAL, MARGIN, PER):
+    # 只有每日 00:00 視為更新點的月營收、股利、財報三表會重抓；星期一至五更新的資料集走快取
+    assert sorted(fake.datasets()[n:]) == sorted([REVENUE, DIVIDEND, INCOME, BALANCE, CASH_FLOW])
+    for ds in (INSTITUTIONAL, MARGIN, PER, SHAREHOLDING, SHORT_SALE):
         assert results[ds].meta.from_cache
 
 

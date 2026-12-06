@@ -10,12 +10,13 @@ from typing import Any
 
 import pandas as pd
 
-from stock_report.dates import shift_month
+from stock_report.dates import shift_month, years_before
 
 # ---- 月營收 ----
 
 
-def _growth(cur: float | None, base: float | None) -> float | None:
+def growth_pct(cur: float | None, base: float | None) -> float | None:
+    """(cur − base) ÷ base × 100，四捨五入到小數 2 位；任一缺值或 base ≤ 0 時為 None。"""
     if cur is None or base is None or pd.isna(cur) or pd.isna(base) or base <= 0:
         return None
     return round((cur - base) / base * 100, 2)
@@ -40,8 +41,8 @@ def revenue_table(frame: pd.DataFrame) -> pd.DataFrame:
                 "year": y,
                 "month": m,
                 "revenue": rev,
-                "mom": _growth(rev, by_month.get(_shift(y, m, 1))),
-                "yoy": _growth(rev, by_month.get(_shift(y, m, 12))),
+                "mom": growth_pct(rev, by_month.get(_shift(y, m, 1))),
+                "yoy": growth_pct(rev, by_month.get(_shift(y, m, 12))),
                 "has_last_year": _shift(y, m, 12) in by_month,
             }
         )
@@ -73,7 +74,7 @@ def cumulative_revenue(table: pd.DataFrame) -> CumulativeRevenue | None:
     last_ytd = _sum_months(by_month, [(y - 1, i) for i in range(1, m + 1)])
     this_ttm = _sum_months(by_month, [_shift(y, m, i) for i in range(12)])
     last_ttm = _sum_months(by_month, [_shift(y, m, i) for i in range(12, 24)])
-    return CumulativeRevenue(y, m, _growth(this_ytd, last_ytd), _growth(this_ttm, last_ttm))
+    return CumulativeRevenue(y, m, growth_pct(this_ytd, last_ytd), growth_pct(this_ttm, last_ttm))
 
 
 # ---- 估值 ----
@@ -90,6 +91,7 @@ class ValuationStat:
     percentile: float | None
     days: int
     excluded_days: int
+    start_date: date | None = None  # 區間內實際的資料起始日
 
 
 def valuation_stat(frame: pd.DataFrame, column: str, exclude_zero: bool = False) -> ValuationStat:
@@ -99,8 +101,9 @@ def valuation_stat(frame: pd.DataFrame, column: str, exclude_zero: bool = False)
     invalid = values.isna() | ((values <= 0) if exclude_zero else False)
     valid = df.loc[~invalid, ["date", column]]
     excluded = int(invalid.sum())
+    start = df["date"].iloc[0] if not df.empty else None
     if valid.empty:
-        return ValuationStat(column, None, None, None, None, None, None, 0, excluded)
+        return ValuationStat(column, None, None, None, None, None, None, 0, excluded, start)
     series = valid[column].astype("float64")
     last_row = df.iloc[-1]
     latest_ok = not invalid.iloc[-1]
@@ -116,14 +119,28 @@ def valuation_stat(frame: pd.DataFrame, column: str, exclude_zero: bool = False)
         percentile=pct,
         days=len(series),
         excluded_days=excluded,
+        start_date=start,
     )
 
 
-def valuation(frame: pd.DataFrame) -> dict[str, ValuationStat]:
+VALUATION_WINDOWS = {"3y": 3, "10y": 10}
+# 實際起始日晚於區間起點超過這個天數才標註資料不足；以內視為起點落在週末或連假
+START_TOLERANCE_DAYS = 14
+
+
+def start_is_late(start_date: date | None, window_start: date) -> bool:
+    return start_date is not None and (start_date - window_start).days > START_TOLERANCE_DAYS
+
+
+def valuation(frame: pd.DataFrame, base_date: date) -> dict[str, dict[str, ValuationStat]]:
+    """本益比、股價淨值比、殖利率各自以近 3 年與近 10 年兩個區間統計；區間以報告基準日往前推。"""
+    windows = {
+        key: frame[frame["date"].map(lambda d, s=years_before(base_date, n): d >= s and d <= base_date)]
+        for key, n in VALUATION_WINDOWS.items()
+    }
     return {
-        "PER": valuation_stat(frame, "PER", exclude_zero=True),
-        "PBR": valuation_stat(frame, "PBR"),
-        "dividend_yield": valuation_stat(frame, "dividend_yield"),
+        col: {key: valuation_stat(w, col, exclude_zero=(col == "PER")) for key, w in windows.items()}
+        for col in ("PER", "PBR", "dividend_yield")
     }
 
 

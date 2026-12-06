@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from finmind_helpers import load
+from stock_report.dates import years_before
 from stock_report.metrics import fundamentals as f
 
 
@@ -108,8 +109,9 @@ def test_latest_zero_per_has_no_latest():
 def test_valuation_uses_source_values():
     frame = pd.DataFrame(load("TaiwanStockPER_2330.json")["data"])
     frame["date"] = frame["date"].map(date.fromisoformat)
-    v = f.valuation(frame)
-    assert v["PER"].latest == frame.iloc[-1]["PER"]
+    v = f.valuation(frame, frame.iloc[-1]["date"])
+    assert v["PER"]["3y"].latest == frame.iloc[-1]["PER"]
+    assert v["PER"]["10y"].latest == frame.iloc[-1]["PER"]
 
 
 # ---- 7.3 股利 ----
@@ -178,3 +180,45 @@ def test_dividend_missing_ex_date_column_does_not_crash(tmp_path):
     result = make_client(tmp_path, fake).fetch(DIVIDEND, "2330", date(2015, 1, 1), date(2026, 12, 4))
     assert result.ok
     assert f.dividend_table(result.frame)[0].stock_ex_dates == []
+
+
+
+def _daily(start: date, values: list[float]) -> pd.DataFrame:
+    days = pd.bdate_range(start, periods=len(values)).date
+    return pd.DataFrame({"date": days, "PER": values, "PBR": values, "dividend_yield": values})
+
+
+def test_valuation_two_windows():
+    # 2016-12-05 起的 10 年資料：近 3 年的最小值較高，近 10 年包含較早的低點
+    n = 2600
+    values = [5.0 if i < 1000 else 20.0 + (i % 7) for i in range(n)]
+    frame = _daily(date(2016, 12, 5), values)
+    base = frame.iloc[-1]["date"]
+    v = f.valuation(frame, base)
+    three, ten = v["PER"]["3y"], v["PER"]["10y"]
+    assert three.start_date >= years_before(base, 3)
+    assert ten.start_date == date(2016, 12, 5)
+    assert ten.minimum == 5.0 and three.minimum == 20.0
+    assert ten.days > three.days
+
+
+def test_valuation_insufficient_10_years():
+    frame = _daily(date(2020, 3, 2), [10.0] * 300)
+    v = f.valuation(frame, frame.iloc[-1]["date"])
+    assert v["PER"]["10y"].start_date == date(2020, 3, 2)
+
+
+def test_valuation_excluded_days_per_window():
+    frame = _daily(date(2016, 12, 5), [0.0] * 100 + [10.0] * 2500)
+    v = f.valuation(frame, frame.iloc[-1]["date"])
+    assert v["PER"]["10y"].excluded_days == 100
+    assert v["PER"]["3y"].excluded_days == 0
+
+
+def test_start_is_late_tolerance():
+    window = date(2016, 12, 4)  # 星期日
+    assert not f.start_is_late(date(2016, 12, 5), window)
+    assert not f.start_is_late(date(2016, 12, 18), window)  # 14 日以內
+    assert f.start_is_late(date(2016, 12, 19), window)
+    assert f.start_is_late(date(2020, 3, 2), window)
+    assert not f.start_is_late(None, window)

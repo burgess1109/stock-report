@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +13,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from stock_report.data import finmind as fm
 from stock_report.data.models import DatasetResult
 from stock_report.data.twse import LISTING_SOURCE, ListedCompany
-from stock_report.metrics import chips, fundamentals, technical
+from stock_report.dates import years_before
+from stock_report.metrics import chips, financial_statements, fundamentals, technical
+from stock_report.numbers import to_float
 from stock_report.report import charts
 
 DISCLAIMER = "本報告僅整理公開資料與依公式計算之數值，不構成投資建議。"
@@ -47,22 +48,24 @@ FORMULAS = [
     ("融資使用率、券資比", "融資使用率(%) = 融資餘額 ÷ 融資限額 × 100；券資比(%) = 融券餘額 ÷ 融資餘額 × 100"),
     ("月營收成長率", "月增率(%) = (R(m) − R(m−1)) ÷ R(m−1) × 100；年增率(%) = (R(m) − R(m−12)) ÷ R(m−12) × 100；分母不存在或 ≤ 0 時為缺值"),
     ("累計營收年增率", "今年累計年增率：今年 1 月至 m 月合計對去年同期；近 12 個月年增率：最近 12 個月合計對再往前 12 個月；月份缺漏時為缺值"),
-    ("估值區間", "近 3 年最小值、最大值、中位數；百分位(%) = 小於或等於最新值的交易日數 ÷ 有效交易日數 × 100；本益比為 0 或缺值的交易日排除。"
-     "本益比、股價淨值比、殖利率的算法由資料來源定義，本報告不重算"),
+    ("估值區間", "近 3 年與近 10 年兩組區間並列，皆以報告基準日往前推；各區間的最小值、最大值、中位數；"
+     "百分位(%) = 區間內小於或等於最新值的交易日數 ÷ 區間內有效交易日數 × 100；本益比為 0 或缺值的交易日排除並分別標註天數；"
+     "實際起始日晚於區間起點超過 14 個日曆日時標註資料不足。本益比、股價淨值比、殖利率的算法由資料來源定義，本報告不重算"),
     ("股利彙總", "現金股利 = 盈餘配息 + 公積配息；股票股利 = 盈餘配股 + 公積配股；同一所屬年度的多次配發合併"),
+    ("外資持股比例", "來源值 = FinMind ForeignInvestmentSharesRatio；" + chips.FOREIGN_ESTIMATE_FORMULA),
+    ("借券賣出", "借券賣出餘額（張）= SBLShortSalesCurrentDayBalance ÷ 1000；日增減與 N 日變化以餘額相減；"
+     + chips.SBL_SHARE_FORMULA + "；借券賣出 ÷ 融券 = 同日借券賣出餘額 ÷ 融券餘額"),
+    ("現金流量表單季換算", "第 1 季 = 第 1 季累計值；第 n 季 = 第 n 季累計值 − 同年度第 n−1 季累計值（n = 2～4）；上一季缺值時為缺值"),
+    ("近 4 季與年度合計", "近 4 季 = 最新 4 個連續季度的單季值加總；年度 = 同年度 4 季加總；任一季缺值時為缺值"),
+    ("獲利能力", "毛利率 = 營業毛利 ÷ 營業收入 × 100；營業利益率 = 營業利益 ÷ 營業收入 × 100；稅後淨利率 = 稅後淨利 ÷ 營業收入 × 100"),
+    ("ROE、ROA", "ROE = 期間歸屬母公司淨利 ÷ 平均歸屬母公司權益 × 100；ROA = 期間稅後淨利 ÷ 平均資產總額 × 100；"
+     "平均值 =（期末季末值 + 期初前一季末值）÷ 2，近 4 季取最新季末與 4 季前季末，年度取當年底與前一年底"),
+    ("財務結構", "負債比率 = 負債總額 ÷ 資產總額 × 100；流動比率 = 流動資產 ÷ 流動負債 × 100；現金占總資產比例 = 現金及約當現金 ÷ 資產總額 × 100"),
+    ("現金流指標", "資本支出 = −取得不動產、廠房及設備；自由現金流 = 營業現金流 − 資本支出；營業現金流 ÷ 稅後淨利（近 4 季，稅後淨利 ≤ 0 時不適用）"),
+    ("存貨與應收帳款", "季增率 =（本季末 − 上一季末）÷ 上一季末 × 100；年增率 =（本季末 − 4 季前季末）÷ 4 季前季末 × 100"),
+    ("期末現金核對", "現金流量表期末現金與資產負債表現金及約當現金差額超過 1,000 元時揭露；比率計算採用資產負債表數值"),
+    ("金融保險業", "毛利率、營業利益率、流動比率、存貨、應收帳款與各項現金流指標" + financial_statements.FINANCIAL_NA_REASON),
 ]
-
-
-def _num(v: Any) -> float | None:
-    if v is None:
-        return None
-    try:
-        if pd.isna(v):
-            return None
-    except (TypeError, ValueError):
-        pass
-    f = float(v)
-    return None if math.isnan(f) else f
 
 
 def _clean(row: dict) -> dict:
@@ -110,7 +113,7 @@ def _price_section(inp: ReportInput, daily: pd.DataFrame) -> dict:
     available = len(daily)
     ma_rows = []
     for n in technical.MA_PERIODS:
-        v = _num(last[f"MA{n}"])
+        v = to_float(last[f"MA{n}"])
         ma_rows.append(
             {
                 "name": f"MA{n}",
@@ -134,12 +137,12 @@ def _price_section(inp: ReportInput, daily: pd.DataFrame) -> dict:
     wwin = weekly.tail(WEEKLY_CHART_WEEKS)
     return {
         "ma_rows": ma_rows,
-        "kd": {"K": _num(last["K"]), "D": _num(last["D"])},
-        "macd": {k: _num(last[k]) for k in ("DIF", "DEA", "OSC")},
-        "rsi": {f"RSI{n}": _num(last[f"RSI{n}"]) for n in technical.RSI_PERIODS},
+        "kd": {"K": to_float(last["K"]), "D": to_float(last["D"])},
+        "macd": {k: to_float(last[k]) for k in ("DIF", "DEA", "OSC")},
+        "rsi": {f"RSI{n}": to_float(last[f"RSI{n}"]) for n in technical.RSI_PERIODS},
         "weekly": {
-            "K": _num(wlast["K"]),
-            "D": _num(wlast["D"]),
+            "K": to_float(wlast["K"]),
+            "D": to_float(wlast["D"]),
             "week": wlast["week"],
             "last_date": wlast["last_date"],
             "incomplete": bool(wlast["incomplete"]),
@@ -189,7 +192,7 @@ def _institutional_section(result: DatasetResult, daily: pd.DataFrame) -> dict:
                 "date": r.date,
                 **{g: chips.to_lots(rec[g]) for g in ("外資", "投信", "自營商")},
                 "合計": chips.to_lots(r.合計),
-                "合計_金額": _num(rec["合計_金額"]),
+                "合計_金額": to_float(rec["合計_金額"]),
             }
         )
     out.update(
@@ -211,9 +214,9 @@ def _margin_section(result: DatasetResult) -> dict:
     out.update(
         rows=[_clean(r._asdict()) for r in table.tail(DETAIL_DAYS).iloc[::-1].itertuples()],
         changes=[chips.margin_change(table, n) for n in (5, 20)],
-        usage=_num(last["margin_usage"]),
-        ratio=_num(last["short_margin_ratio"]),
-        no_margin=_num(last["margin_balance"]) == 0,
+        usage=to_float(last["margin_usage"]),
+        ratio=to_float(last["short_margin_ratio"]),
+        no_margin=to_float(last["margin_balance"]) == 0,
         last_date=last["date"],
     )
     return out
@@ -240,17 +243,67 @@ def _revenue_section(result: DatasetResult) -> dict:
     return out
 
 
-def _valuation_section(result: DatasetResult) -> dict:
+def _valuation_section(result: DatasetResult, base_date: date) -> dict:
     out = {"source": source_block(result)}
     if not result.ok or result.frame.empty:
         return out
-    stats = fundamentals.valuation(result.frame)
+    stats = fundamentals.valuation(result.frame, base_date)
     out["rows"] = [
         ("本益比", stats["PER"], "倍"),
         ("股價淨值比", stats["PBR"], "倍"),
         ("殖利率", stats["dividend_yield"], "%"),
     ]
+    out["windows"] = []
+    for key, n in fundamentals.VALUATION_WINDOWS.items():
+        window_start = years_before(base_date, n)
+        actual = stats["PER"][key].start_date
+        late = actual if fundamentals.start_is_late(actual, window_start) else None
+        out["windows"].append((key, f"近 {n} 年", late))
     return out
+
+
+def _foreign_section(result: DatasetResult, company: ListedCompany) -> dict:
+    out = {"source": source_block(result), "formula": chips.FOREIGN_ESTIMATE_FORMULA}
+    if not result.ok or result.frame.empty:
+        return out
+    out["holding"] = chips.foreign_holding(result.frame, company.shares_issued, company.as_of)
+    return out
+
+
+def _sbl_section(result: DatasetResult, company: ListedCompany) -> dict:
+    out = {"source": source_block(result), "formula": chips.SBL_SHARE_FORMULA}
+    if not result.ok or result.frame.empty:
+        return out
+    table = chips.sbl_table(result.frame)
+    out.update(
+        rows=[_clean(r._asdict()) for r in table.tail(DETAIL_DAYS).iloc[::-1].itertuples()],
+        changes=[chips.sbl_change(table, n) for n in (5, 20)],
+        relative=chips.sbl_relative(table, company.shares_issued),
+        latest_lots=table.iloc[-1]["sbl_lots"],
+        shares_issued=company.shares_issued,
+        shares_as_of=company.as_of,
+    )
+    return out
+
+
+def _financial_section(inp: ReportInput) -> dict:
+    results = {"損益表": inp.finmind[fm.INCOME], "資產負債表": inp.finmind[fm.BALANCE], "現金流量表": inp.finmind[fm.CASH_FLOW]}
+    frames = [r.frame if r.ok and not r.frame.empty else None for r in results.values()]
+    reasons = {k: (None if r.ok and not r.frame.empty else (r.reason or "查無資料")) for k, r in results.items()}
+    is_financial = inp.company.is_financial
+    q = financial_statements.quarterly(*frames)
+    return {
+        "sources": [source_block(r) for r in results.values()],
+        "reasons": reasons,
+        "is_financial": is_financial,
+        "na_reason": financial_statements.FINANCIAL_NA_REASON,
+        "ttm": financial_statements.ttm(q, is_financial),
+        "quarters": financial_statements.quarter_table(q, is_financial),
+        "annual": financial_statements.annual(q, is_financial),
+        "working_capital": financial_statements.working_capital(q, is_financial),
+        "cash_mismatches": financial_statements.cash_check(q, is_financial),
+        "cash_check_na": financial_statements.CASH_CHECK_NA_REASON,
+    }
 
 
 def _dividend_section(result: DatasetResult) -> dict:
@@ -282,8 +335,8 @@ def build_context(inp: ReportInput) -> dict:
         "base_date": last["date"],
         "basic": {
             "close": float(last["close"]),
-            "change": _num(last["change"]),
-            "change_pct": _num(last["change_pct"]),
+            "change": to_float(last["change"]),
+            "change_pct": to_float(last["change_pct"]),
             "not_comparable": bool(last.get("not_comparable", False)),
             "volume_lots": float(last["volume"]) / 1000,
             "data_start": daily["date"].iloc[0],
@@ -295,8 +348,11 @@ def build_context(inp: ReportInput) -> dict:
         "institutional": _institutional_section(inp.finmind[fm.INSTITUTIONAL], daily),
         "margin": _margin_section(inp.finmind[fm.MARGIN]),
         "revenue": _revenue_section(inp.finmind[fm.REVENUE]),
-        "valuation": _valuation_section(inp.finmind[fm.PER]),
+        "valuation": _valuation_section(inp.finmind[fm.PER], last["date"]),
         "dividend": _dividend_section(inp.finmind[fm.DIVIDEND]),
+        "foreign": _foreign_section(inp.finmind[fm.SHAREHOLDING], inp.company),
+        "sbl": _sbl_section(inp.finmind[fm.SHORT_SALE], inp.company),
+        "financial": _financial_section(inp),
         "datasets": datasets,
         "formulas": FORMULAS,
         "amount_formula": chips.AMOUNT_FORMULA,
@@ -307,15 +363,33 @@ def build_context(inp: ReportInput) -> dict:
 
 
 def fmt_num(v: Any, digits: int = 2, signed: bool = False) -> str:
-    n = _num(v)
+    n = to_float(v)
     if n is None:
         return "—"
     s = f"{n:+,.{digits}f}" if signed else f"{n:,.{digits}f}"
     return s
 
 
+def fmt_cell(v: Any, digits: int = 2, suffix: str = "", signed: bool = False) -> str:
+    """財報與籌碼延伸欄位：不適用顯示「不適用」，缺值顯示「—」。"""
+    if v is financial_statements.NOT_APPLICABLE:
+        return "不適用"
+    text = fmt_num(v, digits, signed)
+    return text if text == "—" else text + suffix
+
+
+def fmt_yi(v: Any, signed: bool = False) -> str:
+    """元換算成億元，四捨五入到小數 2 位；signed 為 True 時加正負號。"""
+    if v is financial_statements.NOT_APPLICABLE:
+        return "不適用"
+    n = to_float(v)
+    return fmt_num(None if n is None else n / 1e8, 2, signed)
+
+
 def css_dir(v: Any) -> str:
-    n = _num(v)
+    if v is financial_statements.NOT_APPLICABLE:
+        return "flat"
+    n = to_float(v)
     if n is None or n == 0:
         return "flat"
     return "up" if n > 0 else "down"
@@ -330,7 +404,10 @@ def _env() -> Environment:
     )
     env.filters["num"] = fmt_num
     env.filters["dir"] = css_dir
-    env.filters["yi"] = lambda v: fmt_num(None if _num(v) is None else _num(v) / 1e8, 2, signed=True)
+    env.filters["cell"] = fmt_cell
+    env.filters["yi"] = fmt_yi
+    env.filters["ql"] = lambda d: f"{d.year} Q{(d.month - 1) // 3 + 1}"
+    env.tests["na"] = lambda v: v is financial_statements.NOT_APPLICABLE
     return env
 
 

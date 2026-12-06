@@ -25,6 +25,8 @@ STOCK_DAY_SOURCE = "臺灣證券交易所 STOCK_DAY"
 STOCK_DAY_FIELDS = ["日期", "成交股數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌價差", "成交筆數"]
 _MISSING = {"", "--", "---", "----"}
 NO_DATA = "沒有符合條件的資料"
+FINANCIAL_INDUSTRY = "17"  # 金融保險業
+SHARES_FIELD = "已發行普通股數或TDR原股發行股數"
 
 # 證交所產業別代碼
 INDUSTRIES = {
@@ -154,6 +156,13 @@ class ListedCompany:
     industry: str
     listed_date: date | None
     as_of: date | None
+    industry_code: str = ""
+    # 已發行普通股數；作為外資持股比例推估值與借券賣出占比的分母
+    shares_issued: int | None = None
+
+    @property
+    def is_financial(self) -> bool:
+        return self.industry_code == FINANCIAL_INDUSTRY
 
 
 def _months_back(today: date, n: int) -> list[tuple[int, int]]:
@@ -325,5 +334,16 @@ def _parse_listing(payload: Any) -> dict[str, ListedCompany]:
             industry=INDUSTRIES.get(ind, f"產業別代碼 {ind}"),
             listed_date=datetime.strptime(listed, "%Y%m%d").date() if listed else None,
             as_of=roc_compact_to_date(as_of) if as_of else None,
+            industry_code=ind,
+            shares_issued=_parse_shares(row.get(SHARES_FIELD)),
         )
     return out
+
+
+def _parse_shares(text: Any) -> int | None:
+    """已發行普通股數：移除逗號與空白後轉整數；空白或無法解析時為 None（只讓推估值缺值，不拋錯）。"""
+    s = str(text or "").replace(",", "").strip()
+    if not s.isdigit():
+        return None
+    n = int(s)
+    return n or None

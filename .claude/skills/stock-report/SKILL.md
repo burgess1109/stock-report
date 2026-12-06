@@ -11,6 +11,7 @@ description: 輸入上市股票代號，產生個股分析報告（HTML）。使
 - 技術指標：`openspec/specs/technical-indicators/spec.md`
 - 籌碼面：`openspec/specs/chip-metrics/spec.md`
 - 基本面：`openspec/specs/fundamental-metrics/spec.md`
+- 財務報表：`openspec/specs/financial-statements/spec.md`
 - 報告與命令列：`openspec/specs/stock-report/spec.md`
 
 ## 步驟
