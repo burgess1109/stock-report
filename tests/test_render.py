@@ -56,12 +56,58 @@ def test_values_substituted_with_dates(report):
     # 與報告基準日相同的數值不逐一標日期，由區塊開頭統一說明；日期放在滑鼠提示中
     assert f"{ma20:,.2f} 元</span>" in html
     assert f"{ma20:,.2f} 元</span><span class=\"fact-date\">" not in html
-    assert "以下數值除另註日期外，均為報告基準日 2026-12-04 的資料" in html
+    assert "以下數值除另列日期者外，均為報告基準日 2026-12-04 的資料" in html
     assert "ma.20｜來源：臺灣證券交易所 STOCK_DAY｜資料日期：2026-12-04" in html
-    # 資料日期不同（財報季度）才在旁標示
+    # 資料日期不同（財報季度）：數值旁不標日期，加虛線底線；日期列在區塊開頭一次，滑鼠提示也有
     roe = facts["fin.ttm.roe"]
-    assert f"{roe['value']:,.2f}%</span><span class=\"fact-date\">（{roe['date']}）</span>" in html
+    assert "fact-date" not in html
+    assert f'<span class="fact fact-other-date" title="fin.ttm.roe｜來源：' in html
+    assert f"資料日期：{roe['date']}" in html
     assert "{{" not in html
+
+
+def section_text(html: str, sec: str) -> str:
+    return re.search(rf'<section data-section="{sec}">(.*?)</section>', html, re.S).group(1)
+
+
+def test_other_dates_listed_once_per_section(report):
+    """長期建議引用財報數值：日期只在區塊開頭列一次；短期分析只有基準日的數值，不列其他日期。"""
+    import json
+
+    render_cli("2330", "--analysis", str(VALID))
+    html = Path("reports/2330_2026-12-04_ai.html").read_text()
+    facts = json.loads(Path("reports/2330_2026-12-04.facts.json").read_text())["facts"]
+    quarter = facts["fin.ttm.roe"]["date"]
+    long_block = section_text(html, "ailong")
+    assert long_block.count(quarter) == long_block.count("資料日期：" + quarter) + 1  # 開頭說明一次，其餘只在滑鼠提示
+    assert f"近 4 季財報、季末財務結構為 {quarter}" in long_block
+    short_block = section_text(html, "aishort")
+    assert "其他資料日期" not in short_block
+    assert "fact-other-date" not in short_block
+
+
+def test_other_dates_grouping():
+    facts = {
+        "fin.ttm.roe": {"date": "2026-09-30"},
+        "fin.ttm.gross_margin": {"date": "2026-09-30"},
+        "fin.debt_ratio": {"date": "2026-09-30"},
+        "revenue.yoy": {"date": "2026-10"},
+        "peer.2330.revenue_yoy": {"date": "2026-11"},
+        "peer.2330.roe": {"date": "2026-09-30"},
+        "ma.20": {"date": "2026-12-04"},
+        "unknown.key": {"date": "2026-08-01"},
+    }
+    rows = [(1, "{{fin.ttm.roe}} {{ma.20}} {{revenue.yoy}}"), (2, "{{fin.ttm.gross_margin}} {{fin.debt_ratio}}"),
+            (3, "{{peer.2330.roe}} {{peer.2330.revenue_yoy}} {{unknown.key}}")]
+    assert r.other_dates(rows, facts, "2026-12-04") == {
+        "2026-08-01": ["unknown.key"],
+        "2026-09-30": ["近 4 季財報", "季末財務結構", "同業財報"],
+        "2026-10": ["月營收"],
+        "2026-11": ["同業月營收"],
+    }
+    note = r._date_note("2026-12-04", {"2026-09-30": ["近 4 季財報"], "2026-10": ["月營收"]})
+    assert "近 4 季財報為 2026-09-30；月營收為 2026-10" in note
+    assert "其他資料日期" not in r._date_note("2026-12-04", {})
 
 
 def test_no_external_resources_except_news_links(report):

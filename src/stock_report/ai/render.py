@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from stock_report.ai import facts as fx
-from stock_report.ai.analysis import NEWS_REF_RE, SECTIONS, Parsed, Result, check
+from stock_report.ai.analysis import KEY_RE, NEWS_REF_RE, SECTIONS, Parsed, Result, check
 
 AI_MARKER = "<!--AI-SECTIONS-->"
 AI_DISCLAIMER = (
@@ -84,15 +84,34 @@ def render(report: Path, analysis_text: str, output: Path | None = None) -> Rend
 # ---- 轉成 HTML ----
 
 
+# 區塊開頭列出其他資料日期時的資料類別；依序比對，取第一個符合者
+DATE_GROUPS = [
+    (re.compile(r"^fin\.ttm\."), "近 4 季財報"),
+    (re.compile(r"^fin\."), "季末財務結構"),
+    (re.compile(r"^revenue\."), "月營收"),
+    (re.compile(r"^div\."), "股利"),
+    (re.compile(r"^peer\.[^.]+\.revenue_yoy$"), "同業月營收"),
+    (re.compile(r"^peer\."), "同業財報"),
+]
+
+
+def _date_group(key: str) -> str:
+    return next((label for pattern, label in DATE_GROUPS if pattern.match(key)), key)
+
+
+def _as_of(fact: dict) -> str | None:
+    return str(fact["date"]) if fact.get("date") else None
+
+
 def _fact_html(key: str, facts: dict, base_date: str) -> str:
-    """數值與單位；資料日期和報告基準日不同時才在旁標示日期（相同者由區塊開頭統一說明）。"""
+    """數值與單位；不在旁標示日期。資料日期與報告基準日不同者加虛線底線，日期由區塊開頭統一列出，滑鼠提示也有。"""
     fact = facts[key]
     value = html.escape(fx.format_value(fact))
-    as_of = str(fact["date"]) if fact.get("date") else None
+    as_of = _as_of(fact)
     title = f"{key}｜來源：{fact.get('source') or '—'}" + (f"｜資料日期：{as_of}" if as_of else "")
     title = html.escape(title + (f"｜{fact['note']}" if fact.get("note") else ""))
-    day = f'<span class="fact-date">（{html.escape(as_of)}）</span>' if as_of and as_of != base_date else ""
-    return f'<span class="fact" title="{title}">{value}</span>{day}'
+    cls = "fact fact-other-date" if as_of and as_of != base_date else "fact"
+    return f'<span class="{cls}" title="{title}">{value}</span>'
 
 
 def _inline(text: str, facts: dict, base: str) -> str:
@@ -130,11 +149,26 @@ def _block(rows: list[tuple[int, str]], facts: dict, base: str) -> str:
     return "".join(parts)
 
 
-def _date_note(base: str) -> str:
-    return (
-        f'<p class="note">以下數值除另註日期外，均為報告基準日 {html.escape(base)} 的資料；'
-        "滑鼠移到數值上可看代號、來源與資料日期。</p>"
-    )
+def other_dates(rows: list[tuple[int, str]], facts: dict, base: str) -> dict[str, list[str]]:
+    """區塊引用的數值中，資料日期與報告基準日不同者：{日期: [資料類別, …]}，日期由舊到新，類別依首次出現的順序。"""
+    out: dict[str, list[str]] = {}
+    for _, text in rows:
+        for key in KEY_RE.findall(text):
+            as_of = _as_of(facts.get(key, {}))
+            if not as_of or as_of == base:
+                continue
+            labels = out.setdefault(as_of, [])
+            if (label := _date_group(key)) not in labels:
+                labels.append(label)
+    return dict(sorted(out.items()))
+
+
+def _date_note(base: str, others: dict[str, list[str]]) -> str:
+    text = f"以下數值除另列日期者外，均為報告基準日 {base} 的資料"
+    if others:
+        listed = "；".join(f"{'、'.join(labels)}為 {day}" for day, labels in others.items())
+        text += f"。其他資料日期（數值以虛線底線標示）：{listed}"
+    return f'<p class="note">{html.escape(text)}。滑鼠移到數值上可看代號、來源與資料日期。</p>'
 
 
 def _badge(parsed: Parsed) -> str:
@@ -147,8 +181,10 @@ def _badge(parsed: Parsed) -> str:
 def _sections(parsed: Parsed, facts: dict, base: str) -> str:
     out = []
     for name, data_section, title in (("短期分析", "aishort", "AI 短期分析"), ("長期建議", "ailong", "AI 長期建議")):
-        body = [f'<section data-section="{data_section}">', f"<h2>{title}</h2>", _badge(parsed), _date_note(base)]
-        if name == "長期建議" and parsed.long_insufficient:
+        insufficient = name == "長期建議" and parsed.long_insufficient
+        rows = [] if insufficient else [r for sub_rows in parsed.sections[name].values() for r in sub_rows]
+        body = [f'<section data-section="{data_section}">', f"<h2>{title}</h2>", _badge(parsed), _date_note(base, other_dates(rows, facts, base))]
+        if insufficient:
             body.append(f"<p>{html.escape(parsed.long_insufficient)}</p>")
         else:
             for sub, rows in parsed.sections[name].items():
