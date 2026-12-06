@@ -1,0 +1,314 @@
+{
+ "msg": "success",
+ "status": 200,
+ "data": [
+  {
+   "date": "2026-10-01",
+   "stock_id": "2330",
+   "dividend_yield": 0.88,
+   "PER": 29.09,
+   "PBR": 10.12
+  },
+  {
+   "date": "2026-10-02",
+   "stock_id": "2330",
+   "dividend_yield": 0.88,
+   "PER": 28.98,
+   "PBR": 10.08
+  },
+  {
+   "date": "2026-10-05",
+   "stock_id": "2330",
+   "dividend_yield": 0.85,
+   "PER": 29.85,
+   "PBR": 10.38
+  },
+  {
+   "date": "2026-10-06",
+   "stock_id": "2330",
+   "dividend_yield": 0.85,
+   "PER": 29.96,
+   "PBR": 10.42
+  },
+  {
+   "date": "2026-10-07",
+   "stock_id": "2330",
+   "dividend_yield": 0.85,
+   "PER": 29.96,
+   "PBR": 10.42
+  },
+  {
+   "date": "2026-10-08",
+   "stock_id": "2330",
+   "dividend_yield": 0.86,
+   "PER": 29.56,
+   "PBR": 10.28
+  },
+  {
+   "date": "2026-10-12",
+   "stock_id": "2330",
+   "dividend_yield": 0.87,
+   "PER": 29.44,
+   "PBR": 10.24
+  },
+  {
+   "date": "2026-10-13",
+   "stock_id": "2330",
+   "dividend_yield": 0.88,
+   "PER": 28.86,
+   "PBR": 10.04
+  },
+  {
+   "date": "2026-10-14",
+   "stock_id": "2330",
+   "dividend_yield": 0.88,
+   "PER": 28.86,
+   "PBR": 10.04
+  },
+  {
+   "date": "2026-10-15",
+   "stock_id": "2330",
+   "dividend_yield": 0.9,
+   "PER": 28.28,
+   "PBR": 9.84
+  },
+  {
+   "date": "2026-10-16",
+   "stock_id": "2330",
+   "dividend_yield": 0.91,
+   "PER": 28.05,
+   "PBR": 9.76
+  },
+  {
+   "date": "2026-10-19",
+   "stock_id": "2330",
+   "dividend_yield": 0.91,
+   "PER": 28.05,
+   "PBR": 9.76
+  },
+  {
+   "date": "2026-10-20",
+   "stock_id": "2330",
+   "dividend_yield": 0.91,
+   "PER": 27.88,
+   "PBR": 9.7
+  },
+  {
+   "date": "2026-10-21",
+   "stock_id": "2330",
+   "dividend_yield": 0.91,
+   "PER": 28.05,
+   "PBR": 9.76
+  },
+  {
+   "date": "2026-10-22",
+   "stock_id": "2330",
+   "dividend_yield": 0.92,
+   "PER": 27.65,
+   "PBR": 9.61
+  },
+  {
+   "date": "2026-10-27",
+   "stock_id": "2330",
+   "dividend_yield": 0.92,
+   "PER": 27.82,
+   "PBR": 9.68
+  },
+  {
+   "date": "2026-10-28",
+   "stock_id": "2330",
+   "dividend_yield": 0.91,
+   "PER": 28.11,
+   "PBR": 9.78
+  },
+  {
+   "date": "2026-10-29",
+   "stock_id": "2330",
+   "dividend_yield": 0.91,
+   "PER": 27.99,
+   "PBR": 9.74
+  },
+  {
+   "date": "2026-10-30",
+   "stock_id": "2330",
+   "dividend_yield": 0.93,
+   "PER": 27.47,
+   "PBR": 9.55
+  },
+  {
+   "date": "2026-11-02",
+   "stock_id": "2330",
+   "dividend_yield": 0.94,
+   "PER": 27.01,
+   "PBR": 9.39
+  },
+  {
+   "date": "2026-11-03",
+   "stock_id": "2330",
+   "dividend_yield": 0.96,
+   "PER": 26.6,
+   "PBR": 9.25
+  },
+  {
+   "date": "2026-11-04",
+   "stock_id": "2330",
+   "dividend_yield": 0.97,
+   "PER": 26.2,
+   "PBR": 9.11
+  },
+  {
+   "date": "2026-11-05",
+   "stock_id": "2330",
+   "dividend_yield": 0.98,
+   "PER": 25.96,
+   "PBR": 9.03
+  },
+  {
+   "date": "2026-11-06",
+   "stock_id": "2330",
+   "dividend_yield": 1.03,
+   "PER": 24.75,
+   "PBR": 8.61
+  },
+  {
+   "date": "2026-11-09",
+   "stock_id": "2330",
+   "dividend_yield": 0.98,
+   "PER": 25.91,
+   "PBR": 9.01
+  },
+  {
+   "date": "2026-11-10",
+   "stock_id": "2330",
+   "dividend_yield": 0.96,
+   "PER": 26.49,
+   "PBR": 9.21
+  },
+  {
+   "date": "2026-11-11",
+   "stock_id": "2330",
+   "dividend_yield": 0.92,
+   "PER": 27.76,
+   "PBR": 9.66
+  },
+  {
+   "date": "2026-11-12",
+   "stock_id": "2330",
+   "dividend_yield": 0.94,
+   "PER": 27.12,
+   "PBR": 9.43
+  },
+  {
+   "date": "2026-11-13",
+   "stock_id": "2330",
+   "dividend_yield": 0.94,
+   "PER": 23.92,
+   "PBR": 8.71
+  },
+  {
+   "date": "2026-11-16",
+   "stock_id": "2330",
+   "dividend_yield": 0.99,
+   "PER": 22.54,
+   "PBR": 8.21
+  },
+  {
+   "date": "2026-11-17",
+   "stock_id": "2330",
+   "dividend_yield": 1.01,
+   "PER": 22.09,
+   "PBR": 8.04
+  },
+  {
+   "date": "2026-11-18",
+   "stock_id": "2330",
+   "dividend_yield": 1.01,
+   "PER": 22.14,
+   "PBR": 8.06
+  },
+  {
+   "date": "2026-11-19",
+   "stock_id": "2330",
+   "dividend_yield": 1.05,
+   "PER": 21.37,
+   "PBR": 7.78
+  },
+  {
+   "date": "2026-11-20",
+   "stock_id": "2330",
+   "dividend_yield": 1.1,
+   "PER": 20.36,
+   "PBR": 7.41
+  },
+  {
+   "date": "2026-11-23",
+   "stock_id": "2330",
+   "dividend_yield": 1.08,
+   "PER": 20.66,
+   "PBR": 7.52
+  },
+  {
+   "date": "2026-11-24",
+   "stock_id": "2330",
+   "dividend_yield": 0.99,
+   "PER": 22.7,
+   "PBR": 8.26
+  },
+  {
+   "date": "2026-11-25",
+   "stock_id": "2330",
+   "dividend_yield": 1.02,
+   "PER": 21.88,
+   "PBR": 7.97
+  },
+  {
+   "date": "2026-11-26",
+   "stock_id": "2330",
+   "dividend_yield": 1.03,
+   "PER": 21.83,
+   "PBR": 7.95
+  },
+  {
+   "date": "2026-11-27",
+   "stock_id": "2330",
+   "dividend_yield": 1.01,
+   "PER": 22.19,
+   "PBR": 8.08
+  },
+  {
+   "date": "2026-11-30",
+   "stock_id": "2330",
+   "dividend_yield": 0.96,
+   "PER": 23.21,
+   "PBR": 8.45
+  },
+  {
+   "date": "2026-12-01",
+   "stock_id": "2330",
+   "dividend_yield": 0.96,
+   "PER": 23.21,
+   "PBR": 8.45
+  },
+  {
+   "date": "2026-12-02",
+   "stock_id": "2330",
+   "dividend_yield": 0.95,
+   "PER": 23.51,
+   "PBR": 8.56
+  },
+  {
+   "date": "2026-12-03",
+   "stock_id": "2330",
+   "dividend_yield": 0.95,
+   "PER": 23.56,
+   "PBR": 8.58
+  },
+  {
+   "date": "2026-12-04",
+   "stock_id": "2330",
+   "dividend_yield": 0.97,
+   "PER": 23.0,
+   "PBR": 8.38
+  }
+ ]
+}

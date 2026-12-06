@@ -1,0 +1,51 @@
+# 測試資料說明
+
+## 錄製的真實回應
+
+由 `scripts/record_fixtures.py` 於 2026-12-04 錄製，不含 token。
+
+- `twse/listing.json`：證交所 OpenAPI `t187ap03_L` 上市公司基本資料。只保留 4 家公司，以及測試需要的欄位。
+- `twse/stock_day_*.json`：證交所 `STOCK_DAY` 的原始回應。
+  - `stock_day_2408_202607.json` 含真實的不比價日：2026-07-07 為 `X0.00`。
+  - `stock_day_2330_209901.json` 是 `stat` 不為 `OK` 的回應。
+- `finmind/*_2330.json`：FinMind 五個資料集的原始回應，以匿名身分取得。
+- `finmind/error_permission.json`：權限不足的實際回應（HTTP 400，`Your level is free...`）。取得方式是查詢三大法人時不帶 `data_id`。
+
+## 手寫資料（synthetic）
+
+- `twse/stock_day_synthetic_note.json`：找不到含註記 `**` 的真實月份，所以改寫 2330 的 2026-11 資料，在第一列加上 `**`。
+- `finmind/error_quota_synthetic.json`：額度用完的回應尚未實測，依 design 第 6 節的格式手寫。
+
+## 技術指標期望值
+
+`prices_sample.csv`、`expected_indicators.csv`、`expected_weekly.csv` 由 `scripts/gen_technical_fixture.py` 產生。
+
+- 價格是固定亂數種子產生的 262 個交易日，其中包含以下特殊情況：
+  - 2025-11-12：無成交日
+  - 2025-12-10：不比價日
+  - 2026-01-07：有註記
+  - 2026-02-20 起：9 日價格完全不動
+  - 2026-02-16 那一週只有 3 個交易日
+- 期望值的計算來源：腳本用純 Python 迴圈，逐條照 `openspec/specs/technical-indicators/spec.md` 的公式計算。
+  - 不使用 pandas，也不 import `stock_report` 的程式碼。
+  - 和產品程式碼（pandas 實作）各自獨立撰寫，用來互相對照。
+- 這不是用試算表算的。若規格本身有誤，兩邊會一起錯，所以另外還要做與外部看盤軟體的人工比對（tasks 10.4）。
+
+## 外部數值人工比對（tasks 10.4）
+
+2026-12-05 由使用者以看盤軟體人工比對 `reports/2330_2026-12-04.html`，回報結果符合 tasks 10.4 的門檻，比對通過。使用者沒有提供各項的外部數值，以下只列出本報告這一側的數值。
+
+| 指標（2026-12-04） | 本報告 |
+| --- | --- |
+| 日 K／D | 78.98／73.04 |
+| 週 K／D | 35.43／35.68 |
+| DIF／DEA | −17.75／−41.98 |
+| RSI6／RSI12 | 53.99／50.82 |
+| MA20／MA240 | 2,222.25／2,145.12 |
+| 2026-09-16（不比價日）漲跌幅 | — |
+
+門檻：
+
+- 均線應完全一致。
+- KD 與 RSI 的差異在 ±2 以內。
+- DIF 與 DEA 的差異在收盤價的 0.5% 以內，且正負號相同。

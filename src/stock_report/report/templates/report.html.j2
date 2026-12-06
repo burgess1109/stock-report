@@ -1,0 +1,315 @@
+{% macro est(text) %}{{ text }}<span class="est" title="{{ amount_formula }}">推估</span>{% endmacro %}
+{% macro src(s) %}
+{% if s.ok %}
+<p class="src">來源：{{ s.source }}，資料日期：{{ s.date_label or s.latest_date or "—" }}</p>
+{% if s.stale %}<p class="note stale">{{ s.stale }}</p>{% endif %}
+{% else %}
+<p class="src">來源：{{ s.source }}</p>
+{% endif %}
+{% endmacro %}
+{% macro unavailable(s) %}
+<div class="unavailable">
+  <p><strong>無法取得：{{ s.reason }}</strong></p>
+  {% if s.raw %}<p class="raw">原始訊息：{{ s.raw }}</p>{% endif %}
+</div>
+{% endmacro %}
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ code }} {{ company.name }} 個股報告 {{ base_date }}</title>
+<style>
+:root {
+  --up: #d32f2f; --down: #2e7d32; --flat: #555;
+  --line1: #1f5fbf; --line2: #e08a00; --line3: #7b3fb5; --line4: #8a8a8a;
+  --ink: #1d1d1f; --muted: #666; --rule: #e3e3e3; --bg: #fff; --panel: #f7f7f8; --neutral: #5b7fa6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.6rem; margin: .5rem 0; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; padding-bottom: .3rem; border-bottom: 2px solid var(--rule); }
+h3 { font-size: 1rem; margin: 1.2rem 0 .4rem; }
+.disclaimer { background: var(--panel); border-left: 4px solid var(--muted); padding: .6rem .9rem; margin: 1rem 0; }
+.src { color: var(--muted); font-size: .85rem; margin: .4rem 0; }
+.note { color: var(--muted); font-size: .85rem; }
+.raw { color: var(--muted); font-size: .85rem; word-break: break-all; }
+.unavailable { background: #fff4f0; border: 1px solid #f0c8bb; padding: .6rem .9rem; border-radius: 6px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .9rem; }
+th, td { padding: .3rem .5rem; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { background: var(--panel); font-weight: 600; }
+.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
+.est { display: inline-block; margin-left: .3em; padding: 0 .3em; font-size: .7rem; border: 1px solid var(--muted); border-radius: 3px; color: var(--muted); }
+.kpis { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.kpis div { min-width: 7rem; } .kpis b { display: block; font-size: 1.3rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+svg.chart { width: 100%; height: auto; display: block; margin: .3rem 0; }
+svg .grid { stroke: var(--rule); stroke-width: 1; }
+svg .tick { fill: var(--muted); font-size: 11px; }
+svg .series { stroke-width: 1.5; }
+svg .candle line { stroke-width: 1; }
+svg .candle.up line, svg .candle.up rect, svg .bar.up { stroke: var(--up); fill: var(--up); }
+svg .candle.down line, svg .candle.down rect, svg .bar.down { stroke: var(--down); fill: var(--down); }
+svg .candle.flat line, svg .candle.flat rect, svg .bar.flat { stroke: var(--flat); fill: var(--flat); }
+svg .bar.neutral { fill: var(--neutral); }
+svg .marker path { fill: var(--line3); }
+.legend span { margin-right: 1rem; font-size: .85rem; }
+.legend i { display: inline-block; width: 1.2em; height: 3px; vertical-align: middle; margin-right: .3em; }
+ol.formulas li { margin-bottom: .4rem; }
+</style>
+</head>
+<body>
+<main>
+
+<section data-section="title">
+<h1>{{ code }} {{ company.name }} 個股報告</h1>
+<p class="disclaimer">{{ disclaimer }}</p>
+<p class="note">報告基準日：{{ base_date }}（最近一個有日成交資料的交易日）；產生時間：{{ generated_at.strftime("%Y-%m-%d %H:%M") }}</p>
+</section>
+
+<section data-section="basic">
+<h2>基本資訊</h2>
+<div class="kpis">
+  <div>代號<b>{{ code }}</b></div>
+  <div>公司簡稱<b>{{ company.name }}</b></div>
+  <div>產業別<b>{{ company.industry }}</b></div>
+  <div>報告基準日<b>{{ base_date }}</b></div>
+  <div>收盤價<b class="{{ basic.change | dir }}">{{ basic.close | num }}</b></div>
+  <div>漲跌<b class="{{ basic.change | dir }}">{{ basic.change | num(2, True) }}</b></div>
+  <div>漲跌幅<b class="{{ basic.change_pct | dir }}">{% if basic.change_pct is not none %}{{ basic.change_pct | num(2, True) }}%{% else %}—{% endif %}</b></div>
+  <div>成交量<b>{{ basic.volume_lots | num(0) }} 張</b></div>
+</div>
+{% if basic.not_comparable %}<p class="note">基準日為不比價日，漲跌與漲跌幅不適用（顯示「—」）。</p>{% endif %}
+{{ src(price_source) }}
+<p class="src">公司簡稱與產業別來源：臺灣證券交易所 OpenAPI 上市公司基本資料，資料日期：{{ company.as_of or "—" }}</p>
+</section>
+
+<section data-section="price">
+<h2>價格與技術指標</h2>
+<p class="note">價格未經除權息還原；除權息前後的均線與指標會受影響。圖表為最近 {{ price.chart_days }} 個交易日。</p>
+{% for n in price_notes %}<p class="note">{{ n }}（該月無日成交資料）。</p>{% endfor %}
+{% if price_source.stale %}<p class="note stale">日成交{{ price_source.stale }}</p>{% endif %}
+<div class="legend"><span><i style="background:var(--line1)"></i>MA5</span><span><i style="background:var(--line2)"></i>MA20</span><span><i style="background:var(--line3)"></i>MA60</span><span><i style="background:var(--line4)"></i>MA120</span></div>
+{{ price.charts.candles | safe }}
+{% if price.markers %}
+<p class="note">圖上標記：{% for d, why in price.markers %}{{ d }}（{{ why }}）{% if not loop.last %}、{% endif %}{% endfor %}</p>
+{% endif %}
+<h3>成交量（張）</h3>
+{{ price.charts.volume | safe }}
+<h3>日 KD</h3>
+<div class="legend"><span><i style="background:var(--line1)"></i>K</span><span><i style="background:var(--line2)"></i>D</span></div>
+{{ price.charts.kd | safe }}
+<h3>MACD</h3>
+<div class="legend"><span><i style="background:var(--line1)"></i>DIF</span><span><i style="background:var(--line2)"></i>DEA</span><span>長條：OSC</span></div>
+{{ price.charts.macd | safe }}
+<h3>RSI</h3>
+<div class="legend"><span><i style="background:var(--line1)"></i>RSI6</span><span><i style="background:var(--line2)"></i>RSI12</span></div>
+{{ price.charts.rsi | safe }}
+<h3>週 KD（最近 40 週）</h3>
+<div class="legend"><span><i style="background:var(--line1)"></i>K</span><span><i style="background:var(--line2)"></i>D</span></div>
+{{ price.charts.weekly_kd | safe }}
+
+<h3>指標最新值</h3>
+<div class="grid2">
+<div class="table-wrap"><table>
+<tr><th>日指標（{{ base_date }}）</th><th>數值</th></tr>
+{% for m in price.ma_rows %}<tr><td>{{ m.name }}</td><td>{{ m.value | num }}</td></tr>{% endfor %}
+<tr><td>K(9)</td><td>{{ price.kd.K | num }}</td></tr>
+<tr><td>D(9)</td><td>{{ price.kd.D | num }}</td></tr>
+<tr><td>DIF</td><td>{{ price.macd.DIF | num }}</td></tr>
+<tr><td>DEA</td><td>{{ price.macd.DEA | num }}</td></tr>
+<tr><td>OSC</td><td class="{{ price.macd.OSC | dir }}">{{ price.macd.OSC | num(2, True) }}</td></tr>
+<tr><td>RSI6</td><td>{{ price.rsi.RSI6 | num }}</td></tr>
+<tr><td>RSI12</td><td>{{ price.rsi.RSI12 | num }}</td></tr>
+</table></div>
+<div class="table-wrap"><table>
+<tr><th>週指標（{{ price.weekly.week }} 當週）</th><th>數值</th></tr>
+<tr><td>週 K(9)</td><td>{{ price.weekly.K | num }}</td></tr>
+<tr><td>週 D(9)</td><td>{{ price.weekly.D | num }}</td></tr>
+</table>
+<p class="note">週 K 以日成交合成，最新一週資料至 {{ price.weekly.last_date }}{% if price.weekly.incomplete %}，<strong>本週未完成</strong>{% endif %}。</p>
+</div>
+</div>
+{% for m in price.ma_rows if m.missing %}<p class="note">{{ m.name }}：{{ m.missing }}</p>{% endfor %}
+{{ src(price_source) }}
+</section>
+
+<section data-section="reference">
+<h2>參考價位</h2>
+<p class="note">以下僅列出客觀數值與其計算方式。</p>
+<h3>前高前低</h3>
+<div class="table-wrap"><table>
+<tr><th>區間</th><th>最高價</th><th>日期</th><th>最低價</th><th>日期</th></tr>
+{% for hl in reference.high_low if hl %}
+<tr><td>最近 {{ hl.days }} 個交易日{% if hl.actual_days < hl.days %}（實際 {{ hl.actual_days }} 日）{% endif %}</td>
+<td>{{ hl.high | num }}</td><td>{{ hl.high_date }}</td><td>{{ hl.low | num }}</td><td>{{ hl.low_date }}</td></tr>
+{% endfor %}
+</table></div>
+<h3>收盤價相對均線的乖離</h3>
+<div class="table-wrap"><table>
+<tr><th>均線</th><th>均線值</th><th>乖離</th></tr>
+{% for m in price.ma_rows %}
+<tr><td>{{ m.name }}</td><td>{{ m.value | num }}</td><td class="{{ m.bias | dir }}">{% if m.bias is not none %}{{ m.bias | num(2, True) }}%{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">乖離(%) = (收盤價 − 均線) ÷ 均線 × 100</p>
+<h3>近 120 日成交量分布</h3>
+{% if reference.volume_profile %}
+<p class="note">最近 {{ reference.volume_profile.days }} 個交易日，價格區間等分 20 格，每日成交量依當日最高最低價與各格重疊長度按比例分配。</p>
+<div class="table-wrap"><table>
+<tr><th>近 120 日成交量集中區間</th><th>價格範圍</th><th>成交量（張）</th></tr>
+{% for t in reference.vp_top %}<tr><td>第 {{ t.rank }} 大</td><td>{{ t.low | num }} – {{ t.high | num }}</td><td>{{ t.lots | num(0) }}</td></tr>{% endfor %}
+</table></div>
+<details><summary>全部 20 個區間</summary>
+<div class="table-wrap"><table>
+<tr><th>價格範圍</th><th>成交量（張）</th></tr>
+{% for r in reference.vp_rows %}<tr><td>{{ r.low | num }} – {{ r.high | num }}</td><td>{{ r.lots | num(0) }}</td></tr>{% endfor %}
+</table></div></details>
+{% endif %}
+{{ src(price_source) }}
+</section>
+
+<section data-section="institutional">
+<h2>三大法人</h2>
+{% set s = institutional %}
+{% if not s.source.ok %}{{ unavailable(s.source) }}{% else %}
+<h3>累計買賣超</h3>
+<div class="table-wrap"><table>
+<tr><th>區間</th>{% for g in s.groups %}<th>{{ g }}（張）</th>{% endfor %}<th>合計金額（億元）</th></tr>
+{% for c in s.cumulative %}
+<tr><td>最近 {{ c.days }} 日{% if c.actual_days < c.days %}（實際 {{ c.actual_days }} 日）{% endif %}</td>
+{% for g in s.groups %}<td class="{{ c.lots[g] | dir }}">{{ c.lots[g] | num(0, True) }}</td>{% endfor %}
+<td class="{{ c.amount['合計'] | dir }}">{{ est(c.amount['合計'] | yi) }}</td></tr>
+{% endfor %}
+</table></div>
+<h3>連續買賣超天數</h3>
+<p>{% for g, n in s.streaks.items() %}{{ g }}：<span class="{{ n | dir }}">{% if n > 0 %}連買 {{ n }} 日{% elif n < 0 %}連賣 {{ -n }} 日{% else %}0 日{% endif %}</span>{% if not loop.last %}；{% endif %}{% endfor %}</p>
+<h3>近 {{ s.rows | length }} 個交易日明細</h3>
+<div class="table-wrap"><table>
+<tr><th>日期</th><th>外資（張）</th><th>投信（張）</th><th>自營商（張）</th><th>合計（張）</th><th>合計金額（億元）</th></tr>
+{% for r in s.rows %}
+<tr><td>{{ r.date }}</td>
+{% for g in ["外資", "投信", "自營商", "合計"] %}<td class="{{ r[g] | dir }}">{{ r[g] | num(0, True) }}</td>{% endfor %}
+<td class="{{ r['合計_金額'] | dir }}">{{ est(r['合計_金額'] | yi) }}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">推估算法：{{ amount_formula }}（收盤價取證交所同日日成交；收盤價缺值時顯示「—」）。累計張數先加總股數再四捨五入。</p>
+{% if s.unknown %}<p class="note">有未分類的法人別，未併入三類：{{ s.unknown | join("、") }}</p>{% endif %}
+{% endif %}
+{{ src(s.source) }}
+</section>
+
+<section data-section="margin">
+<h2>融資融券</h2>
+{% set s = margin %}
+{% if not s.source.ok %}{{ unavailable(s.source) }}{% else %}
+<div class="kpis">
+  <div>融資使用率<b>{% if s.usage is not none %}{{ s.usage | num }}%{% else %}—{% endif %}</b></div>
+  <div>券資比<b>{% if s.ratio is not none %}{{ s.ratio | num }}%{% else %}—{% endif %}</b></div>
+  {% for c in s.changes %}
+  <div>{{ c.days }} 日融資變化<b class="{{ c.margin | dir }}">{{ c.margin | num(0, True) }} 張</b></div>
+  <div>{{ c.days }} 日融券變化<b class="{{ c.short | dir }}">{{ c.short | num(0, True) }} 張</b></div>
+  {% endfor %}
+</div>
+{% for c in s.changes if c.actual_days < c.days %}<p class="note">{{ c.days }} 日變化以實際 {{ c.actual_days }} 日計算。</p>{% endfor %}
+{% if s.no_margin %}<p class="note">無融資餘額，券資比不適用。</p>{% endif %}
+<h3>近 {{ s.rows | length }} 個交易日明細</h3>
+<div class="table-wrap"><table>
+<tr><th>日期</th><th>融資餘額（張）</th><th>融資增減</th><th>融券餘額（張）</th><th>融券增減</th><th>融資使用率</th><th>券資比</th></tr>
+{% for r in s.rows %}
+<tr><td>{{ r.date }}</td><td>{{ r.margin_balance | num(0) }}</td><td class="{{ r.margin_change | dir }}">{{ r.margin_change | num(0, True) }}</td>
+<td>{{ r.short_balance | num(0) }}</td><td class="{{ r.short_change | dir }}">{{ r.short_change | num(0, True) }}</td>
+<td>{% if r.margin_usage is not none %}{{ r.margin_usage | num }}%{% else %}—{% endif %}</td>
+<td>{% if r.short_margin_ratio is not none %}{{ r.short_margin_ratio | num }}%{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">增減以今日餘額與前一交易日的今日餘額相減；明細第一日若無前一日資料則顯示「—」。</p>
+{% endif %}
+{{ src(s.source) }}
+</section>
+
+<section data-section="revenue">
+<h2>月營收</h2>
+{% set s = revenue %}
+{% if not s.source.ok %}{{ unavailable(s.source) }}{% else %}
+{% if s.cumulative %}
+<div class="kpis">
+  <div>最新營收月份<b>{{ s.cumulative.latest_year }}-{{ "%02d" % s.cumulative.latest_month }}</b></div>
+  <div>今年累計年增率<b class="{{ s.cumulative.ytd_yoy | dir }}">{% if s.cumulative.ytd_yoy is not none %}{{ s.cumulative.ytd_yoy | num(2, True) }}%{% else %}—{% endif %}</b></div>
+  <div>近 12 個月年增率<b class="{{ s.cumulative.ttm_yoy | dir }}">{% if s.cumulative.ttm_yoy is not none %}{{ s.cumulative.ttm_yoy | num(2, True) }}%{% else %}—{% endif %}</b></div>
+</div>
+{% endif %}
+{{ s.chart | safe }}
+<div class="table-wrap"><table>
+<tr><th>營收月份</th><th>營收（億元）</th><th>月增率</th><th>年增率</th></tr>
+{% for r in s.rows %}
+<tr><td>{{ r.year }}-{{ "%02d" % r.month }}</td><td>{{ (r.revenue / 100000000) | num }}</td>
+<td class="{{ r.mom | dir }}">{% if r.mom is not none %}{{ r.mom | num(2, True) }}%{% else %}—{% endif %}</td>
+<td class="{{ r.yoy | dir }}">{% if r.yoy is not none %}{{ r.yoy | num(2, True) }}%{% elif not r.has_last_year %}—（無去年同期資料）{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">營收月份依資料的營收所屬年月歸類。</p>
+{% endif %}
+{{ src(s.source) }}
+</section>
+
+<section data-section="valuation">
+<h2>估值</h2>
+{% set s = valuation %}
+{% if not s.source.ok %}{{ unavailable(s.source) }}{% else %}
+<div class="table-wrap"><table>
+<tr><th>指標</th><th>最新值</th><th>日期</th><th>近 3 年最小</th><th>中位數</th><th>最大</th><th>歷史百分位</th></tr>
+{% for label, st, unit in s.rows %}
+<tr><td>{{ label }}（{{ unit }}）</td><td>{{ st.latest | num }}</td><td>{{ st.latest_date or "—" }}</td><td>{{ st.minimum | num }}</td><td>{{ st.median | num }}</td><td>{{ st.maximum | num }}</td>
+<td>{% if st.percentile is not none %}{{ st.percentile | num }}%{% else %}—{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+{% for label, st, unit in s.rows if st.excluded_days %}<p class="note">{{ label }}：已排除 {{ st.excluded_days }} 個無{{ label }}的交易日。</p>{% endfor %}
+<p class="note">數值直接採用資料來源提供的本益比、股價淨值比、殖利率，算法由資料來源定義。百分位 = 區間內小於或等於最新值的交易日數 ÷ 有效交易日數 × 100。</p>
+{% endif %}
+{{ src(s.source) }}
+</section>
+
+<section data-section="dividend">
+<h2>股利</h2>
+{% set s = dividend %}
+{% if not s.source.ok %}{{ unavailable(s.source) }}{% else %}
+<div class="table-wrap"><table>
+<tr><th>所屬年度</th><th>現金股利（元）</th><th>股票股利（元）</th><th>除息交易日</th><th>除權交易日</th></tr>
+{% for r in s.rows %}
+<tr><td>{{ r.year }}</td><td>{{ r.cash | num }}</td><td>{{ r.stock | num }}</td>
+<td>{{ r.cash_ex_dates | join("、") or "—" }}</td><td>{{ r.stock_ex_dates | join("、") or "—" }}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">同一所屬年度的多次配發（例如季配息）合併計算；所屬年度由民國年轉為西元年。</p>
+{% endif %}
+{{ src(s.source) }}
+</section>
+
+<section data-section="appendix">
+<h2>資料來源與計算方式</h2>
+<h3>資料來源</h3>
+<div class="table-wrap"><table>
+<tr><th>資料集</th><th>來源</th><th>涵蓋期間</th><th>最新資料日期</th><th>取得時間</th><th>狀態</th></tr>
+{% for d in datasets %}
+<tr><td>{{ d.name }}</td><td>{{ d.source }}</td>
+<td>{% if d.start %}{{ d.start }} ～ {{ d.end }}{% else %}—{% endif %}</td>
+<td>{{ d.latest_date or "—" }}</td>
+<td>{% if d.fetched_at %}{{ d.fetched_at.strftime("%Y-%m-%d %H:%M") }}{% else %}—{% endif %}</td>
+<td>{{ d.status }}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">部分資料由 FinMind 提供（免費方案，帶 data_id 查詢）。日成交資料起始日：{{ basic.data_start }}。</p>
+<h3>計算方式</h3>
+<ol class="formulas">
+{% for name, text in formulas %}<li><strong>{{ name }}</strong>：{{ text }}</li>{% endfor %}
+</ol>
+<p class="disclaimer">{{ disclaimer }}</p>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,881 @@
+{
+ "msg": "success",
+ "status": 200,
+ "data": [
+  {
+   "date": "2026-11-02",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-02",
+   "stock_id": "2330",
+   "buy": 567000,
+   "name": "Dealer_self",
+   "sell": 548100
+  },
+  {
+   "date": "2026-11-02",
+   "stock_id": "2330",
+   "buy": 2029402,
+   "name": "Dealer_Hedging",
+   "sell": 162409
+  },
+  {
+   "date": "2026-11-02",
+   "stock_id": "2330",
+   "buy": 18715868,
+   "name": "Foreign_Investor",
+   "sell": 33720882
+  },
+  {
+   "date": "2026-11-02",
+   "stock_id": "2330",
+   "buy": 3754223,
+   "name": "Investment_Trust",
+   "sell": 72000
+  },
+  {
+   "date": "2026-11-03",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-03",
+   "stock_id": "2330",
+   "buy": 349050,
+   "name": "Dealer_self",
+   "sell": 573400
+  },
+  {
+   "date": "2026-11-03",
+   "stock_id": "2330",
+   "buy": 3504368,
+   "name": "Dealer_Hedging",
+   "sell": 621936
+  },
+  {
+   "date": "2026-11-03",
+   "stock_id": "2330",
+   "buy": 20940849,
+   "name": "Foreign_Investor",
+   "sell": 32643869
+  },
+  {
+   "date": "2026-11-03",
+   "stock_id": "2330",
+   "buy": 2348645,
+   "name": "Investment_Trust",
+   "sell": 3000
+  },
+  {
+   "date": "2026-11-04",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-04",
+   "stock_id": "2330",
+   "buy": 3737554,
+   "name": "Investment_Trust",
+   "sell": 22390
+  },
+  {
+   "date": "2026-11-04",
+   "stock_id": "2330",
+   "buy": 646041,
+   "name": "Dealer_self",
+   "sell": 393391
+  },
+  {
+   "date": "2026-11-04",
+   "stock_id": "2330",
+   "buy": 6471091,
+   "name": "Dealer_Hedging",
+   "sell": 756791
+  },
+  {
+   "date": "2026-11-04",
+   "stock_id": "2330",
+   "buy": 21085774,
+   "name": "Foreign_Investor",
+   "sell": 42689585
+  },
+  {
+   "date": "2026-11-05",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-05",
+   "stock_id": "2330",
+   "buy": 683500,
+   "name": "Dealer_self",
+   "sell": 384300
+  },
+  {
+   "date": "2026-11-05",
+   "stock_id": "2330",
+   "buy": 6005875,
+   "name": "Dealer_Hedging",
+   "sell": 1009488
+  },
+  {
+   "date": "2026-11-05",
+   "stock_id": "2330",
+   "buy": 22398730,
+   "name": "Foreign_Investor",
+   "sell": 32650830
+  },
+  {
+   "date": "2026-11-05",
+   "stock_id": "2330",
+   "buy": 2748441,
+   "name": "Investment_Trust",
+   "sell": 8800
+  },
+  {
+   "date": "2026-11-06",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-06",
+   "stock_id": "2330",
+   "buy": 4680484,
+   "name": "Investment_Trust",
+   "sell": 11000
+  },
+  {
+   "date": "2026-11-06",
+   "stock_id": "2330",
+   "buy": 1181500,
+   "name": "Dealer_self",
+   "sell": 1080934
+  },
+  {
+   "date": "2026-11-06",
+   "stock_id": "2330",
+   "buy": 10733469,
+   "name": "Dealer_Hedging",
+   "sell": 2132214
+  },
+  {
+   "date": "2026-11-06",
+   "stock_id": "2330",
+   "buy": 37675398,
+   "name": "Foreign_Investor",
+   "sell": 60519879
+  },
+  {
+   "date": "2026-11-09",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-09",
+   "stock_id": "2330",
+   "buy": 167000,
+   "name": "Dealer_self",
+   "sell": 1247940
+  },
+  {
+   "date": "2026-11-09",
+   "stock_id": "2330",
+   "buy": 712452,
+   "name": "Dealer_Hedging",
+   "sell": 395590
+  },
+  {
+   "date": "2026-11-09",
+   "stock_id": "2330",
+   "buy": 21083491,
+   "name": "Foreign_Investor",
+   "sell": 29842371
+  },
+  {
+   "date": "2026-11-09",
+   "stock_id": "2330",
+   "buy": 3851494,
+   "name": "Investment_Trust",
+   "sell": 23284
+  },
+  {
+   "date": "2026-11-10",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-10",
+   "stock_id": "2330",
+   "buy": 57400,
+   "name": "Dealer_self",
+   "sell": 575660
+  },
+  {
+   "date": "2026-11-10",
+   "stock_id": "2330",
+   "buy": 174514,
+   "name": "Dealer_Hedging",
+   "sell": 422726
+  },
+  {
+   "date": "2026-11-10",
+   "stock_id": "2330",
+   "buy": 16641830,
+   "name": "Foreign_Investor",
+   "sell": 24823600
+  },
+  {
+   "date": "2026-11-10",
+   "stock_id": "2330",
+   "buy": 5672600,
+   "name": "Investment_Trust",
+   "sell": 38265
+  },
+  {
+   "date": "2026-11-11",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-11",
+   "stock_id": "2330",
+   "buy": 457610,
+   "name": "Dealer_self",
+   "sell": 552250
+  },
+  {
+   "date": "2026-11-11",
+   "stock_id": "2330",
+   "buy": 440030,
+   "name": "Dealer_Hedging",
+   "sell": 196495
+  },
+  {
+   "date": "2026-11-11",
+   "stock_id": "2330",
+   "buy": 21798150,
+   "name": "Foreign_Investor",
+   "sell": 15759831
+  },
+  {
+   "date": "2026-11-11",
+   "stock_id": "2330",
+   "buy": 2572276,
+   "name": "Investment_Trust",
+   "sell": 187000
+  },
+  {
+   "date": "2026-11-12",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-12",
+   "stock_id": "2330",
+   "buy": 143570,
+   "name": "Dealer_self",
+   "sell": 441394
+  },
+  {
+   "date": "2026-11-12",
+   "stock_id": "2330",
+   "buy": 73528,
+   "name": "Dealer_Hedging",
+   "sell": 285546
+  },
+  {
+   "date": "2026-11-12",
+   "stock_id": "2330",
+   "buy": 18320224,
+   "name": "Foreign_Investor",
+   "sell": 22275642
+  },
+  {
+   "date": "2026-11-12",
+   "stock_id": "2330",
+   "buy": 289745,
+   "name": "Investment_Trust",
+   "sell": 170000
+  },
+  {
+   "date": "2026-11-13",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-13",
+   "stock_id": "2330",
+   "buy": 2947069,
+   "name": "Investment_Trust",
+   "sell": 1000
+  },
+  {
+   "date": "2026-11-13",
+   "stock_id": "2330",
+   "buy": 262050,
+   "name": "Dealer_self",
+   "sell": 96710
+  },
+  {
+   "date": "2026-11-13",
+   "stock_id": "2330",
+   "buy": 446588,
+   "name": "Dealer_Hedging",
+   "sell": 196314
+  },
+  {
+   "date": "2026-11-13",
+   "stock_id": "2330",
+   "buy": 19372551,
+   "name": "Foreign_Investor",
+   "sell": 21990621
+  },
+  {
+   "date": "2026-11-16",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-16",
+   "stock_id": "2330",
+   "buy": 1116700,
+   "name": "Dealer_self",
+   "sell": 340550
+  },
+  {
+   "date": "2026-11-16",
+   "stock_id": "2330",
+   "buy": 2777108,
+   "name": "Dealer_Hedging",
+   "sell": 467394
+  },
+  {
+   "date": "2026-11-16",
+   "stock_id": "2330",
+   "buy": 27563299,
+   "name": "Foreign_Investor",
+   "sell": 36029792
+  },
+  {
+   "date": "2026-11-16",
+   "stock_id": "2330",
+   "buy": 188658,
+   "name": "Investment_Trust",
+   "sell": 2492015
+  },
+  {
+   "date": "2026-11-17",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-17",
+   "stock_id": "2330",
+   "buy": 2178100,
+   "name": "Dealer_self",
+   "sell": 554650
+  },
+  {
+   "date": "2026-11-17",
+   "stock_id": "2330",
+   "buy": 5746901,
+   "name": "Dealer_Hedging",
+   "sell": 544925
+  },
+  {
+   "date": "2026-11-17",
+   "stock_id": "2330",
+   "buy": 30292209,
+   "name": "Foreign_Investor",
+   "sell": 44898301
+  },
+  {
+   "date": "2026-11-17",
+   "stock_id": "2330",
+   "buy": 2421672,
+   "name": "Investment_Trust",
+   "sell": 146300
+  },
+  {
+   "date": "2026-11-18",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-18",
+   "stock_id": "2330",
+   "buy": 752925,
+   "name": "Dealer_self",
+   "sell": 251582
+  },
+  {
+   "date": "2026-11-18",
+   "stock_id": "2330",
+   "buy": 4977549,
+   "name": "Dealer_Hedging",
+   "sell": 294014
+  },
+  {
+   "date": "2026-11-18",
+   "stock_id": "2330",
+   "buy": 24594900,
+   "name": "Foreign_Investor",
+   "sell": 40047805
+  },
+  {
+   "date": "2026-11-18",
+   "stock_id": "2330",
+   "buy": 3434133,
+   "name": "Investment_Trust",
+   "sell": 51000
+  },
+  {
+   "date": "2026-11-19",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-19",
+   "stock_id": "2330",
+   "buy": 229259,
+   "name": "Dealer_self",
+   "sell": 269634
+  },
+  {
+   "date": "2026-11-19",
+   "stock_id": "2330",
+   "buy": 5405390,
+   "name": "Dealer_Hedging",
+   "sell": 813354
+  },
+  {
+   "date": "2026-11-19",
+   "stock_id": "2330",
+   "buy": 28116375,
+   "name": "Foreign_Investor",
+   "sell": 36751136
+  },
+  {
+   "date": "2026-11-19",
+   "stock_id": "2330",
+   "buy": 1613201,
+   "name": "Investment_Trust",
+   "sell": 34000
+  },
+  {
+   "date": "2026-11-20",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-20",
+   "stock_id": "2330",
+   "buy": 1281800,
+   "name": "Dealer_self",
+   "sell": 1381249
+  },
+  {
+   "date": "2026-11-20",
+   "stock_id": "2330",
+   "buy": 6743177,
+   "name": "Dealer_Hedging",
+   "sell": 1834090
+  },
+  {
+   "date": "2026-11-20",
+   "stock_id": "2330",
+   "buy": 31075627,
+   "name": "Foreign_Investor",
+   "sell": 42938139
+  },
+  {
+   "date": "2026-11-20",
+   "stock_id": "2330",
+   "buy": 1051645,
+   "name": "Investment_Trust",
+   "sell": 4900000
+  },
+  {
+   "date": "2026-11-23",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-23",
+   "stock_id": "2330",
+   "buy": 751800,
+   "name": "Dealer_self",
+   "sell": 1820200
+  },
+  {
+   "date": "2026-11-23",
+   "stock_id": "2330",
+   "buy": 4241987,
+   "name": "Dealer_Hedging",
+   "sell": 508185
+  },
+  {
+   "date": "2026-11-23",
+   "stock_id": "2330",
+   "buy": 30131257,
+   "name": "Foreign_Investor",
+   "sell": 41170465
+  },
+  {
+   "date": "2026-11-23",
+   "stock_id": "2330",
+   "buy": 1419683,
+   "name": "Investment_Trust",
+   "sell": 125430
+  },
+  {
+   "date": "2026-11-24",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-24",
+   "stock_id": "2330",
+   "buy": 1039000,
+   "name": "Investment_Trust",
+   "sell": 121168
+  },
+  {
+   "date": "2026-11-24",
+   "stock_id": "2330",
+   "buy": 170000,
+   "name": "Dealer_self",
+   "sell": 84000
+  },
+  {
+   "date": "2026-11-24",
+   "stock_id": "2330",
+   "buy": 313808,
+   "name": "Dealer_Hedging",
+   "sell": 11340
+  },
+  {
+   "date": "2026-11-24",
+   "stock_id": "2330",
+   "buy": 4970501,
+   "name": "Foreign_Investor",
+   "sell": 9068889
+  },
+  {
+   "date": "2026-11-25",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-25",
+   "stock_id": "2330",
+   "buy": 938000,
+   "name": "Dealer_self",
+   "sell": 1755396
+  },
+  {
+   "date": "2026-11-25",
+   "stock_id": "2330",
+   "buy": 1660018,
+   "name": "Dealer_Hedging",
+   "sell": 1281518
+  },
+  {
+   "date": "2026-11-25",
+   "stock_id": "2330",
+   "buy": 25236046,
+   "name": "Foreign_Investor",
+   "sell": 52207697
+  },
+  {
+   "date": "2026-11-25",
+   "stock_id": "2330",
+   "buy": 4904392,
+   "name": "Investment_Trust",
+   "sell": 112992
+  },
+  {
+   "date": "2026-11-26",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-26",
+   "stock_id": "2330",
+   "buy": 549000,
+   "name": "Dealer_self",
+   "sell": 216800
+  },
+  {
+   "date": "2026-11-26",
+   "stock_id": "2330",
+   "buy": 1522321,
+   "name": "Dealer_Hedging",
+   "sell": 393230
+  },
+  {
+   "date": "2026-11-26",
+   "stock_id": "2330",
+   "buy": 12843825,
+   "name": "Foreign_Investor",
+   "sell": 30978054
+  },
+  {
+   "date": "2026-11-26",
+   "stock_id": "2330",
+   "buy": 1363000,
+   "name": "Investment_Trust",
+   "sell": 186685
+  },
+  {
+   "date": "2026-11-27",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-27",
+   "stock_id": "2330",
+   "buy": 808020,
+   "name": "Dealer_self",
+   "sell": 251000
+  },
+  {
+   "date": "2026-11-27",
+   "stock_id": "2330",
+   "buy": 426613,
+   "name": "Dealer_Hedging",
+   "sell": 391210
+  },
+  {
+   "date": "2026-11-27",
+   "stock_id": "2330",
+   "buy": 20686833,
+   "name": "Foreign_Investor",
+   "sell": 29397392
+  },
+  {
+   "date": "2026-11-27",
+   "stock_id": "2330",
+   "buy": 1115061,
+   "name": "Investment_Trust",
+   "sell": 203010
+  },
+  {
+   "date": "2026-11-30",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-11-30",
+   "stock_id": "2330",
+   "buy": 218000,
+   "name": "Dealer_self",
+   "sell": 206100
+  },
+  {
+   "date": "2026-11-30",
+   "stock_id": "2330",
+   "buy": 481224,
+   "name": "Dealer_Hedging",
+   "sell": 347849
+  },
+  {
+   "date": "2026-11-30",
+   "stock_id": "2330",
+   "buy": 54092583,
+   "name": "Foreign_Investor",
+   "sell": 50428800
+  },
+  {
+   "date": "2026-11-30",
+   "stock_id": "2330",
+   "buy": 1749067,
+   "name": "Investment_Trust",
+   "sell": 456394
+  },
+  {
+   "date": "2026-12-01",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-12-01",
+   "stock_id": "2330",
+   "buy": 563500,
+   "name": "Dealer_self",
+   "sell": 412746
+  },
+  {
+   "date": "2026-12-01",
+   "stock_id": "2330",
+   "buy": 207482,
+   "name": "Dealer_Hedging",
+   "sell": 171578
+  },
+  {
+   "date": "2026-12-01",
+   "stock_id": "2330",
+   "buy": 25605879,
+   "name": "Foreign_Investor",
+   "sell": 26755254
+  },
+  {
+   "date": "2026-12-01",
+   "stock_id": "2330",
+   "buy": 582759,
+   "name": "Investment_Trust",
+   "sell": 1073546
+  },
+  {
+   "date": "2026-12-02",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-12-02",
+   "stock_id": "2330",
+   "buy": 352000,
+   "name": "Dealer_self",
+   "sell": 497000
+  },
+  {
+   "date": "2026-12-02",
+   "stock_id": "2330",
+   "buy": 224775,
+   "name": "Dealer_Hedging",
+   "sell": 482066
+  },
+  {
+   "date": "2026-12-02",
+   "stock_id": "2330",
+   "buy": 20464759,
+   "name": "Foreign_Investor",
+   "sell": 14292333
+  },
+  {
+   "date": "2026-12-02",
+   "stock_id": "2330",
+   "buy": 164613,
+   "name": "Investment_Trust",
+   "sell": 512408
+  },
+  {
+   "date": "2026-12-03",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-12-03",
+   "stock_id": "2330",
+   "buy": 106000,
+   "name": "Dealer_self",
+   "sell": 65000
+  },
+  {
+   "date": "2026-12-03",
+   "stock_id": "2330",
+   "buy": 175161,
+   "name": "Dealer_Hedging",
+   "sell": 157411
+  },
+  {
+   "date": "2026-12-03",
+   "stock_id": "2330",
+   "buy": 16297950,
+   "name": "Foreign_Investor",
+   "sell": 16953777
+  },
+  {
+   "date": "2026-12-03",
+   "stock_id": "2330",
+   "buy": 358000,
+   "name": "Investment_Trust",
+   "sell": 802234
+  },
+  {
+   "date": "2026-12-04",
+   "stock_id": "2330",
+   "buy": 13384643,
+   "name": "Foreign_Investor",
+   "sell": 20232660
+  },
+  {
+   "date": "2026-12-04",
+   "stock_id": "2330",
+   "buy": 0,
+   "name": "Foreign_Dealer_Self",
+   "sell": 0
+  },
+  {
+   "date": "2026-12-04",
+   "stock_id": "2330",
+   "buy": 61411,
+   "name": "Investment_Trust",
+   "sell": 390508
+  },
+  {
+   "date": "2026-12-04",
+   "stock_id": "2330",
+   "buy": 180000,
+   "name": "Dealer_self",
+   "sell": 477000
+  },
+  {
+   "date": "2026-12-04",
+   "stock_id": "2330",
+   "buy": 131123,
+   "name": "Dealer_Hedging",
+   "sell": 468400
+  }
+ ]
+}

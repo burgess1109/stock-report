@@ -1,0 +1,78 @@
+"""一次性錄製測試用的真實回應，存到 tests/fixtures/。
+
+用法：uv run python scripts/record_fixtures.py [twse|finmind|all]
+
+會連網；遵守證交所 3 秒請求間隔。token 只放在 header，不會寫進 fixture。
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import httpx
+
+from stock_report.config import finmind_token
+from stock_report.data.finmind import API_URL as FINMIND
+from stock_report.data.http import send
+from stock_report.data.throttle import Throttle
+from stock_report.data.twse import LISTING_URL as LISTING
+from stock_report.data.twse import STOCK_DAY_URL as STOCK_DAY
+
+ROOT = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
+
+throttle = Throttle()
+client = httpx.Client(timeout=30, headers={"User-Agent": "stock-report fixture recorder"})
+
+
+def get(url: str, params: dict | None = None, headers: dict | None = None) -> httpx.Response:
+    resp = send(client, throttle, url, params, headers)
+    print(resp.status_code, resp.request.url)
+    return resp
+
+
+def save(rel: str, payload, status: int | None = None) -> None:
+    path = ROOT / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = payload if status is None else {"http_status": status, "body": payload}
+    path.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def record_twse() -> None:
+    listing = get(LISTING).json()
+    # 只保留測試需要的幾家，避免 fixture 過大
+    keep = {"2330", "2408", "1101", "2317"}
+    save("twse/listing.json", [row for row in listing if row.get("公司代號") in keep])
+    print("listing fields:", list(listing[0].keys()))
+
+    for code, ym in [("2330", "20261001"), ("2330", "20261101"), ("2408", "20260701")]:
+        save(f"twse/stock_day_{code}_{ym[:6]}.json", get(STOCK_DAY, {"date": ym, "stockNo": code, "response": "json"}).json())
+    # stat 不為 OK 的回應：未來月份
+    save("twse/stock_day_2330_209901.json", get(STOCK_DAY, {"date": "20990101", "stockNo": "2330", "response": "json"}).json())
+
+
+def record_finmind() -> None:
+    token = finmind_token()
+    headers = {"Authorization": f"Bearer {token}"} if token else None
+    for dataset, start in [
+        ("TaiwanStockInstitutionalInvestorsBuySell", "2026-11-01"),
+        ("TaiwanStockMarginPurchaseShortSale", "2026-11-01"),
+        ("TaiwanStockMonthRevenue", "2023-11-01"),
+        ("TaiwanStockPER", "2026-10-01"),
+        ("TaiwanStockDividend", "2016-01-01"),
+    ]:
+        resp = get(FINMIND, {"dataset": dataset, "data_id": "2330", "start_date": start, "end_date": "2026-12-04"}, headers)
+        save(f"finmind/{dataset}_2330.json", resp.json())
+    # 權限不足：刻意不帶 data_id，只為取得錯誤回應
+    resp = get(FINMIND, {"dataset": "TaiwanStockInstitutionalInvestorsBuySell", "start_date": "2026-12-01"}, headers)
+    save("finmind/error_permission.json", resp.json(), status=resp.status_code)
+    print("anonymous" if token is None else "with token", resp.status_code, resp.json().get("msg"))
+
+
+if __name__ == "__main__":
+    which = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if which in ("twse", "all"):
+        record_twse()
+    if which in ("finmind", "all"):
+        record_finmind()
