@@ -20,16 +20,14 @@ description: 輸入上市股票代號，產生個股分析報告（HTML），並
 
 ## 步驟
 
-1. 確認環境：
-   - 執行 `uv --version`，確認已安裝 uv。
-   - 執行 `uv run python --version`，確認輸出為 `Python 3.12.x`。不要使用系統內建的 Python。
+1. 以下指令一律透過 `uv run` 執行，不要使用系統內建的 Python。
 2. 在專案根目錄執行 `uv run stock-report <代號>`。
    - 結束碼不是 0 時，把 stderr 的錯誤訊息原樣轉告使用者，停止後續步驟。
    - 「資料取得狀態」中標示「無法取得」的資料集，連同原因如實告訴使用者，不要改用其他網站或管道補資料。
    - 記下輸出的報告路徑與「事實清單」（facts.json）路徑。
 3. 讀 facts.json。以網路搜尋該公司近期的新聞、法說會、產業資訊：
    - 只採用能附上標題、來源網站、網址、發布日期的內容。
-   - facts.json 已有的資料類別（股價、指標、法人、融資券、借券、營收、財報比率、估值），一律用代號，不採用新聞中的同類數字。
+   - facts.json 已有的資料類別（見 `ai-analysis` 規格「新聞數字不得取代事實」），一律用代號，不採用新聞中的同類數字。
    - 新聞只用來補充 facts.json 沒有的內容，例如財測指引、產品與產能、產業報價、政策。
 4. 依 `ai-analysis` 規格寫 analysis.md，存成 `reports/<代號>_<基準日>.analysis.md`：
    - front matter 寫入目前使用的模型名稱、產生時間，以及 `facts_generated_at`（照抄 facts.json 的 `generated_at`）。
