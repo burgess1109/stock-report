@@ -154,3 +154,4 @@ uv run pytest
 
 - 測試不連網，使用 `tests/fixtures/` 下的固定資料，說明見 `tests/fixtures/README.md`。
 - 規格放在 `openspec/`。
+- 送 PR 的流程、哪些修改要走 OpenSpec，見 `CONTRIBUTING.md`。

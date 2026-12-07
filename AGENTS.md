@@ -14,6 +14,7 @@
 
 - 改變系統行為的修改走 OpenSpec：propose → apply → archive。規格與程式一起改，不能只改程式。
 - 只修實作錯誤、行為不變時可直接修，但規格寫的行為要維持一致。
+- 哪些修改要走 OpenSpec、PR 的寫法與 CI 檢查，見 `CONTRIBUTING.md`。
 - 不要修改全域的 `~/.claude/skills/openspec-*`。
 
 ## 常用指令
