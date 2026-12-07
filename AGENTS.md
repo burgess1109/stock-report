@@ -36,7 +36,7 @@ openspec validate <change> --strict
 
 - `FINMIND_TOKEN` 只能放在環境變數或 `.env`，不得寫進程式、快取、報告、log 或命令列輸出。
 - 不進 git：
-  - `.env`、`.cache/`、`reports/`、`records/`（已在 `.gitignore`）。
-  - `docs/`、`.idea/`（未列入 `.gitignore`，commit 時不要加入）。
+  - `.env`、`.cache/`、`reports/`、`records/`、`.idea/`（已在 `.gitignore`）。
+  - `docs/`（未列入 `.gitignore`，commit 時不要加入）。
 - 只在使用者要求時 commit；在 main 上時先開新分支。
 - commit 前確認 `uv run pytest -W error` 與 `openspec validate --specs` 都通過。
