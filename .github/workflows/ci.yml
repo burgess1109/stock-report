@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: 測試
+        run: |
+          uv sync
+          uv run pytest -W error
+
+  openspec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v5
+      - name: 安裝 OpenSpec
+        run: npm install -g @fission-ai/openspec@2.3.0
+      - name: 驗證規格
+        run: |
+          openspec validate --specs --no-interactive
+          active=$(find openspec/changes -mindepth 1 -maxdepth 1 -type d ! -name archive | wc -l)
+          if [ "$active" -gt 0 ]; then
+            openspec validate --changes --strict --no-interactive
+          fi
+      - name: OpenSpec 判斷
+        if: github.event_name == 'pull_request'
+        env:
+          # 以環境變數傳入，不直接展開在指令中，避免 PR 描述被當成指令執行
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git diff --name-only "$BASE_SHA"...HEAD | uv run --no-project python scripts/check_openspec_gate.py
