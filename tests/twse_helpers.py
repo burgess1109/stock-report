@@ -33,6 +33,20 @@ def stock_day_payload(code: str, ym: str) -> dict:
     return base
 
 
+def daily_all_payload(yyyymmdd: str) -> dict:
+    """每日收盤行情（type=ALLBUT0999）：有錄製的日期用原始回應；其餘交易日沿用 2026-12-04 的內容，只改標題日期。"""
+    body = load_fixture(f"mi_index_all_{yyyymmdd}.json")
+    if body is not None:
+        return body
+    body = load_fixture("mi_index_all_20261204.json")
+    roc = f"{int(yyyymmdd[:4]) - 1911}年{yyyymmdd[4:6]}月{yyyymmdd[6:]}日"
+    for t in body["tables"]:
+        if t.get("title"):
+            t["title"] = t["title"].replace("115年12月04日", roc)
+    body["date"] = yyyymmdd
+    return body
+
+
 class FakeTwse:
     """記錄請求並依 URL 回應 fixture。"""
 
@@ -43,6 +57,7 @@ class FakeTwse:
         self.status_override: dict[str, dict] = {}
         self.fail_dates: set[str] = set()
         self.listing = LISTING
+        self.screen_override: dict[str, object] = {}
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -51,6 +66,10 @@ class FakeTwse:
         path = request.url.path
         if path.endswith("STOCK_DAY_ALL"):
             return httpx.Response(200, json=load_fixture("stock_day_all_24_17.json"))
+        if path.endswith("BWIBBU_ALL"):
+            return httpx.Response(200, json=self.screen_override.get("bwibbu", load_fixture("bwibbu_all_24_17.json")))
+        if path.endswith("t187ap06_L_ci"):
+            return httpx.Response(200, json=self.screen_override.get("income", load_fixture("income_all_24_17.json")))
         if request.url.host == "openapi.twse.com.tw":
             return httpx.Response(200, json=self.listing)
         if path.endswith("MI_5MINS_HIST"):
@@ -61,6 +80,8 @@ class FakeTwse:
             d = request.url.params["date"]
             if d in self.fail_dates:
                 raise httpx.ConnectError("boom", request=request)
+            if request.url.params.get("type") == "ALLBUT0999":
+                return httpx.Response(200, json=self.screen_override.get(f"daily_{d}", daily_all_payload(d)))
             body = load_fixture(f"mi_index_{d}.json") or {"stat": "很抱歉，沒有符合條件的資料!"}
             return httpx.Response(200, json=body)
         ym = request.url.params["date"][:6]

@@ -70,7 +70,7 @@ def facts_path(report: Path) -> Path:
 
 # ---- 單位與格式 ----
 
-_DIGITS = {"元": 2, "%": 2, "倍": 2, "億元": 2, "張": 0, "日": 0, "年": 0}
+_DIGITS = {"元": 2, "%": 2, "倍": 2, "億元": 2, "張": 0, "日": 0, "年": 0, "名": 0, "家": 0, "分": 2, "百分點": 2}
 
 
 def _round(v: Any, unit: str) -> Any:
@@ -367,6 +367,50 @@ def _market(f: _Facts, ctx: dict) -> None:
             elif m == "market_cap":
                 note = "推估"
             f.put(f"peer.{row.code}.{m}", value, unit, as_of, "同業比較（STOCK_DAY_ALL、FinMind）", note)
+
+
+# ---- 篩選 ----
+
+SCREEN_CODE = "screen"
+SCREEN_SOURCE = "全市場篩選（證交所 BWIBBU_ALL、t187ap06_L_ci、MI_INDEX；FinMind）"
+
+
+def build_screen_facts(context: dict, report_name: str, generated_at: datetime) -> dict:
+    """篩選的 facts.json：每家評分候選股的 s.<代號>.<m>、漏斗家數 funnel.<step>。代號見 openspec/specs/screen-report/spec.md。"""
+    f = _Facts()
+    base, val_date = context["base_date"], context["valuation_date"]
+    val_src = "臺灣證券交易所 BWIBBU_ALL"
+    per_src = "FinMind TaiwanStockPER"
+    fin_src = "FinMind TaiwanStockFinancialStatements、TaiwanStockBalanceSheet、TaiwanStockCashFlowsStatement"
+    for r in context["top"] + context["rest"]:
+        k = f"s.{r['code']}"
+        f.put(f"{k}.rank", r["rank"], "名", base, SCREEN_SOURCE)
+        for m in ("score", "score_val", "score_quality", "score_trend"):
+            f.put(f"{k}.{m}", r[m], "分", base, SCREEN_SOURCE, "依篩選公式計算")
+        f.put(f"{k}.rel_val", r["rel_val"], "倍", val_date, val_src, "(本益比 ÷ 中位數 + 股價淨值比 ÷ 中位數) ÷ 2")
+        for m in ("per", "pbr", "per_median", "pbr_median"):
+            f.put(f"{k}.{m}", r[m], "倍", val_date, val_src, "產業別或全市場中位數" if m.endswith("median") else None)
+        for m in ("per_pct_10y", "pbr_pct_10y"):
+            f.put(f"{k}.{m}", r[m], "%", r["per_date"], per_src, "近 10 年區間內小於或等於最新值的交易日比例")
+        for m, unit in (("roe", "%"), ("gross_margin", "%"), ("operating_margin", "%"), ("ocf_to_ni", "倍"),
+                        ("gm_change", "百分點"), ("om_change", "百分點")):
+            note = "與前一年同期的近 4 季相比" if m.endswith("_change") else "近 4 季"
+            f.put(f"{k}.{m}", r[m], unit, r["quarter_end"], fin_src, note)
+        month = f"{r['revenue_month'][0]}-{r['revenue_month'][1]:02d}" if r["revenue_month"] else None
+        f.put(f"{k}.revenue_ytd_yoy", r["revenue_ytd_yoy"], "%", month, "FinMind TaiwanStockMonthRevenue", "今年累計")
+        f.put(f"{k}.volume_avg20", r["volume_avg"], "張", base, "臺灣證券交易所 MI_INDEX", f"近 {context['volume_days']} 個交易日平均")
+    for key, label, n in context["funnel"]:
+        f.put(f"funnel.{key}", n, "家", base, SCREEN_SOURCE, label)
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "code": SCREEN_CODE,
+        "name": context["title"],
+        "base_date": base.isoformat(),
+        "generated_at": generated_at.isoformat(),
+        "report": report_name,
+        "top": [{"code": r["code"], "name": r["name"]} for r in context["top"]],
+        "facts": dict(sorted(f.data.items())),
+    }
 
 
 # ---- 序列化與雜湊 ----

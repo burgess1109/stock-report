@@ -1,6 +1,6 @@
 """一次性錄製測試用的真實回應，存到 tests/fixtures/。
 
-用法：uv run python scripts/record_fixtures.py [twse|finmind|fundamentals|market|all]
+用法：uv run python scripts/record_fixtures.py [twse|finmind|fundamentals|market|screen|all]
 
 會連網；遵守證交所 3 秒請求間隔。token 只放在 header，不會寫進 fixture。
 """
@@ -18,7 +18,11 @@ from stock_report.data.finmind import API_URL as FINMIND
 from stock_report.data.finmind import BALANCE, CASH_FLOW, INCOME, SHAREHOLDING, SHORT_SALE, STATEMENT_TYPES
 from stock_report.data.http import send
 from stock_report.data.throttle import Throttle
+from stock_report.data.twse import BWIBBU_ALL_URL as BWIBBU_ALL
+from stock_report.data.twse import DAILY_ALL_TABLE
+from stock_report.data.twse import INCOME_ALL_URL as INCOME_ALL
 from stock_report.data.twse import LISTING_URL as LISTING
+from stock_report.data.twse import OPERATING_INCOME_FIELD
 from stock_report.data.twse import MI_INDEX_URL as MI_INDEX
 from stock_report.data.twse import PRICE_INDEX_TABLE as PRICE_TABLE
 from stock_report.data.twse import STOCK_DAY_ALL_URL as STOCK_DAY_ALL
@@ -125,6 +129,25 @@ def record_market() -> None:
     print(f"  產業別 24、17 共 {len(keep)} 家")
 
 
+def record_screen() -> None:
+    """全市場篩選：本益比、一般業損益表、2 個交易日的每日收盤行情；只保留 listing_24_17.json 中的公司。"""
+    keep = {row["公司代號"] for row in json.loads((ROOT / "twse" / "listing_24_17.json").read_text(encoding="utf-8"))}
+    bwibbu = get(BWIBBU_ALL).json()
+    save("twse/bwibbu_all_24_17.json", [row for row in bwibbu if row.get("Code") in keep])
+    fields = ["出表日期", "年度", "季別", "公司代號", "公司名稱", OPERATING_INCOME_FIELD]
+    income = get(INCOME_ALL).json()
+    save("twse/income_all_24_17.json", [{k: row.get(k) for k in fields} for row in income if row.get("公司代號") in keep])
+    for d in ("20261204", "20261203"):
+        body = get(MI_INDEX, {"date": d, "type": "ALLBUT0999", "response": "json"}).json()
+        for t in body.get("tables") or []:
+            if DAILY_ALL_TABLE in (t.get("title") or ""):
+                t["data"] = [r for r in t.get("data") or [] if r and r[0] in keep]
+            else:
+                t["data"] = []  # 其他表格只保留標題，用來測試以標題辨識表格
+        save(f"twse/mi_index_all_{d}.json", body)
+    print(f"  共 {len(keep)} 家；本益比 {sum(r.get('Code') in keep for r in bwibbu)} 筆、損益表 {sum(r.get('公司代號') in keep for r in income)} 筆")
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     if which in ("twse", "all"):
@@ -135,3 +158,5 @@ if __name__ == "__main__":
         record_fundamentals()
     if which in ("market", "all"):
         record_market()
+    if which in ("screen", "all"):
+        record_screen()

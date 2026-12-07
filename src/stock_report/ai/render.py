@@ -9,13 +9,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from stock_report.ai import facts as fx
-from stock_report.ai.analysis import KEY_RE, NEWS_REF_RE, SECTIONS, Parsed, Result, check
+from stock_report.ai.analysis import KEY_RE, NEWS_REF_RE, SCREEN_SUBS, SECTIONS, Parsed, Result, check, check_screen
 
 AI_MARKER = "<!--AI-SECTIONS-->"
 AI_DISCLAIMER = (
     "本報告的分析與建議由 AI 依公開資料產生，僅供研究參考，不保證正確，投資前請自行判斷。"
     "若將含買賣建議的內容公開發佈或提供他人，可能涉及《證券投資信託及顧問法》對投資顧問業務的規範，請自行確認。"
 )
+SCREEN_DISCLAIMER = (
+    "本報告的排序由程式依固定公式計算，理由由 AI 依公開資料產生，僅供研究參考，不保證正確，不構成投資建議，投資前請自行判斷。"
+    "若將本報告公開發佈或提供他人，可能涉及《證券投資信託及顧問法》對投資顧問業務的規範，請自行確認。"
+)
+SCREEN_NAME = re.compile(r"^screen_(?P<date>\d{4}-\d{2}-\d{2})\.html$")
+SCREEN_MARKER = "<!--AI-SCREEN:{code}-->"
 REPORT_NAME = re.compile(r"^(?P<code>[0-9A-Z]+)_(?P<date>\d{4}-\d{2}-\d{2})\.html$")
 META_RE = re.compile(r'<meta name="facts-sha256" content="([0-9a-f]{64})">')
 DISCLAIMER_RE = re.compile(r'<p class="disclaimer">.*?</p>', re.S)
@@ -44,24 +50,34 @@ def find_report(code: str, reports_dir: Path) -> Path:
     return found[-1]
 
 
-def load(report: Path) -> tuple[str, dict]:
-    """讀取報告與同名 facts.json，並核對報告記錄的雜湊。"""
+def find_screen_report(reports_dir: Path) -> Path:
+    """reports_dir 中篩選基準日最新的篩選報告（不含 _ai）。"""
+    found = sorted(p for p in reports_dir.glob("screen_*.html") if SCREEN_NAME.match(p.name))
+    if not found:
+        raise RenderError("找不到篩選報告，請先執行 stock-report screen")
+    return found[-1]
+
+
+def load(report: Path, marker: str | None = AI_MARKER, rerun: str | None = None) -> tuple[str, dict]:
+    """讀取報告與同名 facts.json，並核對報告記錄的雜湊。rerun 為重新產生報告的指令，預設依檔名推得。"""
+    if rerun is None:
+        code = REPORT_NAME.match(report.name)["code"] if REPORT_NAME.match(report.name) else "<代號>"
+        rerun = f"stock-report {code}"
     if not report.exists():
         raise RenderError(f"找不到報告：{report}")
     facts_path = fx.facts_path(report)
     if not facts_path.exists():
-        raise RenderError(f"找不到 {facts_path.name}，請重新執行 stock-report 產生報告")
+        raise RenderError(f"找不到 {facts_path.name}，請重新執行 {rerun} 產生報告")
     page = report.read_text(encoding="utf-8")
     text = facts_path.read_text(encoding="utf-8")
     meta = META_RE.search(page)
-    code = REPORT_NAME.match(report.name)["code"] if REPORT_NAME.match(report.name) else "<代號>"
     if not meta or meta.group(1) != fx.sha256(text):
-        raise RenderError(f"facts.json 與報告不一致，請重新執行 stock-report {code}")
+        raise RenderError(f"facts.json 與報告不一致，請重新執行 {rerun}")
     doc = json.loads(text)
     if doc.get("schema_version") != fx.SCHEMA_VERSION:
-        raise RenderError(f"facts.json 版本 {doc.get('schema_version')} 與程式版本 {fx.SCHEMA_VERSION} 不符，請重新執行 stock-report {code}")
-    if AI_MARKER not in page:
-        raise RenderError(f"報告缺少 AI 段落插入點，請重新執行 stock-report {code}")
+        raise RenderError(f"facts.json 版本 {doc.get('schema_version')} 與程式版本 {fx.SCHEMA_VERSION} 不符，請重新執行 {rerun}")
+    if marker and marker not in page:
+        raise RenderError(f"報告缺少 AI 段落插入點，請重新執行 {rerun}")
     return page, doc
 
 
@@ -72,13 +88,41 @@ def render(report: Path, analysis_text: str, output: Path | None = None) -> Rend
     out = output or report.with_name(report.stem + "_ai.html")
     if result.ok:
         merged = page.replace(AI_MARKER, _sections(result.parsed, doc["facts"], doc["base_date"]))
-        # 取代所有免責聲明區塊；必須剛好兩處（開頭與結尾），不依賴兩套 HTML 跳脫結果一致
-        merged, count = DISCLAIMER_RE.subn(f'<p class="disclaimer">{html.escape(AI_DISCLAIMER)}</p>', merged)
-        if count != 2:
-            raise RenderError(f"報告中的免責聲明應有 2 處，實際找到 {count} 處，請重新執行 stock-report 產生報告")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(merged, encoding="utf-8")
+        _write(_replace_disclaimer(merged, AI_DISCLAIMER, "stock-report"), out)
     return Rendered(report, out, doc, result)
+
+
+def render_screen(report: Path, analysis_text: str, output: Path | None = None) -> Rendered:
+    """篩選報告：檢查通過才把 AI 理由插到前 10 名每家公司下方；不寫入建議紀錄。"""
+    page, doc = load(report, None, "stock-report screen")
+    if doc.get("code") != fx.SCREEN_CODE:
+        raise RenderError(f"{report.name} 不是篩選報告；個股報告請改用 stock-report render <代號>")
+    top = doc.get("top") or []
+    missing = [t["code"] for t in top if SCREEN_MARKER.format(code=t["code"]) not in page]
+    if missing:
+        raise RenderError(f"報告缺少 {'、'.join(missing)} 的 AI 理由插入點，請重新執行 stock-report screen")
+    result = check_screen(analysis_text, doc["facts"], top, doc.get("generated_at"))
+    out = output or report.with_name(report.stem + "_ai.html")
+    if result.ok:
+        merged = page
+        for heading, subs in result.parsed.sections.items():
+            code = heading.partition(" ")[0]
+            merged = merged.replace(SCREEN_MARKER.format(code=code), _screen_reason(result.parsed, subs, doc["facts"], doc["base_date"]))
+        _write(_replace_disclaimer(merged, SCREEN_DISCLAIMER, "stock-report screen"), out)
+    return Rendered(report, out, doc, result)
+
+
+def _replace_disclaimer(page: str, text: str, rerun: str) -> str:
+    """取代所有免責聲明區塊；必須剛好兩處（開頭與結尾），不依賴兩套 HTML 跳脫結果一致。"""
+    merged, count = DISCLAIMER_RE.subn(f'<p class="disclaimer">{html.escape(text)}</p>', page)
+    if count != 2:
+        raise RenderError(f"報告中的免責聲明應有 2 處，實際找到 {count} 處，請重新執行 {rerun} 產生報告")
+    return merged
+
+
+def _write(text: str, out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
 
 
 # ---- 轉成 HTML ----
@@ -92,6 +136,14 @@ DATE_GROUPS = [
     (re.compile(r"^div\."), "股利"),
     (re.compile(r"^peer\.[^.]+\.revenue_yoy$"), "同業月營收"),
     (re.compile(r"^peer\."), "同業財報"),
+]
+
+
+DATE_GROUPS += [
+    (re.compile(r"^s\.[^.]+\.(?:roe|gross_margin|operating_margin|ocf_to_ni|gm_change|om_change)$"), "近 4 季財報"),
+    (re.compile(r"^s\.[^.]+\.revenue_ytd_yoy$"), "月營收"),
+    (re.compile(r"^s\.[^.]+\.p(?:er|br)_pct_10y$"), "近 10 年估值百分位"),
+    (re.compile(r"^s\.[^.]+\.(?:per|pbr|per_median|pbr_median|rel_val)$"), "本益比與股價淨值比"),
 ]
 
 
@@ -163,8 +215,8 @@ def other_dates(rows: list[tuple[int, str]], facts: dict, base: str) -> dict[str
     return dict(sorted(out.items()))
 
 
-def _date_note(base: str, others: dict[str, list[str]]) -> str:
-    text = f"以下數值除另列日期者外，均為報告基準日 {base} 的資料"
+def _date_note(base: str, others: dict[str, list[str]], label: str = "報告基準日") -> str:
+    text = f"以下數值除另列日期者外，均為{label} {base} 的資料"
     if others:
         listed = "；".join(f"{'、'.join(labels)}為 {day}" for day, labels in others.items())
         text += f"。其他資料日期（數值以虛線底線標示）：{listed}"
@@ -207,3 +259,12 @@ def _sections(parsed: Parsed, facts: dict, base: str) -> str:
     out.append("\n".join(news))
     return "\n".join(out)
 
+
+def _screen_reason(parsed: Parsed, subs: dict[str, list[tuple[int, str]]], facts: dict, base: str) -> str:
+    rows = [r for name in SCREEN_SUBS for r in subs.get(name, [])]
+    body = ['<div class="ai-reason">', _badge(parsed), _date_note(base, other_dates(rows, facts, base), "篩選基準日")]
+    for name in SCREEN_SUBS:
+        body.append(f"<h4>{html.escape(name)}</h4>")
+        body.append(_block(subs.get(name, []), facts, base))
+    body.append("</div>")
+    return "\n".join(body)

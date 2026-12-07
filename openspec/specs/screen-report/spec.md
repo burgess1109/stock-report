@@ -1,0 +1,236 @@
+# screen-report Specification
+
+## Purpose
+
+把全市場篩選的結果整理成單一 HTML 排序報告，並規範 screen 命令與結束碼、報告區塊與用語、資料日期、facts.json 代號、AI 理由的格式與用語規則，以及 screen render 的合併方式與免責聲明。
+
+## Requirements
+
+### Requirement: screen 命令
+
+系統 SHALL 提供以下命令：
+
+- `stock-report screen`：執行篩選，產生報告與 facts.json。接受 `--output <路徑>`（報告輸出路徑）與 `--cache-dir <路徑>`（快取目錄）。
+- `stock-report screen render --analysis <檔案>`：合併 AI 理由。可用 `--report <路徑>` 指定篩選報告，`--output <路徑>` 指定輸出。
+
+未指定時：
+
+- 報告輸出到 `reports/screen_<篩選基準日>.html`，facts.json 為 `reports/screen_<篩選基準日>.facts.json`。
+- render 使用 `reports/` 中篩選基準日最新的 `screen_<日期>.html`，輸出到 `reports/screen_<篩選基準日>_ai.html`。
+
+結束碼沿用 `stock-report` 規格「命令列介面」的定義：0 成功、1 必要資料無法取得或其他錯誤、2 命令列參數錯誤、4 analysis.md 未通過檢查。
+
+#### Scenario: 產生篩選報告
+
+- **WHEN** 使用者執行 `stock-report screen`，篩選基準日為 2026-12-04
+- **THEN** 系統產生 `reports/screen_2026-12-04.html` 與 `reports/screen_2026-12-04.facts.json`，印出檔案路徑，結束碼為 0
+
+#### Scenario: render 找不到篩選報告
+
+- **WHEN** 使用者執行 `stock-report screen render --analysis a.md`，但 `reports/` 中沒有篩選報告
+- **THEN** 系統提示先執行 `stock-report screen`，結束碼為 1
+
+#### Scenario: 未知選項
+
+- **WHEN** 使用者執行 `stock-report screen --top 20`
+- **THEN** 系統顯示用法說明，結束碼為 2
+
+### Requirement: 執行摘要
+
+`stock-report screen` 完成後，命令列 SHALL 輸出：
+
+- 每個證交所資料集的取得狀態，文字與 `stock-report` 規格「執行摘要輸出」相同；每日收盤行情合併為一列，列出成功的日數與使用過期快取的日期。
+- 各階段的家數：篩選範圍、每個排除原因、通過初篩、進入第二段、評分、第二段排除、未評分。
+- 篩選基準日退回前一個交易日時，註明原因。
+- FinMind 的狀態：未設定 token 時提示匿名額度；額度用完時列出受影響的家數。
+- 報告與 facts.json 的路徑。
+
+#### Scenario: 額度用完
+
+- **WHEN** 第 31 家起因 FinMind 額度用完而未評分
+- **THEN** 執行摘要列出「未評分 10 家：FinMind 請求額度已用完」
+
+### Requirement: 篩選報告的區塊
+
+篩選報告 SHALL 是單一自含的 HTML 檔，規則同 `stock-report` 規格「報告是單一自含檔案」，並依序包含：
+
+1. 標題「估值偏低候選排序」、篩選基準日、產生時間、免責聲明
+2. 篩選說明：三個階段的條件、全部參數、排除金融保險業與存託憑證的原因、改用全市場中位數的產業別
+3. 篩選漏斗：每個階段與每個排除原因的家數
+4. 前 10 名：每家一列，含排名、代號、名稱、產業別、總分、估值／品質／趨勢分數、本益比與產業中位數、股價淨值比與產業中位數、本益比與股價淨值比近 10 年百分位、近 4 季 ROE、營業現金流 ÷ 稅後淨利、毛利率變化、營業利益率變化、今年累計營收年增率、近 20 日平均成交量
+5. 其餘評分候選：第 11 名以後，欄位同前 10 名
+6. 第二段排除與未評分：代號、名稱、結果與原因
+7. 附錄：資料來源表（來源、資料日期、取得時間、是否來自快取）、全部公式
+8. 結尾免責聲明
+
+render 產生的報告，在前 10 名的每家公司下方加入 AI 理由與風險。
+
+#### Scenario: 排除金融保險業的說明
+
+- **WHEN** 開啟篩選報告
+- **THEN** 篩選說明寫明金融保險業與存託憑證的排除家數與原因
+
+#### Scenario: 評分不足 10 家
+
+- **WHEN** 只有 7 家評分
+- **THEN** 前 10 名區塊列出 7 家，「其餘評分候選」區塊顯示「無」
+
+### Requirement: 篩選報告的用語
+
+篩選報告由程式產生的部分 SHALL 只呈現數值、排名、分數與計算方式：
+
+- 分數與排名是固定公式的結果。報告 MUST 在前 10 名區塊註明「分數只反映本篩選的公式，不代表公司價值或未來報酬」。
+- MUST NOT 出現「被低估」「建議買進」「建議賣出」「買點」「賣點」「目標價」「停損」等用語。標題與說明以「估值偏低」描述，並指明比較對象，例如「本益比低於產業中位數」。
+- 數值依 `stock-report` 規格標註來源與資料日期；資料日期與篩選基準日不同的資料集（例如損益表為季資料）SHALL 標示其資料日期。
+
+#### Scenario: 用語檢查
+
+- **WHEN** 掃描篩選報告中程式產生的文字，不含免責聲明
+- **THEN** 不含上述任何用語
+
+### Requirement: 第一段與第二段的資料日期
+
+篩選報告 SHALL 分別標示：
+
+- 本益比全市場資料的資料日期；與篩選基準日不同時，兩個日期並列。
+- 一般業綜合損益表的年度與季別。各公司的季別不同時，列出各季別的家數。
+- 第二段每家候選股的財報最新季度、月營收最新月份、本益比資料日期。
+- 第一段的本益比、股價淨值比來自證交所，第二段的歷史百分位來自 FinMind `TaiwanStockPER`；報告 SHALL 註明兩者來源不同，最新值可能略有差異。
+
+#### Scenario: 本益比資料日期落後
+
+- **WHEN** 篩選基準日為 2026-12-04，本益比全市場資料的資料日期為 2026-12-03
+- **THEN** 報告並列「篩選基準日 2026-12-04；本益比資料日期 2026-12-03」
+
+### Requirement: 篩選的 facts.json
+
+`stock-report screen` SHALL 輸出 facts.json，結構同 `ai-analysis` 規格「輸出 facts.json」，`code` 為 `screen`、`base_date` 為篩選基準日，另加 `top`：前 10 名的代號與名稱，依排名排列。報告 HTML SHALL 記錄 facts.json 的 SHA-256 雜湊。
+
+#### Scenario: 產生篩選的 facts.json
+
+- **WHEN** 篩選基準日為 2026-12-04，前 10 名第 1 名為 1301
+- **THEN** `reports/screen_2026-12-04.facts.json` 的 `code` 為 `screen`，`base_date` 為 2026-12-04，`top` 的第一個元素為 1301 與其公司簡稱
+
+### Requirement: 篩選 facts.json 的排名與估值代號
+
+facts.json SHALL 對每家評分候選股，以 `s.<代號>.<m>` 列出排名、分數與估值：
+
+| m | 內容 | 單位 |
+| --- | --- | --- |
+| `rank` | 排名 | 名 |
+| `score`、`score_val`、`score_quality`、`score_trend` | 總分、估值、品質、趨勢分數 | 分 |
+| `rel_val` | 相對估值 | 倍 |
+| `per`、`pbr` | 第一段的本益比、股價淨值比 | 倍 |
+| `per_median`、`pbr_median` | 比較用的中位數 | 倍 |
+| `per_pct_10y`、`pbr_pct_10y` | 近 10 年百分位 | % |
+
+缺值的表示方式同 `ai-analysis` 規格「缺值事實的表示」。
+
+#### Scenario: 排名代號
+
+- **WHEN** 1301 排名第 3，本益比近 10 年百分位為 12.50%
+- **THEN** `facts["s.1301.rank"].value` 為 3，`facts["s.1301.per_pct_10y"]` 的值為 12.5、單位「%」
+
+### Requirement: 篩選 facts.json 的財務與漏斗代號
+
+facts.json SHALL 對每家評分候選股，以 `s.<代號>.<m>` 列出財務數值：
+
+| m | 內容 | 單位 |
+| --- | --- | --- |
+| `roe`、`gross_margin`、`operating_margin` | 近 4 季比率 | % |
+| `ocf_to_ni` | 近 4 季營業現金流 ÷ 稅後淨利 | 倍 |
+| `gm_change`、`om_change` | 毛利率、營業利益率變化 | 百分點 |
+| `revenue_ytd_yoy` | 今年累計營收年增率 | % |
+| `volume_avg20` | 近 20 日平均成交量 | 張 |
+
+漏斗每個階段與排除原因的家數 SHALL 以 `funnel.<step>` 列出，單位為「家」。
+
+#### Scenario: 財務代號的資料日期
+
+- **WHEN** 1301 近 4 季 ROE 為 12.34%，最新季度為 2026 Q3
+- **THEN** `facts["s.1301.roe"]` 的值為 12.34、單位「%」、資料日期 2026-09-30
+
+### Requirement: AI 理由的格式
+
+篩選的 analysis.md SHALL 以 YAML front matter 開頭，欄位同 `ai-analysis` 規格「analysis.md 的段落格式」。之後依 facts.json 的 `top` 順序，每家一個段落：
+
+```
+## <代號> <公司簡稱>
+### 理由
+### 風險
+```
+
+- 段落的家數、代號與順序 MUST 與 `top` 完全一致；公司簡稱 MUST 與 facts.json 相同。
+- 「理由」說明哪些數值使該公司在本篩選中得分較高；「風險」說明數值顯示的限制或可能的價值陷阱，例如景氣循環、毛利率下滑、單一年度獲利偏高。兩者都 MUST NOT 為空。
+
+不符合時，render MUST 失敗。
+
+#### Scenario: 順序不符
+
+- **WHEN** `top` 第 1、2 名為 1301、2002，analysis.md 的段落順序為 2002、1301
+- **THEN** render 失敗，錯誤列出「段落順序與排名不符：第 1 段應為 1301」
+
+#### Scenario: 缺少風險
+
+- **WHEN** 1301 的段落沒有 `### 風險`
+- **THEN** render 失敗，錯誤列出「1301 缺少段落：風險」
+
+### Requirement: AI 理由的數字與用語
+
+篩選的 analysis.md SHALL 遵守以下規則，違反時 render MUST 失敗，並依 `ai-analysis` 規格「render 一次列出所有問題」一次列出全部問題：
+
+- 數字依 `ai-analysis` 規格「數字一律以代號引用」，以 `{{代號}}` 引用篩選的 facts.json，但不適用新聞引用的例外：篩選的 AI 理由不查新聞，出現 `[n]` 引用標記時 render 失敗。
+- 無效代號依 `ai-analysis` 規格「無效代號」處理。
+- MUST NOT 出現 `ai-analysis` 規格「用語規則」列出的保證性用語。
+- MUST NOT 出現買賣建議用語：「買進」「賣出」「加碼」「減碼」「目標價」「進場」「出場」「停損」「停利」。
+- MUST NOT 出現「被低估」「低估」；改以比較對象描述，例如「本益比低於產業中位數」。
+- 某家公司的段落中，`s.<代號>.*` 的代號 MUST 是該段落的公司；`funnel.*` 不受此限。
+
+#### Scenario: 引用其他公司的數字
+
+- **WHEN** 2330 的段落寫「ROE {{s.2303.roe}}」
+- **THEN** render 失敗，錯誤列出「2330 的段落只能引用 2330 的代號：s.2303.roe」
+
+#### Scenario: 買賣建議用語
+
+- **WHEN** 1301 的理由寫「可逢低加碼」
+- **THEN** render 失敗，錯誤列出該行與「篩選理由不得出現買賣建議用語：加碼」
+
+#### Scenario: 新聞引用
+
+- **WHEN** 理由寫「法說會表示需求回溫 [1]」
+- **THEN** render 失敗，錯誤列出「篩選理由不查新聞，不得使用引用標記」
+
+### Requirement: screen render 只接受篩選報告
+
+`stock-report screen render` SHALL 確認報告的 facts.json `code` 為 `screen`。不是篩選報告時（例如以 `--report` 指定個股報告），render MUST 以結束碼 1 失敗，提示個股報告請改用 `stock-report render <代號>`。
+
+#### Scenario: 指定個股報告
+
+- **WHEN** 使用者執行 `stock-report screen render --analysis a.md --report reports/2330_2026-12-04.html`
+- **THEN** render 失敗，結束碼為 1，錯誤指出該報告不是篩選報告，不產生檔案
+
+### Requirement: screen render 合併使用同一份事實
+
+`stock-report screen render` SHALL 依 `ai-analysis` 規格「render 合併使用同一份事實」的規則讀取篩選報告與 facts.json：核對雜湊與 `facts_generated_at`，不重新抓取或重新計算資料，原報告保持不變，免責聲明剛好替換開頭與結尾兩處。
+
+- AI 理由插在前 10 名每家公司的列下方，標示「AI 生成」、模型名稱與產生時間。
+- AI 理由引用的數值與篩選基準日不同時，依 `ai-analysis` 規格「AI 段落的資料日期標示」標示。
+- screen render MUST NOT 寫入建議紀錄。
+
+#### Scenario: 合併
+
+- **WHEN** 使用者執行 `stock-report screen render --analysis reports/screen_2026-12-04.analysis.md`
+- **THEN** 系統產生 `reports/screen_2026-12-04_ai.html`，不發出網路請求，`records/advice.jsonl` 不變
+
+### Requirement: 篩選報告的免責聲明
+
+篩選報告 SHALL 在開頭與結尾顯示免責聲明：
+
+- `stock-report screen` 產生的報告：「本報告依固定公式整理公開資料並排序，排序不代表公司價值或未來報酬，不構成投資建議。」
+- `stock-report screen render` 產生的報告：「本報告的排序由程式依固定公式計算，理由由 AI 依公開資料產生，僅供研究參考，不保證正確，不構成投資建議，投資前請自行判斷。若將本報告公開發佈或提供他人，可能涉及《證券投資信託及顧問法》對投資顧問業務的規範，請自行確認。」
+
+#### Scenario: AI 篩選報告
+
+- **WHEN** 開啟 `stock-report screen render` 產生的報告
+- **THEN** 開頭與結尾都是含《證券投資信託及顧問法》提醒的免責聲明

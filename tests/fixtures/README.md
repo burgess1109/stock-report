@@ -39,6 +39,21 @@
   - `mi_index_*.json` 只保留標題含「價格指數(臺灣證券交易所)」的那張表，其餘表格（臺灣指數公司、跨市場、報酬指數等）在錄製時刪除。
   - `stock_day_all_24_17.json` 與 `listing_24_17.json` 只保留產業別 24（半導體業）與 17（金融保險業）的 127 家公司。清單只保留測試需要的欄位。
 
+### 全市場篩選（add-stock-screener）
+
+由 `scripts/record_fixtures.py screen` 於 2026-12-07 錄製。
+
+| 檔案 | 內容 |
+| --- | --- |
+| `twse/bwibbu_all_24_17.json` | 本益比、殖利率、股價淨值比 `BWIBBU_ALL`，資料日期 1151204（2026-12-04），127 筆 |
+| `twse/income_all_24_17.json` | 一般業綜合損益表 `t187ap06_L_ci`，115 年第 3 季，96 筆（金融保險業不在一般業格式中） |
+| `twse/mi_index_all_20261204.json`、`mi_index_all_20261203.json` | 每日收盤行情 `MI_INDEX`（`type=ALLBUT0999`） |
+
+- **裁減**：
+  - 三個資料集都只保留 `listing_24_17.json` 中的 127 家公司。
+  - `income_all_24_17.json` 只保留「出表日期」「年度」「季別」「公司代號」「公司名稱」「營業利益（損失）」。
+  - `mi_index_all_*.json` 的「每日收盤行情」表格只保留上述公司；其他表格保留標題，資料清空，用來測試以標題辨識表格。
+
 ## 手寫資料（synthetic）
 
 - `twse/stock_day_synthetic_note.json`：找不到含註記 `**` 的真實月份，所以改寫 2330 的 2026-11 資料，在第一列加上 `**`。

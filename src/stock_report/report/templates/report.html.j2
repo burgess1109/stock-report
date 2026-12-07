@@ -20,49 +20,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% if facts_sha256 %}<meta name="facts-sha256" content="{{ facts_sha256 }}">{% endif %}
 <title>{{ code }} {{ company.name }} 個股報告 {{ base_date }}</title>
-<style>
-:root {
-  --up: #d32f2f; --down: #2e7d32; --flat: #555;
-  --line1: #1f5fbf; --line2: #e08a00; --line3: #7b3fb5; --line4: #8a8a8a;
-  --ink: #1d1d1f; --muted: #666; --rule: #e3e3e3; --bg: #fff; --panel: #f7f7f8; --neutral: #5b7fa6;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-main { max-width: 1000px; margin: 0 auto; padding: 16px; }
-h1 { font-size: 1.6rem; margin: .5rem 0; }
-h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; padding-bottom: .3rem; border-bottom: 2px solid var(--rule); }
-h3 { font-size: 1rem; margin: 1.2rem 0 .4rem; }
-.ai-badge { display: inline-block; background: #fff3cd; border: 1px solid #e0c36a; border-radius: 4px; padding: .1rem .5rem; font-size: .85rem; }
-.fact { font-weight: 600; } .fact-other-date { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
-.disclaimer { background: var(--panel); border-left: 4px solid var(--muted); padding: .6rem .9rem; margin: 1rem 0; }
-.src { color: var(--muted); font-size: .85rem; margin: .4rem 0; }
-.note { color: var(--muted); font-size: .85rem; }
-.raw { color: var(--muted); font-size: .85rem; word-break: break-all; }
-.unavailable { background: #fff4f0; border: 1px solid #f0c8bb; padding: .6rem .9rem; border-radius: 6px; }
-.table-wrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .9rem; }
-th, td { padding: .3rem .5rem; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { background: var(--panel); font-weight: 600; }
-.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
-.est { display: inline-block; margin-left: .3em; padding: 0 .3em; font-size: .7rem; border: 1px solid var(--muted); border-radius: 3px; color: var(--muted); }
-.kpis { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-.kpis div { min-width: 7rem; } .kpis b { display: block; font-size: 1.3rem; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
-svg.chart { width: 100%; height: auto; display: block; margin: .3rem 0; }
-svg .grid { stroke: var(--rule); stroke-width: 1; }
-svg .tick { fill: var(--muted); font-size: 11px; }
-svg .series { stroke-width: 1.5; }
-svg .candle line { stroke-width: 1; }
-svg .candle.up line, svg .candle.up rect, svg .bar.up { stroke: var(--up); fill: var(--up); }
-svg .candle.down line, svg .candle.down rect, svg .bar.down { stroke: var(--down); fill: var(--down); }
-svg .candle.flat line, svg .candle.flat rect, svg .bar.flat { stroke: var(--flat); fill: var(--flat); }
-svg .bar.neutral { fill: var(--neutral); }
-svg .marker path { fill: var(--line3); }
-.legend span { margin-right: 1rem; font-size: .85rem; }
-.legend i { display: inline-block; width: 1.2em; height: 3px; vertical-align: middle; margin-right: .3em; }
-ol.formulas li { margin-bottom: .4rem; }
-</style>
+{% include "_style.html.j2" %}
 </head>
 <body>
 <main>

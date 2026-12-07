@@ -1,12 +1,12 @@
 # stock-report 開發指引
 
-輸入上市股票代號，產生單一 HTML 檔的個股分析報告；AI 段落（短期分析、長期建議、新聞）另經 render 合併。使用方式見 `README.md`。
+輸入上市股票代號，產生單一 HTML 檔的個股分析報告；AI 段落（短期分析、長期建議、新聞）另經 render 合併。另有全市場估值篩選（`stock-report screen`），產生估值偏低候選排序報告。使用方式見 `README.md`。
 
 ## 規則的來源
 
 - 專案限制（資料來源、頻率限制、用語規則、文件語言）：`openspec/config.yaml` 的 `context`。不論是否在 OpenSpec 流程中都要遵守。
 - 系統行為（計算公式、報告區塊、命令列與結束碼、AI 段落格式）：`openspec/specs/<capability>/spec.md`。
-- 產生報告與 AI 分析的執行步驟：`.claude/skills/stock-report/SKILL.md`。
+- 產生報告與 AI 分析的執行步驟：`.claude/skills/stock-report/SKILL.md`；全市場篩選：`.claude/skills/stock-screen/SKILL.md`。
 
 本檔不重複上述內容；內容不一致時以規格為準。
 

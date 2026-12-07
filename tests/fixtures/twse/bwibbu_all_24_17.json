@@ -1,0 +1,1018 @@
+[
+ {
+  "Date": "1151204",
+  "Code": "2302",
+  "Name": "麗正",
+  "PEratio": "27.14",
+  "DividendYield": "1.08",
+  "PBratio": "2.82"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2303",
+  "Name": "聯電",
+  "PEratio": "13.52",
+  "DividendYield": "2.85",
+  "PBratio": "2.44"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2329",
+  "Name": "華泰",
+  "PEratio": "15.97",
+  "DividendYield": "2.97",
+  "PBratio": "1.33"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2330",
+  "Name": "台積電",
+  "PEratio": "23.00",
+  "DividendYield": "0.97",
+  "PBratio": "8.38"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2337",
+  "Name": "旺宏",
+  "PEratio": "7.07",
+  "DividendYield": "",
+  "PBratio": "1.94"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2338",
+  "Name": "光罩",
+  "PEratio": "13.28",
+  "DividendYield": "",
+  "PBratio": "1.70"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2340",
+  "Name": "台亞",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "2.28"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2342",
+  "Name": "茂矽",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "2.16"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2344",
+  "Name": "華邦電",
+  "PEratio": "7.60",
+  "DividendYield": "0.42",
+  "PBratio": "2.56"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2351",
+  "Name": "順德",
+  "PEratio": "23.41",
+  "DividendYield": "0.82",
+  "PBratio": "2.81"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2363",
+  "Name": "矽統",
+  "PEratio": "25.23",
+  "DividendYield": "1.40",
+  "PBratio": "0.48"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2369",
+  "Name": "菱生",
+  "PEratio": "63.65",
+  "DividendYield": "",
+  "PBratio": "1.77"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2379",
+  "Name": "瑞昱",
+  "PEratio": "24.06",
+  "DividendYield": "3.59",
+  "PBratio": "6.56"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2388",
+  "Name": "威盛",
+  "PEratio": "28.71",
+  "DividendYield": "0.10",
+  "PBratio": "1.29"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2401",
+  "Name": "凌陽",
+  "PEratio": "29.32",
+  "DividendYield": "",
+  "PBratio": "1.44"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2408",
+  "Name": "南亞科",
+  "PEratio": "7.07",
+  "DividendYield": "0.38",
+  "PBratio": "3.01"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2434",
+  "Name": "統懋",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "3.09"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2436",
+  "Name": "偉詮電",
+  "PEratio": "9.11",
+  "DividendYield": "3.92",
+  "PBratio": "1.81"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2441",
+  "Name": "超豐",
+  "PEratio": "15.17",
+  "DividendYield": "3.01",
+  "PBratio": "2.07"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2449",
+  "Name": "京元電子",
+  "PEratio": "26.69",
+  "DividendYield": "0.75",
+  "PBratio": "3.93"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2451",
+  "Name": "創見",
+  "PEratio": "3.45",
+  "DividendYield": "4.88",
+  "PBratio": "2.29"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2454",
+  "Name": "聯發科",
+  "PEratio": "61.93",
+  "DividendYield": "1.39",
+  "PBratio": "13.21"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2458",
+  "Name": "義隆",
+  "PEratio": "12.53",
+  "DividendYield": "6.61",
+  "PBratio": "3.01"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2481",
+  "Name": "強茂",
+  "PEratio": "21.95",
+  "DividendYield": "1.76",
+  "PBratio": "2.49"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2801",
+  "Name": "彰銀",
+  "PEratio": "14.77",
+  "DividendYield": "4.09",
+  "PBratio": "1.34"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2812",
+  "Name": "台中銀",
+  "PEratio": "10.81",
+  "DividendYield": "6.63",
+  "PBratio": "1.07"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2816",
+  "Name": "旺旺保",
+  "PEratio": "3.09",
+  "DividendYield": "4.02",
+  "PBratio": "0.83"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2820",
+  "Name": "華票",
+  "PEratio": "8.90",
+  "DividendYield": "5.68",
+  "PBratio": "0.79"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2832",
+  "Name": "台產",
+  "PEratio": "8.76",
+  "DividendYield": "6.86",
+  "PBratio": "1.04"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2834",
+  "Name": "臺企銀",
+  "PEratio": "12.31",
+  "DividendYield": "6.06",
+  "PBratio": "1.08"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2836",
+  "Name": "高雄銀",
+  "PEratio": "14.49",
+  "DividendYield": "3.93",
+  "PBratio": "0.77"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2838",
+  "Name": "聯邦銀",
+  "PEratio": "13.33",
+  "DividendYield": "5.64",
+  "PBratio": "1.03"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2845",
+  "Name": "遠東銀",
+  "PEratio": "11.88",
+  "DividendYield": "5.25",
+  "PBratio": "0.82"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2849",
+  "Name": "安泰銀",
+  "PEratio": "16.24",
+  "DividendYield": "3.24",
+  "PBratio": "0.85"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2850",
+  "Name": "新產",
+  "PEratio": "7.03",
+  "DividendYield": "4.74",
+  "PBratio": "1.94"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2851",
+  "Name": "中再保",
+  "PEratio": "4.05",
+  "DividendYield": "5.21",
+  "PBratio": "1.26"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2852",
+  "Name": "第一保",
+  "PEratio": "6.74",
+  "DividendYield": "5.96",
+  "PBratio": "0.86"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2855",
+  "Name": "統一證",
+  "PEratio": "5.27",
+  "DividendYield": "4.24",
+  "PBratio": "1.59"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2880",
+  "Name": "華南金",
+  "PEratio": "17.93",
+  "DividendYield": "3.46",
+  "PBratio": "2.34"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2881",
+  "Name": "富邦金",
+  "PEratio": "12.95",
+  "DividendYield": "3.26",
+  "PBratio": "1.52"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2882",
+  "Name": "國泰金",
+  "PEratio": "11.34",
+  "DividendYield": "3.62",
+  "PBratio": "1.37"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2883",
+  "Name": "凱基金",
+  "PEratio": "11.02",
+  "DividendYield": "3.37",
+  "PBratio": "1.09"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2884",
+  "Name": "玉山金",
+  "PEratio": "17.30",
+  "DividendYield": "3.52",
+  "PBratio": "2.02"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2885",
+  "Name": "元大金",
+  "PEratio": "13.64",
+  "DividendYield": "3.45",
+  "PBratio": "2.16"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2886",
+  "Name": "兆豐金",
+  "PEratio": "17.77",
+  "DividendYield": "3.69",
+  "PBratio": "1.72"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2887",
+  "Name": "台新新光金",
+  "PEratio": "11.26",
+  "DividendYield": "3.29",
+  "PBratio": "1.24"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2889",
+  "Name": "國票金",
+  "PEratio": "12.35",
+  "DividendYield": "4.08",
+  "PBratio": "1.14"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2890",
+  "Name": "永豐金",
+  "PEratio": "13.79",
+  "DividendYield": "3.25",
+  "PBratio": "2.11"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2891",
+  "Name": "中信金",
+  "PEratio": "15.44",
+  "DividendYield": "3.93",
+  "PBratio": "1.76"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2892",
+  "Name": "第一金",
+  "PEratio": "17.35",
+  "DividendYield": "3.42",
+  "PBratio": "1.77"
+ },
+ {
+  "Date": "1151204",
+  "Code": "2897",
+  "Name": "王道銀行",
+  "PEratio": "11.74",
+  "DividendYield": "5.15",
+  "PBratio": "0.69"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3006",
+  "Name": "晶豪科",
+  "PEratio": "3.01",
+  "DividendYield": "0.47",
+  "PBratio": "2.00"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3014",
+  "Name": "聯陽",
+  "PEratio": "12.51",
+  "DividendYield": "6.69",
+  "PBratio": "2.71"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3016",
+  "Name": "嘉晶",
+  "PEratio": "50.16",
+  "DividendYield": "0.52",
+  "PBratio": "4.87"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3034",
+  "Name": "聯詠",
+  "PEratio": "13.82",
+  "DividendYield": "5.12",
+  "PBratio": "3.65"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3035",
+  "Name": "智原",
+  "PEratio": "61.55",
+  "DividendYield": "0.97",
+  "PBratio": "2.70"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3041",
+  "Name": "揚智",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "1.83"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3094",
+  "Name": "聯傑",
+  "PEratio": "51.35",
+  "DividendYield": "0.66",
+  "PBratio": "2.98"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3135",
+  "Name": "凌航",
+  "PEratio": "3.58",
+  "DividendYield": "3.34",
+  "PBratio": "1.99"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3150",
+  "Name": "鈺寶-創",
+  "PEratio": "",
+  "DividendYield": "4.17",
+  "PBratio": "0.93"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3189",
+  "Name": "景碩",
+  "PEratio": "62.18",
+  "DividendYield": "0.26",
+  "PBratio": "6.48"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3257",
+  "Name": "虹冠電",
+  "PEratio": "21.85",
+  "DividendYield": "7.41",
+  "PBratio": "1.84"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3413",
+  "Name": "京鼎",
+  "PEratio": "11.63",
+  "DividendYield": "4.60",
+  "PBratio": "1.53"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3443",
+  "Name": "創意",
+  "PEratio": "135.96",
+  "DividendYield": "0.30",
+  "PBratio": "57.34"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3450",
+  "Name": "聯鈞",
+  "PEratio": "42.28",
+  "DividendYield": "0.32",
+  "PBratio": "7.51"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3530",
+  "Name": "晶相光",
+  "PEratio": "15.05",
+  "DividendYield": "1.91",
+  "PBratio": "1.29"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3532",
+  "Name": "台勝科",
+  "PEratio": "181.42",
+  "DividendYield": "0.49",
+  "PBratio": "3.25"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3545",
+  "Name": "敦泰",
+  "PEratio": "",
+  "DividendYield": "2.10",
+  "PBratio": "0.93"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3583",
+  "Name": "辛耘",
+  "PEratio": "25.96",
+  "DividendYield": "1.23",
+  "PBratio": "3.61"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3588",
+  "Name": "通嘉",
+  "PEratio": "24.74",
+  "DividendYield": "1.17",
+  "PBratio": "1.43"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3592",
+  "Name": "瑞鼎",
+  "PEratio": "11.80",
+  "DividendYield": "7.45",
+  "PBratio": "1.27"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3661",
+  "Name": "世芯-KY",
+  "PEratio": "46.71",
+  "DividendYield": "0.77",
+  "PBratio": "5.72"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3686",
+  "Name": "達能",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "1.45"
+ },
+ {
+  "Date": "1151204",
+  "Code": "3711",
+  "Name": "日月光投控",
+  "PEratio": "33.24",
+  "DividendYield": "1.14",
+  "PBratio": "6.05"
+ },
+ {
+  "Date": "1151204",
+  "Code": "4919",
+  "Name": "新唐",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "2.98"
+ },
+ {
+  "Date": "1151204",
+  "Code": "4952",
+  "Name": "凌通",
+  "PEratio": "16.88",
+  "DividendYield": "2.47",
+  "PBratio": "1.92"
+ },
+ {
+  "Date": "1151204",
+  "Code": "4961",
+  "Name": "天鈺",
+  "PEratio": "16.47",
+  "DividendYield": "4.36",
+  "PBratio": "1.20"
+ },
+ {
+  "Date": "1151204",
+  "Code": "4967",
+  "Name": "十銓",
+  "PEratio": "2.53",
+  "DividendYield": "3.67",
+  "PBratio": "1.44"
+ },
+ {
+  "Date": "1151204",
+  "Code": "4968",
+  "Name": "立積",
+  "PEratio": "26.59",
+  "DividendYield": "2.25",
+  "PBratio": "2.39"
+ },
+ {
+  "Date": "1151204",
+  "Code": "5222",
+  "Name": "全訊",
+  "PEratio": "54.30",
+  "DividendYield": "3.24",
+  "PBratio": "2.49"
+ },
+ {
+  "Date": "1151204",
+  "Code": "5236",
+  "Name": "凌陽創新",
+  "PEratio": "10.71",
+  "DividendYield": "8.22",
+  "PBratio": "2.52"
+ },
+ {
+  "Date": "1151204",
+  "Code": "5269",
+  "Name": "祥碩",
+  "PEratio": "11.72",
+  "DividendYield": "3.91",
+  "PBratio": "2.21"
+ },
+ {
+  "Date": "1151204",
+  "Code": "5285",
+  "Name": "界霖",
+  "PEratio": "17.49",
+  "DividendYield": "2.13",
+  "PBratio": "2.20"
+ },
+ {
+  "Date": "1151204",
+  "Code": "5471",
+  "Name": "松翰",
+  "PEratio": "20.70",
+  "DividendYield": "2.00",
+  "PBratio": "1.85"
+ },
+ {
+  "Date": "1151204",
+  "Code": "5876",
+  "Name": "上海商銀",
+  "PEratio": "14.28",
+  "DividendYield": "3.50",
+  "PBratio": "1.17"
+ },
+ {
+  "Date": "1151204",
+  "Code": "5880",
+  "Name": "合庫金",
+  "PEratio": "17.05",
+  "DividendYield": "4.00",
+  "PBratio": "1.44"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6005",
+  "Name": "群益證",
+  "PEratio": "5.26",
+  "DividendYield": "6.95",
+  "PBratio": "1.10"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6024",
+  "Name": "群益期",
+  "PEratio": "7.63",
+  "DividendYield": "6.34",
+  "PBratio": "1.29"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6202",
+  "Name": "盛群",
+  "PEratio": "25.65",
+  "DividendYield": "1.56",
+  "PBratio": "2.39"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6239",
+  "Name": "力成",
+  "PEratio": "18.52",
+  "DividendYield": "2.07",
+  "PBratio": "2.78"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6243",
+  "Name": "迅杰",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "1.80"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6257",
+  "Name": "矽格",
+  "PEratio": "16.41",
+  "DividendYield": "2.66",
+  "PBratio": "2.90"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6271",
+  "Name": "同欣電",
+  "PEratio": "21.31",
+  "DividendYield": "1.38",
+  "PBratio": "1.64"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6415",
+  "Name": "矽力*-KY",
+  "PEratio": "32.37",
+  "DividendYield": "0.76",
+  "PBratio": "3.15"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6451",
+  "Name": "訊芯-KY",
+  "PEratio": "1200.00",
+  "DividendYield": "0.09",
+  "PBratio": "2.93"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6515",
+  "Name": "穎崴",
+  "PEratio": "49.32",
+  "DividendYield": "1.27",
+  "PBratio": "14.56"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6525",
+  "Name": "捷敏-KY",
+  "PEratio": "13.06",
+  "DividendYield": "4.88",
+  "PBratio": "2.60"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6526",
+  "Name": "達發",
+  "PEratio": "39.36",
+  "DividendYield": "1.79",
+  "PBratio": "6.34"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6531",
+  "Name": "愛普*",
+  "PEratio": "27.36",
+  "DividendYield": "1.26",
+  "PBratio": "6.53"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6533",
+  "Name": "晶心科",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "2.84"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6552",
+  "Name": "易華電",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "0.62"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6573",
+  "Name": "虹揚-KY",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "1.61"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6695",
+  "Name": "芯鼎",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "2.89"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6719",
+  "Name": "力智",
+  "PEratio": "20.70",
+  "DividendYield": "2.71",
+  "PBratio": "1.26"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6756",
+  "Name": "威鋒電子",
+  "PEratio": "37.72",
+  "DividendYield": "1.03",
+  "PBratio": "1.88"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6770",
+  "Name": "力積電",
+  "PEratio": "10.69",
+  "DividendYield": "",
+  "PBratio": "1.86"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6789",
+  "Name": "采鈺",
+  "PEratio": "58.14",
+  "DividendYield": "0.86",
+  "PBratio": "5.84"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6799",
+  "Name": "來頡",
+  "PEratio": "12.52",
+  "DividendYield": "4.08",
+  "PBratio": "1.57"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6854",
+  "Name": "錼創科技-KY創",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "2.27"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6909",
+  "Name": "創控",
+  "PEratio": "23.50",
+  "DividendYield": "2.55",
+  "PBratio": "2.49"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6921",
+  "Name": "嘉雨思-創",
+  "PEratio": "",
+  "DividendYield": "",
+  "PBratio": "6.80"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6937",
+  "Name": "天虹",
+  "PEratio": "35.06",
+  "DividendYield": "0.74",
+  "PBratio": "3.49"
+ },
+ {
+  "Date": "1151204",
+  "Code": "6962",
+  "Name": "奕力-KY",
+  "PEratio": "15.46",
+  "DividendYield": "3.70",
+  "PBratio": "0.65"
+ },
+ {
+  "Date": "1151204",
+  "Code": "7730",
+  "Name": "暉盛-創",
+  "PEratio": "74.54",
+  "DividendYield": "0.93",
+  "PBratio": "6.17"
+ },
+ {
+  "Date": "1151204",
+  "Code": "7749",
+  "Name": "意騰-KY",
+  "PEratio": "17.25",
+  "DividendYield": "3.53",
+  "PBratio": "3.15"
+ },
+ {
+  "Date": "1151204",
+  "Code": "7768",
+  "Name": "頌勝科技",
+  "PEratio": "44.40",
+  "DividendYield": "1.50",
+  "PBratio": "3.56"
+ },
+ {
+  "Date": "1151204",
+  "Code": "7769",
+  "Name": "鴻勁",
+  "PEratio": "29.58",
+  "DividendYield": "1.93",
+  "PBratio": "9.60"
+ },
+ {
+  "Date": "1151204",
+  "Code": "7822",
+  "Name": "倍利科",
+  "PEratio": "26.48",
+  "DividendYield": "1.17",
+  "PBratio": "3.95"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8016",
+  "Name": "矽創",
+  "PEratio": "10.42",
+  "DividendYield": "4.71",
+  "PBratio": "2.06"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8028",
+  "Name": "昇陽半導體",
+  "PEratio": "27.75",
+  "DividendYield": "1.57",
+  "PBratio": "4.89"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8081",
+  "Name": "致新",
+  "PEratio": "11.37",
+  "DividendYield": "7.21",
+  "PBratio": "2.20"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8110",
+  "Name": "華東",
+  "PEratio": "8.86",
+  "DividendYield": "4.46",
+  "PBratio": "1.09"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8131",
+  "Name": "福懋科",
+  "PEratio": "12.33",
+  "DividendYield": "1.99",
+  "PBratio": "1.29"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8150",
+  "Name": "南茂",
+  "PEratio": "16.35",
+  "DividendYield": "1.64",
+  "PBratio": "2.02"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8162",
+  "Name": "微矽電子-創",
+  "PEratio": "33.38",
+  "DividendYield": "3.23",
+  "PBratio": "2.16"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8261",
+  "Name": "富鼎",
+  "PEratio": "17.76",
+  "DividendYield": "4.50",
+  "PBratio": "2.24"
+ },
+ {
+  "Date": "1151204",
+  "Code": "8271",
+  "Name": "宇瞻",
+  "PEratio": "2.77",
+  "DividendYield": "2.99",
+  "PBratio": "1.67"
+ }
+]

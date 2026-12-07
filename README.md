@@ -14,6 +14,8 @@
 
 > 若將含買賣建議的報告公開發佈或提供他人（網站、服務、群組），可能涉及《證券投資信託及顧問法》對投資顧問業務的規範，請自行確認。
 
+另有**全市場估值篩選**：從全部上市股票中，依固定公式篩出本益比與股價淨值比低於產業中位數、基本面沒有明顯問題的候選股，排序後由 AI 替前 10 名寫出理由與風險。見下方「全市場篩選」。
+
 ## 安裝
 
 需要 [uv](https://docs.astral.sh/uv/)。Python 3.12 由 uv 管理，請不要使用系統內建的 Python。
@@ -47,6 +49,24 @@ uv sync
 
 `records/` 不進 git，因為可能透露個人關注的標的。
 
+### 全市場篩選
+
+在專案根目錄開啟 Claude Code，輸入：
+
+```
+/stock-screen
+```
+
+也可以直接說「幫我篩選估值偏低的股票」。AI 會依 `.claude/skills/stock-screen/SKILL.md` 完成以下步驟：
+
+1. 執行 `uv run stock-report screen`，產生 `reports/screen_<篩選基準日>.html` 與 facts.json：
+   - **初篩**（證交所全市場資料）：排除金融保險業、存託憑證、無本益比、近 20 日平均成交量不足 200 張、本業虧損的公司；本益比與股價淨值比都低於產業中位數者，依相對估值取前 40 家。
+   - **深篩**（FinMind 逐檔）：近 4 季 ROE 未達 8%、營業現金流 ÷ 稅後淨利未達 0.5 者排除；其餘依估值 50%、品質 25%、趨勢 25% 計算分數並排序。
+2. 替前 10 名寫 analysis.md：數字一律引用代號，不查新聞，不寫買賣建議用語。
+3. 執行 `uv run stock-report screen render`，檢查通過後產生 `screen_<篩選基準日>_ai.html`。
+
+排序只反映固定公式，不代表公司價值或未來報酬。要深入了解某一檔時，再用 `/stock-report <代號>` 產生個股報告。篩選結果不寫入建議紀錄。
+
 ## 命令列參考
 
 以下指令由 AI 在上述流程中自動執行，一般使用不需要手動操作；開發或除錯時可直接使用：
@@ -55,6 +75,8 @@ uv sync
 uv run stock-report 2330                      # 只產生資料報告與 facts.json，不含 AI 段落
 uv run stock-report render 2330 --analysis reports/2330_2026-12-04.analysis.md
 uv run stock-report review [--code 2330]
+uv run stock-report screen                    # 全市場篩選，只產生排序報告與 facts.json
+uv run stock-report screen render --analysis reports/screen_2026-12-04.analysis.md
 uv run stock-report --help
 ```
 
@@ -65,6 +87,11 @@ uv run stock-report --help
   - 全部檢查通過才產生 `_ai.html`；原報告不變，也不重新抓資料。
   - 規則見 `openspec/specs/ai-analysis/spec.md`。
 - `review`：只讀取紀錄，不修改紀錄。
+- `screen`：
+  - 可加 `--output <路徑>`、`--cache-dir <路徑>`。篩選參數固定，列在報告的篩選說明中。
+  - 上市公司清單、加權指數、全市場本益比、一般業損益表、近 20 個交易日的每日收盤行情任一無法取得時，以結束碼 1 結束。
+  - 規則見 `openspec/specs/stock-screener/spec.md`、`openspec/specs/screen-report/spec.md`。
+- `screen render`：檢查規則與 `render` 類似，另禁止買賣建議用語與新聞引用；不寫入建議紀錄。
 
 結束碼：
 
@@ -74,13 +101,13 @@ uv run stock-report --help
 | 1 | 必要資料無法取得或其他錯誤 |
 | 2 | 命令列參數錯誤 |
 | 3 | 代號不是上市股票 |
-| 4 | analysis.md 未通過檢查（render） |
+| 4 | analysis.md 未通過檢查（render、screen render） |
 
 只支援上市股票。上櫃、興櫃股票與 ETF 不在範圍內。
 
 ## FinMind token（選用）
 
-不設定 token 也能使用，此時以匿名身分請求，每小時上限 300 次。產生一份報告大約需要 30 次 FinMind 請求：本股約 10 次，5 家同業各 4 次。
+不設定 token 也能使用，此時以匿名身分請求，每小時上限 300 次。產生一份報告大約需要 30 次 FinMind 請求：本股約 10 次，5 家同業各 4 次。全市場篩選最多 200 次（40 家，每家 5 次）；與個股報告共用快取，當天已產生過報告的股票不再請求。額度用完時，其餘候選股標示未評分，報告照常產生。
 
 設定 token 後，上限提高為每小時 600 次。設定方式：
 
@@ -105,10 +132,14 @@ cp .env.example .env
 | 加權指數 | 臺灣證券交易所 `MI_5MINS_HIST` |
 | 類股指數 | 臺灣證券交易所 `MI_INDEX`（`type=IND`） |
 | 全市場當日收盤行情（推估同業市值用） | 臺灣證券交易所 OpenAPI `STOCK_DAY_ALL` |
+| 全市場本益比、股價淨值比（篩選用） | 臺灣證券交易所 OpenAPI `BWIBBU_ALL` |
+| 一般業綜合損益表（篩選用） | 臺灣證券交易所 OpenAPI `t187ap06_L_ci` |
+| 每日收盤行情（篩選的成交量） | 臺灣證券交易所 `MI_INDEX`（`type=ALLBUT0999`） |
 
 - 報告中每個區塊都會標示資料來源與資料日期，部分資料標示由 FinMind 提供。
 - FinMind 回應「方案權限不足」或「額度用完」時，報告會如實標示該區塊無法取得，不會改用其他管道。
 - 證交所的兩次請求之間至少間隔 3 秒。第一次產生某檔股票的報告約需 29 次證交所請求，約 1 分 30 秒；之後同一天重跑不發出請求，隔天約 7～20 次。
+- 全市場篩選第一次約需 25 次證交所請求，約 1 分 15 秒；過去日期的每日收盤行情永久快取，之後每天約 5 次。
 
 ## 快取
 

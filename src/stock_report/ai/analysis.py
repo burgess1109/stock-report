@@ -239,9 +239,9 @@ def _keys(lines: list[str], start: int, facts: dict, issues: list[Issue]) -> Non
                 issues.append(Issue(idx + 1, f"無效代號：{key}"))
 
 
-def _bare_numbers(parsed: Parsed, issues: list[Issue]) -> None:
-    for no, text in _body(parsed):
-        if NEWS_REF_RE.search(text):
+def _bare_numbers(parsed: Parsed, issues: list[Issue], sections: tuple[str, ...] = ("短期分析", "長期建議"), news_ok: bool = True) -> None:
+    for no, text in _body(parsed, sections):
+        if news_ok and NEWS_REF_RE.search(text):
             continue  # 帶新聞引用的行：數字須附來源，另由「新聞數字不得取代事實」檢查
         rest = text
         for pattern in _ALLOWED_NUMBERS:
@@ -367,3 +367,100 @@ def _advice(parsed: Parsed, facts: dict, issues: list[Issue]) -> None:
         level_sections = ("關鍵價位",) if horizon == "short" else ("評價位置", "建議")
         levels = [k for s in level_sections for _, t in sec.get(s, []) for k in KEY_RE.findall(t)]
         parsed.advice.append(Advice(horizon, dir_value, conds, period, list(dict.fromkeys(levels))))
+
+
+# ---- 篩選理由 ----
+
+SCREEN_SUBS = ("理由", "風險")
+TRADE_WORDS = ("買進", "賣出", "加碼", "減碼", "目標價", "進場", "出場", "停損", "停利")
+UNDERVALUED_WORDS = ("被低估", "低估")
+SCREEN_KEY_RE = re.compile(r"^s\.([^.]+)\.")
+
+
+def check_screen(text: str, facts: dict, top: list[dict], facts_generated_at: str | None = None) -> Result:
+    """篩選的 analysis.md：依 top 的順序，每家一個「## 代號 公司簡稱」段落，含「### 理由」「### 風險」。
+
+    規則見 openspec/specs/screen-report/spec.md；數字、無效代號、保證性用語沿用個股 AI 段落的檢查。
+    """
+    issues: list[Issue] = []
+    lines = text.splitlines()
+    parsed = Parsed()
+    start = _front_matter(lines, parsed, issues)
+    given = parsed.meta.get("facts_generated_at")
+    if facts_generated_at and given and given != facts_generated_at:
+        issues.append(Issue(1, f"analysis.md 依據的 facts.json（facts_generated_at {given}）與目前的 facts.json（{facts_generated_at}）不一致，請依目前的 facts.json 重寫"))
+    names = _screen_structure(lines, start, parsed, top, issues)
+    _keys(lines, start, facts, issues)
+    for heading in names:
+        code = heading.partition(" ")[0]
+        for no, line in _body(parsed, (heading,)):
+            for key in KEY_RE.findall(line):
+                m = SCREEN_KEY_RE.match(key)
+                if m and m.group(1) != code:
+                    issues.append(Issue(no, f"{code} 的段落只能引用 {code} 的代號：{key}"))
+    _bare_numbers(parsed, issues, tuple(names), news_ok=False)
+    for no, line in _body(parsed, tuple(names)):
+        if NEWS_REF_RE.search(line):
+            issues.append(Issue(no, f"篩選理由不查新聞，不得使用引用標記：{line.strip()}"))
+        for word in GUARANTEE_WORDS:
+            if word in line:
+                issues.append(Issue(no, f"禁止的保證性用語：{word}"))
+        for word in TRADE_WORDS:
+            if word in line:
+                issues.append(Issue(no, f"篩選理由不得出現買賣建議用語：{word}：{line.strip()}"))
+        word = next((w for w in UNDERVALUED_WORDS if w in line), None)
+        if word:
+            issues.append(Issue(no, f"篩選理由不得寫「{word}」，請寫出比較對象，例如「本益比低於產業中位數」：{line.strip()}"))
+    issues.sort(key=lambda i: i.line)
+    return Result(parsed, issues)
+
+
+def _screen_structure(lines: list[str], start: int, parsed: Parsed, top: list[dict], issues: list[Issue]) -> list[str]:
+    """解析段落並檢查家數、代號、順序、公司簡稱與子段落。回傳段落標題清單（依出現順序）。"""
+    current = sub = None
+    order: list[tuple[str, int]] = []
+    subs: dict[str, list[str]] = {}
+    for idx in range(start, len(lines)):
+        no, text = idx + 1, lines[idx].rstrip()
+        if text.startswith("## "):
+            current, sub = text[3:].strip(), None
+            order.append((current, no))
+            parsed.sections.setdefault(current, {"": []})
+            subs.setdefault(current, [])
+        elif text.startswith("### "):
+            if current is None:
+                issues.append(Issue(no, f"子段落「{text[4:].strip()}」不在任何段落之下"))
+                continue
+            sub = text[4:].strip()
+            subs[current].append(sub)
+            parsed.sections[current][sub] = []
+            parsed.heading_lines[(current, sub)] = no
+        elif current is None:
+            if text.strip():
+                issues.append(Issue(no, "段落標題之前不應有內容"))
+        else:
+            parsed.sections[current].setdefault(sub or "", []).append((no, text))
+
+    if len(order) != len(top):
+        issues.append(Issue(order[0][1] if order else 0, f"段落家數必須與排名相同：應為 {len(top)} 家，目前為 {len(order)} 家"))
+    for i, (want, (heading, no)) in enumerate(zip(top, order), 1):
+        code, _, name = heading.partition(" ")
+        if code != want["code"]:
+            issues.append(Issue(no, f"段落順序與排名不符：第 {i} 段應為 {want['code']}"))
+        elif name.strip() != want["name"]:
+            issues.append(Issue(no, f"{code} 的公司簡稱應為「{want['name']}」，目前為「{name.strip()}」"))
+    for heading, no in order:
+        code = heading.partition(" ")[0]
+        got = subs.get(heading, [])
+        for missing in [x for x in SCREEN_SUBS if x not in got]:
+            issues.append(Issue(no, f"{code} 缺少段落：{missing}"))
+        for extra in [x for x in got if x not in SCREEN_SUBS]:
+            issues.append(Issue(no, f"{code} 有不允許的段落：{extra}"))
+        if not [x for x in got if x not in SCREEN_SUBS] and [x for x in got if x in SCREEN_SUBS] != [x for x in SCREEN_SUBS if x in got]:
+            issues.append(Issue(no, f"{code} 的段落順序必須為：{'、'.join(SCREEN_SUBS)}"))
+        for x in SCREEN_SUBS:
+            if x in got and not _content(parsed.sections[heading].get(x, [])):
+                issues.append(Issue(parsed.heading_lines[(heading, x)], f"{code} 的{x}不得為空"))
+        if [t for _, t in parsed.sections[heading].get("", []) if t.strip()]:
+            issues.append(Issue(no, f"{code} 的內容必須放在「理由」「風險」段落中"))
+    return [h for h, _ in order]

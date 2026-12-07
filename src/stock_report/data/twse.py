@@ -1,10 +1,10 @@
-"""臺灣證券交易所資料：上市公司清單與個股日成交（STOCK_DAY）。"""
+"""臺灣證券交易所資料：上市公司清單、個股日成交（STOCK_DAY）、市場對照與全市場篩選資料。"""
 
 from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
@@ -29,6 +29,13 @@ STOCK_DAY_ALL_SOURCE = "臺灣證券交易所 OpenAPI STOCK_DAY_ALL（上市個�
 TAIEX_FIELDS = ["日期", "開盤指數", "最高指數", "最低指數", "收盤指數"]
 PRICE_INDEX_TABLE = "價格指數(臺灣證券交易所)"
 STOCK_DAY_SOURCE = "臺灣證券交易所 STOCK_DAY"
+BWIBBU_ALL_URL = "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL"
+INCOME_ALL_URL = "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci"
+BWIBBU_ALL_SOURCE = "臺灣證券交易所 OpenAPI BWIBBU_ALL（上市個股本益比、殖利率及股價淨值比）"
+INCOME_ALL_SOURCE = "臺灣證券交易所 OpenAPI t187ap06_L_ci（上市公司綜合損益表－一般業）"
+DAILY_ALL_SOURCE = "臺灣證券交易所 MI_INDEX（每日收盤行情－全部）"
+DAILY_ALL_TABLE = "每日收盤行情"
+OPERATING_INCOME_FIELD = "營業利益（損失）"
 
 STOCK_DAY_FIELDS = ["日期", "成交股數", "成交金額", "開盤價", "最高價", "最低價", "收盤價", "漲跌價差", "成交筆數"]
 _MISSING = {"", "--", "---", "----"}
@@ -66,6 +73,16 @@ class TwseStatError(RuntimeError):
 
 class TwseBlockedError(RuntimeError):
     """證交所回應不是 JSON（可能被暫時封鎖），停止後續請求。"""
+
+
+class DailyVolumeError(RuntimeError):
+    """某個交易日的每日收盤行情無法取得；篩選需要完整的 20 個交易日。"""
+
+    def __init__(self, day: date, reason: str, no_data: bool = False) -> None:
+        super().__init__(f"每日收盤行情無法取得：{day.isoformat()}，{reason}")
+        self.day = day
+        self.reason = reason
+        self.no_data = no_data  # 回應「沒有符合條件的資料」（例如當日尚未發布），不是連線或格式錯誤
 
 
 # 解析回應時可能出現的錯誤；剛取得的回應遇到這些錯誤時改用過期快取
@@ -390,6 +407,72 @@ class TwseClient:
         )
         return DatasetResult("全市場收盤行情", DatasetStatus.OK, meta, frame)
 
+    # 全市場篩選：本益比、一般業損益表、每日收盤行情
+
+    def valuation_all(self) -> DatasetResult:
+        """最新一個交易日全部上市股票的本益比與股價淨值比；無法取得時回傳無法取得的結果，不拋錯。"""
+        try:
+            frame, got = self._fetch_parsed(
+                "BWIBBU_ALL", "latest", BWIBBU_ALL_URL, None, update_at(14, 30), _parse_bwibbu_all
+            )
+        except _RECOVERABLE as exc:
+            return DatasetResult.unavailable("本益比、股價淨值比", DatasetStatus.UNAVAILABLE_ERROR, BWIBBU_ALL_SOURCE, str(exc))
+        day = frame["date"].max()
+        meta = SourceMeta(
+            source=BWIBBU_ALL_SOURCE, start_date=day, end_date=day, latest_date=day,
+            fetched_at=got.fetched_at, from_cache=got.cached, stale_reason=got.stale_reason,
+        )
+        return DatasetResult("本益比、股價淨值比", DatasetStatus.OK, meta, frame)
+
+    def income_all(self) -> DatasetResult:
+        """最新一期一般業綜合損益表的今年累計營業利益；無法取得時回傳無法取得的結果，不拋錯。"""
+        try:
+            frame, got = self._fetch_parsed(
+                "t187ap06_L_ci", "latest", INCOME_ALL_URL, None, update_at(0, weekdays_only=False), _parse_income_all
+            )
+        except _RECOVERABLE as exc:
+            return DatasetResult.unavailable("一般業綜合損益表", DatasetStatus.UNAVAILABLE_ERROR, INCOME_ALL_SOURCE, str(exc))
+        ends = [_quarter_end(y, q) for y, q in frame[["year", "quarter"]].drop_duplicates().itertuples(index=False)]
+        meta = SourceMeta(
+            source=INCOME_ALL_SOURCE, start_date=min(ends), end_date=max(ends), latest_date=max(ends),
+            fetched_at=got.fetched_at, from_cache=got.cached, stale_reason=got.stale_reason,
+        )
+        return DatasetResult("一般業綜合損益表", DatasetStatus.OK, meta, frame)
+
+    def daily_volumes(self, dates: list[date]) -> DailyVolumes:
+        """dates 各日全部上市證券的成交股數；由新到舊請求，任一日失敗即停止並拋出 DailyVolumeError。
+
+        成功取得含「每日收盤行情」表格的回應永久快取；快取鍵與類股指數（type=IND）分開。
+        """
+        volumes: dict[date, dict[str, int]] = {}
+        fetched, stale_hits, all_cached = [], [], True
+        for d in sorted(dates, reverse=True):
+            params = {"date": d.strftime("%Y%m%d"), "type": "ALLBUT0999", "response": "json"}
+            try:
+                table, got = self._fetch_parsed(
+                    "MI_INDEX_ALL", d.strftime("%Y%m%d"), MI_INDEX_URL, params, permanent(), _parse_daily_all, cache_empty=False
+                )
+            except _RECOVERABLE as exc:
+                raise DailyVolumeError(d, str(exc)) from exc
+            if table is None:
+                raise DailyVolumeError(d, "當日查無每日收盤行情", no_data=True)
+            volumes[d] = table
+            all_cached &= got.cached
+            if got.fetched_at:
+                fetched.append(got.fetched_at)
+            if got.stale_reason:
+                stale_hits.append((d, got))
+        meta = SourceMeta(
+            source=DAILY_ALL_SOURCE,
+            start_date=min(volumes) if volumes else None,
+            end_date=max(volumes) if volumes else None,
+            latest_date=max(volumes) if volumes else None,
+            fetched_at=min(g.fetched_at for _, g in stale_hits) if stale_hits else (max(fetched) if fetched else None),
+            from_cache=all_cached,
+            stale_reason=stale_hits[0][1].stale_reason if stale_hits else None,
+        )
+        return DailyVolumes(volumes, meta, [d for d, _ in stale_hits])
+
     # 個股日成交
 
     def stock_day(self, code: str, today: date, listed_date: date | None = None, months: int = 13) -> DatasetResult:
@@ -449,6 +532,81 @@ class SectorCloses:
     closes: dict[date, float | None]
     reasons: dict[date, str]
     meta: SourceMeta
+
+
+@dataclass
+class DailyVolumes:
+    """各交易日全部上市證券的成交股數：{日期: {代號: 股數}}。"""
+
+    volumes: dict[date, dict[str, int]]
+    meta: SourceMeta
+    stale_dates: list[date] = field(default_factory=list)
+
+
+def _quarter_end(year: int, quarter: int) -> date:
+    """財報季別的季末日；與 metrics.financial_statements.quarter_end 相同，資料層不依賴計算層。"""
+    return date(year, quarter * 3, 30 if quarter in (2, 3) else 31)
+
+
+def _parse_bwibbu_all(payload: Any) -> pd.DataFrame:
+    """全市場本益比；空清單不正常，視為格式錯誤。PEratio 空白為缺值（近四季 EPS 為負或無資料）。"""
+    if not isinstance(payload, list):
+        raise TwseFormatError(f"本益比回應形狀不符：{type(payload).__name__}")
+    if not payload:
+        raise TwseFormatError("本益比回應為空")
+    rows = [
+        {"date": roc_compact_to_date(str(r["Date"])), "code": str(r["Code"]).strip(),
+         "per": parse_number(r.get("PEratio")), "pbr": parse_number(r.get("PBratio"))}
+        for r in payload
+    ]
+    frame = pd.DataFrame(rows, columns=["date", "code", "per", "pbr"])
+    frame[["per", "pbr"]] = frame[["per", "pbr"]].astype("Float64")
+    return frame
+
+
+def _parse_income_all(payload: Any) -> pd.DataFrame:
+    """一般業綜合損益表：年度為民國年；營業利益為今年累計數（千元）。"""
+    if not isinstance(payload, list):
+        raise TwseFormatError(f"綜合損益表回應形狀不符：{type(payload).__name__}")
+    if not payload:
+        raise TwseFormatError("綜合損益表回應為空")
+    rows = []
+    for r in payload:
+        if OPERATING_INCOME_FIELD not in r:
+            raise TwseFormatError(f"綜合損益表缺少欄位「{OPERATING_INCOME_FIELD}」：{sorted(r)}")
+        rows.append(
+            {"code": str(r["公司代號"]).strip(), "year": int(str(r["年度"]).strip()) + 1911,
+             "quarter": int(str(r["季別"]).strip()), "operating_income": parse_number(r.get(OPERATING_INCOME_FIELD))}
+        )
+    frame = pd.DataFrame(rows, columns=["code", "year", "quarter", "operating_income"])
+    frame["operating_income"] = frame["operating_income"].astype("Float64")
+    return frame
+
+
+def _parse_daily_all(payload: Any) -> dict[str, int] | None:
+    """單日每日收盤行情：以標題辨識表格，回傳 {證券代號: 成交股數}；當日無資料回傳 None，找不到表格視為格式異常。"""
+    if not isinstance(payload, dict):
+        raise TwseFormatError(f"每日收盤行情回應形狀不符：{type(payload).__name__}")
+    stat = str(payload.get("stat"))
+    if stat != "OK":
+        if NO_DATA in stat:
+            return None
+        raise TwseStatError(f"每日收盤行情回應：{stat}")
+    for table in payload.get("tables") or []:
+        if DAILY_ALL_TABLE not in str(table.get("title") or ""):
+            continue
+        fields = table.get("fields") or []
+        if "證券代號" not in fields or "成交股數" not in fields:
+            raise TwseFormatError(f"每日收盤行情欄位與預期不符，實際欄位：{fields}")
+        ci, vi = fields.index("證券代號"), fields.index("成交股數")
+        out = {}
+        for r in table.get("data") or []:
+            if not isinstance(r, list) or len(r) <= max(ci, vi):
+                raise TwseFormatError(f"每日收盤行情資料列欄位數不足：{r!r}")
+            v = parse_number(r[vi])
+            out[str(r[ci]).strip()] = int(v) if v is not None else 0
+        return out
+    raise TwseFormatError("回應中沒有標題含「每日收盤行情」的表格")
 
 
 def _parse_taiex(payload: Any, y: int, m: int) -> pd.DataFrame | None:
