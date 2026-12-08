@@ -54,6 +54,13 @@
   - `income_all_24_17.json` 只保留「出表日期」「年度」「季別」「公司代號」「公司名稱」「營業利益（損失）」。
   - `mi_index_all_*.json` 的「每日收盤行情」表格只保留上述公司；其他表格保留標題，資料清空，用來測試以標題辨識表格。
 
+### 10 年本益比（update-screen-scoring）
+
+由 `scripts/record_fixtures.py screen_per` 於 2026-12-08 錄製。
+
+- `finmind/TaiwanStockPER_2408.json`：2408 的 `TaiwanStockPER` 原始回應，2016-12-05 ～ 2026-12-04，共 2,437 筆，未裁減。
+- 用途：篩選的估值歷史下限需要 3 年以上的本益比。`finmind/TaiwanStockPER_2330.json` 只有 2026-10 起的資料，篩選的測試改用這份。
+
 ## 手寫資料（synthetic）
 
 - `twse/stock_day_synthetic_note.json`：找不到含註記 `**` 的真實月份，所以改寫 2330 的 2026-11 資料，在第一列加上 `**`。

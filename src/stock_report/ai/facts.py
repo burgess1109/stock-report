@@ -18,6 +18,8 @@ from stock_report.metrics.financial_statements import NOT_APPLICABLE
 from stock_report.numbers import to_float
 
 SCHEMA_VERSION = 1
+# 篩選的 facts.json 自己的版本；篩選代號改變時提高，不影響個股報告
+SCREEN_SCHEMA_VERSION = 2
 NA_NOTE = "不適用（金融保險業財報結構不同）"
 
 # 代號樣板：<x> 依右側的值展開；與 spec 的四個代號群組一致（測試會比對）
@@ -109,6 +111,8 @@ class _Facts:
             value, note = None, NA_NOTE
         if unit == "日期":
             v = value.isoformat() if isinstance(value, date) else value
+        elif unit == "文字":
+            v = value
         else:
             v = _round(value, unit)
         if v is None and not note:
@@ -386,23 +390,35 @@ def build_screen_facts(context: dict, report_name: str, generated_at: datetime) 
         k = f"s.{r['code']}"
         f.put(f"{k}.rank", r["rank"], "名", base, SCREEN_SOURCE)
         for m in ("score", "score_val", "score_quality", "score_trend"):
-            f.put(f"{k}.{m}", r[m], "分", base, SCREEN_SOURCE, "依篩選公式計算")
+            note = "依篩選公式計算"
+            if m == "score" and r["capped"]:
+                note = f"趨勢分數低於 {context['trend_floor']:g}，總分上限 {context['capped_total']:g}"
+            f.put(f"{k}.{m}", r[m], "分", base, SCREEN_SOURCE, note)
+        f.put(f"{k}.score_raw", r["score_raw"], "分", base, SCREEN_SOURCE, "價值陷阱上限前的總分")
         f.put(f"{k}.rel_val", r["rel_val"], "倍", val_date, val_src, "(本益比 ÷ 中位數 + 股價淨值比 ÷ 中位數) ÷ 2")
         for m in ("per", "pbr", "per_median", "pbr_median"):
             f.put(f"{k}.{m}", r[m], "倍", val_date, val_src, "產業別或全市場中位數" if m.endswith("median") else None)
         for m in ("per_pct_10y", "pbr_pct_10y"):
             f.put(f"{k}.{m}", r[m], "%", r["per_date"], per_src, "近 10 年區間內小於或等於最新值的交易日比例")
-        for m, unit in (("roe", "%"), ("gross_margin", "%"), ("operating_margin", "%"), ("ocf_to_ni", "倍"),
-                        ("gm_change", "百分點"), ("om_change", "百分點")):
+        for m, unit in (("roe", "%"), ("gross_margin", "%"), ("operating_margin", "%"), ("opex_ratio", "%"), ("ocf_to_ni", "倍"),
+                        ("gm_change", "百分點"), ("opex_change", "百分點"), ("roe_change", "百分點")):
             note = "與前一年同期的近 4 季相比" if m.endswith("_change") else "近 4 季"
             f.put(f"{k}.{m}", r[m], unit, r["quarter_end"], fin_src, note)
+        f.put(f"{k}.roe_3y_avg", r["roe_3y_avg"], "%", r["quarter_end"], fin_src, r["roe_years_note"] or "近 3 個完整年度 ROE 平均")
+        f.put(f"{k}.roe_quality", r["roe_quality"], "%", r["quarter_end"], fin_src, r["roe_years_note"] or "近 4 季與近 3 個完整年度平均取較低值")
+        f.put(f"{k}.roe_gap", r["roe_gap"], "百分點", r["quarter_end"], fin_src, "近 4 季 ROE − 近 3 個完整年度 ROE 平均")
+        f.put(f"{k}.risk_level", r["risk_level"], "文字", base, SCREEN_SOURCE, r["risk_reason"])
+        f.put(f"{k}.fcf", _yi(r["fcf"]), "億元", r["quarter_end"], fin_src, "近 4 季自由現金流")
+        f.put(f"{k}.debt_ratio", r["debt_ratio"], "%", r["quarter_end"], fin_src, "最新一季負債比率")
+        f.put(f"{k}.ni_to_oi", r["ni_to_oi"], "倍", r["quarter_end"], fin_src, "近 4 季稅後淨利 ÷ 營業利益")
+        f.put(f"{k}.flags", r["flag_names"], "文字", base, SCREEN_SOURCE, "成立的風險標記，不影響分數與排名")
         month = f"{r['revenue_month'][0]}-{r['revenue_month'][1]:02d}" if r["revenue_month"] else None
-        f.put(f"{k}.revenue_ytd_yoy", r["revenue_ytd_yoy"], "%", month, "FinMind TaiwanStockMonthRevenue", "今年累計")
+        f.put(f"{k}.revenue_3m_yoy", r["revenue_3m_yoy"], "%", month, "FinMind TaiwanStockMonthRevenue", "近 3 個月合計")
         f.put(f"{k}.volume_avg20", r["volume_avg"], "張", base, "臺灣證券交易所 MI_INDEX", f"近 {context['volume_days']} 個交易日平均")
     for key, label, n in context["funnel"]:
         f.put(f"funnel.{key}", n, "家", base, SCREEN_SOURCE, label)
     return {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": SCREEN_SCHEMA_VERSION,
         "code": SCREEN_CODE,
         "name": context["title"],
         "base_date": base.isoformat(),

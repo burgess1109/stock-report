@@ -398,6 +398,7 @@ def check_screen(text: str, facts: dict, top: list[dict], facts_generated_at: st
                 m = SCREEN_KEY_RE.match(key)
                 if m and m.group(1) != code:
                     issues.append(Issue(no, f"{code} 的段落只能引用 {code} 的代號：{key}"))
+        _risk_cites_own_code(parsed, heading, code, issues)
     _bare_numbers(parsed, issues, tuple(names), news_ok=False)
     for no, line in _body(parsed, tuple(names)):
         if NEWS_REF_RE.search(line):
@@ -413,6 +414,15 @@ def check_screen(text: str, facts: dict, top: list[dict], facts_generated_at: st
             issues.append(Issue(no, f"篩選理由不得寫「{word}」，請寫出比較對象，例如「本益比低於產業中位數」：{line.strip()}"))
     issues.sort(key=lambda i: i.line)
     return Result(parsed, issues)
+
+
+def _risk_cites_own_code(parsed: Parsed, heading: str, code: str, issues: list[Issue]) -> None:
+    """風險段落至少引用一個該公司的代號；風險等級由程式判斷，AI 在此說明。"""
+    sec = parsed.sections.get(heading, {})
+    if "風險" in sec and _content(sec["風險"]):
+        own = [k for _, t in sec["風險"] for k in KEY_RE.findall(t) if k.startswith(f"s.{code}.")]
+        if not own:
+            issues.append(Issue(parsed.heading_lines[(heading, "風險")], f"{code} 的風險段落至少要引用一個代號"))
 
 
 def _screen_structure(lines: list[str], start: int, parsed: Parsed, top: list[dict], issues: list[Issue]) -> list[str]:

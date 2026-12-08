@@ -41,15 +41,28 @@ FORMULAS = [
      "本益比為 0 或缺值的交易日排除；數值為 FinMind TaiwanStockPER 的來源數字，不重算"),
     ("近 4 季比率", "與個股報告相同：毛利率 = 營業毛利 ÷ 營業收入 × 100；營業利益率 = 營業利益 ÷ 營業收入 × 100；"
      "ROE = 近 4 季歸屬母公司淨利 ÷ 平均歸屬母公司權益 × 100；營業現金流 ÷ 稅後淨利以近 4 季合計計算"),
-    ("毛利率、營業利益率變化", "近 4 季比率 − 前一年同期的近 4 季比率（百分點）；前一年同期為以最新季度往前 4 季的季度為最新季度的近 4 季"),
-    ("今年累計營收年增率", "(今年 1 月至最新月份營收合計 − 去年同期合計) ÷ 去年同期合計 × 100"),
-    ("第二段排除條件", "依序判斷：任一指標缺值為未評分 → 近 4 季 ROE < 8% → 近 4 季營業現金流 ÷ 稅後淨利 < 0.5"),
+    ("營業費用率", "營業費用率 = (營業毛利 − 營業利益) ÷ 營業收入 × 100，以近 4 季合計計算"),
+    ("毛利率、營業費用率變化", "近 4 季比率 − 前一年同期的近 4 季比率（百分點）；前一年同期為以最新季度往前 4 季的季度為最新季度的近 4 季"),
+    ("近 3 個月營收年增率", "(最新 3 個月營收合計 − 去年同期 3 個月合計) ÷ 去年同期 3 個月合計 × 100；任一月份缺漏時為缺值"),
+    ("品質用 ROE", "min(近 4 季 ROE, 近 3 個完整年度 ROE 平均)；近 3 個完整年度為最新季度所在年度之前的 3 個年度"
+     "（最新季度為第四季時含當年度），年度 ROE 與個股報告相同；任一年度缺值時只用近 4 季"),
+    ("估值歷史下限", "本益比資料在近 10 年區間的實際起始日，晚於篩選基準日往前 3 年超過 14 個日曆日時，不評分"),
+    ("第二段排除條件", "依序判斷：任一指標缺值為未評分 → 估值歷史不足 3 年為未評分 → 近 4 季營業利益 ≤ 0 → "
+     "近 4 季 ROE < 8% → 近 4 季營業現金流 ÷ 稅後淨利 < 0.5"),
     ("分數", "clamp(x, 0, 1) 表示 x < 0 取 0、x > 1 取 1。估值分數 = 100 − (本益比近 10 年百分位 + 股價淨值比近 10 年百分位) ÷ 2；"
-     "品質分數 = clamp((ROE − 8) ÷ (20 − 8), 0, 1) × 100；毛利率變化分數與營業利益率變化分數 = clamp((變化 + 5) ÷ 10, 0, 1) × 100；"
-     "營收分數 = clamp((今年累計營收年增率 + 20) ÷ 40, 0, 1) × 100；趨勢分數 = 三者平均；"
-     "總分 = 估值分數 × 0.5 + 品質分數 × 0.25 + 趨勢分數 × 0.25。各分數四捨五入到小數第 2 位，總分以四捨五入後的分數計算"),
+     "品質分數 = clamp((品質用 ROE − 8) ÷ (20 − 8), 0, 1) × 100；毛利率變化分數 = clamp((毛利率變化 + 5) ÷ 10, 0, 1) × 100；"
+     "營業費用率變化分數 = clamp((5 − 營業費用率變化) ÷ 10, 0, 1) × 100；營收分數 = clamp((近 3 個月營收年增率 + 20) ÷ 40, 0, 1) × 100；"
+     "趨勢分數 = 三者平均；總分 = 估值分數 × 0.5 + 品質分數 × 0.25 + 趨勢分數 × 0.25。各分數四捨五入到小數第 2 位，總分以四捨五入後的分數計算"),
+    ("價值陷阱上限", "趨勢分數 < 30 時，總分 = min(依公式計算的總分, 50)，並列出上限前的總分"),
+    ("風險標記", "不影響分數與排名。自由現金流為負：近 4 季自由現金流 ≤ 0；負債比偏高：最新一季負債比率 > 60%；"
+     "ROE 下降：近 4 季 ROE − 前一年同期近 4 季 ROE ≤ −5 個百分點；業外收益占比高：近 4 季稅後淨利 ÷ 營業利益 ≥ 1.2"
+     "（以稅率 20% 估算，約三分之一的稅前淨利來自營業外收入）；獲利高於長期水準：近 4 季 ROE − 近 3 個完整年度 ROE 平均 ≥ 15 個百分點；"
+     "判斷所需數值缺值時為「無法判斷」"),
+    ("風險等級", "依序判斷，不影響分數與排名：任一風險標記成立為「高」；沒有標記成立，但有標記無法判斷或近 20 日平均成交量 < 500 張為「中」；"
+     "其餘為「低」"),
     ("排序", "依總分由高到低，同分依代號由小到大；前 10 名列入排序，其餘列為其他評分候選"),
 ]
+RISK_CLASS = {"低": "low", "中": "mid", "高": "high"}
 FINMIND_LABELS = ("本益比", "損益表", "資產負債表", "現金流量表", "月營收")
 
 
@@ -93,6 +106,7 @@ def funnel(inp: ScreenInput) -> list[tuple[str, str, int]]:
         ("passed", "通過初篩", len(s1.passed)),
         ("over_limit", "超過第二段家數上限", inp.over_limit),
         ("shortlist", "進入第二段", len(inp.shortlist)),
+        ("excluded_oi_ttm", f"第二段排除：{sc.OPERATING_LOSS_TTM}", reasons[sc.OPERATING_LOSS_TTM]),
         ("excluded_roe", f"第二段排除：{sc.LOW_ROE}", reasons[sc.LOW_ROE]),
         ("excluded_cash", f"第二段排除：{sc.LOW_CASH_QUALITY}", reasons[sc.LOW_CASH_QUALITY]),
         ("unscored", "未評分", status[sc.UNSCORED]),
@@ -107,9 +121,15 @@ def candidate_row(c: sc.Candidate) -> dict:
         "score": r.score, "score_val": r.score_val, "score_quality": r.score_quality, "score_trend": r.score_trend,
         "per": row.per, "pbr": row.pbr, "per_median": row.per_median, "pbr_median": row.pbr_median, "rel_val": row.rel_val,
         "per_pct_10y": m.per_pct_10y, "pbr_pct_10y": m.pbr_pct_10y, "per_date": m.per_date,
-        "roe": m.roe, "ocf_to_ni": m.ocf_to_ni, "gross_margin": m.gross_margin, "operating_margin": m.operating_margin,
-        "gm_change": m.gm_change, "om_change": m.om_change, "quarter_end": m.quarter_end,
-        "revenue_ytd_yoy": m.revenue_ytd_yoy, "revenue_month": m.revenue_month, "volume_avg": row.volume_avg,
+        "roe": m.roe, "roe_3y_avg": m.roe_3y_avg, "roe_quality": m.roe_quality, "roe_years_note": m.roe_years_note,
+        "roe_change": m.roe_change, "ocf_to_ni": m.ocf_to_ni,
+        "gross_margin": m.gross_margin, "operating_margin": m.operating_margin, "opex_ratio": m.opex_ratio,
+        "gm_change": m.gm_change, "opex_change": m.opex_change, "quarter_end": m.quarter_end,
+        "revenue_3m_yoy": m.revenue_3m_yoy, "revenue_month": m.revenue_month, "volume_avg": row.volume_avg,
+        "fcf": m.fcf, "debt_ratio": m.debt_ratio, "ni_to_oi": m.ni_to_oi,
+        "score_raw": r.score_raw, "capped": r.capped, "flags": c.flags, "flag_names": sc.flag_names(c.flags),
+        "roe_gap": m.roe_gap, "risk_level": c.risk[0] if c.risk else None, "risk_reason": c.risk[1] if c.risk else None,
+        "risk_class": RISK_CLASS.get(c.risk[0]) if c.risk else None,
         "status": r.status, "reason": r.reason,
     }
 
@@ -194,6 +214,8 @@ def build_screen_context(inp: ScreenInput) -> dict:
         "formulas": FORMULAS,
         "volume_days": inp.stage1.days,
         "shortlist_limit": sc.PARAMS["shortlist"],
+        "trend_floor": sc.PARAMS["trend_floor"],
+        "capped_total": sc.PARAMS["capped_total"],
     }
 
 

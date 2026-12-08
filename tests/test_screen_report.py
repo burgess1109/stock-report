@@ -1,5 +1,6 @@
 """篩選報告、facts.json、AI 理由的檢查與 screen render。"""
 
+import html
 import json
 import re
 from pathlib import Path
@@ -52,7 +53,7 @@ def test_report_explains_financial_exclusion(made):
 
 
 def test_report_lists_all_params(made):
-    page = made[0].read_text(encoding="utf-8")
+    page = html.unescape(made[0].read_text(encoding="utf-8"))  # 參數中的「>」「≥」在 HTML 中會被跳脫
     for label, value in sc.PARAM_LABELS:
         assert label in page and value in page
 
@@ -95,6 +96,34 @@ def test_income_period_shown(made):
     assert "2026 Q3 96 家" in made[0].read_text(encoding="utf-8")
 
 
+def test_report_card_shows_risk_flags(made):
+    report, doc = made
+    page = report.read_text(encoding="utf-8")
+    code = doc["top"][0]["code"]
+    card = page.split(f'data-code="{code}"')[1].split("<!--AI-SCREEN:")[0]
+    for name in ("自由現金流為負", "負債比偏高", "ROE 下降", "業外收益占比高"):
+        assert f"<td>{name}</td>" in card
+    assert "不影響分數與排名" in card and "品質用 ROE" in card and "近 4 季營業費用率" in card
+    assert "營業利益率變化" not in page and "今年累計營收年增率" not in page
+
+
+def test_report_marks_capped_total(tmp_path, monkeypatch):
+    monkeypatch.setitem(sc.PARAMS, "trend_floor", 101.0)  # 讓每家都低於下限
+    screen(tmp_path, FakeNet())
+    page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
+    assert "趨勢分數低於 101，總分上限 50；上限前的總分為" in page
+    f = json.loads((tmp_path / "out" / "screen.facts.json").read_text(encoding="utf-8"))["facts"]
+    top = [k for k in f if k.endswith(".score") and k.startswith("s.")]
+    assert all(f[k]["value"] <= 50 for k in top)
+
+
+def test_report_notes_missing_full_years(tmp_path, monkeypatch):
+    monkeypatch.setattr(sc, "full_years", lambda end: [1990, 1989, 1988])
+    screen(tmp_path, FakeNet())
+    page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
+    assert "近 3 個完整年度 ROE 不足，品質分數只用近 4 季" in page
+
+
 # ---- 6.2 用語 ----
 
 
@@ -122,6 +151,19 @@ def test_facts_units_and_dates(made):
     assert f[f"s.{code}.gm_change"]["unit"] == "百分點"
     assert f[f"s.{code}.per"]["date"] == "2026-12-04" and f[f"s.{code}.score"]["unit"] == "分"
     assert f["funnel.excluded_financial"]["value"] == 31 and f["funnel.excluded_financial"]["unit"] == "家"
+
+
+def test_facts_risk_codes(made):
+    _, doc = made
+    f = doc["facts"]
+    code = doc["top"][0]["code"]
+    for m, unit in (("opex_ratio", "%"), ("opex_change", "百分點"), ("revenue_3m_yoy", "%"), ("roe_3y_avg", "%"),
+                    ("roe_quality", "%"), ("fcf", "億元"), ("debt_ratio", "%"), ("roe_change", "百分點"),
+                    ("ni_to_oi", "倍"), ("flags", "文字"), ("score_raw", "分")):
+        assert f[f"s.{code}.{m}"]["unit"] == unit
+    assert isinstance(f[f"s.{code}.flags"]["value"], str) and f[f"s.{code}.flags"]["value"]
+    assert f[f"s.{code}.fcf"]["date"] == "2026-09-30" and f[f"s.{code}.revenue_3m_yoy"]["date"] == "2026-10"
+    assert not [k for k in f if k.endswith((".om_change", ".revenue_ytd_yoy"))]
 
 
 def test_report_records_facts_hash(made):
@@ -166,6 +208,28 @@ def test_missing_risk(made):
     c = doc["top"][0]["code"]
     text = analysis_text(doc).replace(f"### 風險\n近 4 季毛利率變化為 {{{{s.{c}.gm_change}}}}，若持續下滑則分數會降低。\n", "", 1)
     assert f"{c} 缺少段落：風險" in [i.message for i in check(doc, text).issues]
+
+
+def test_ai_must_not_write_risk_level(made):
+    _, doc = made
+    c = doc["top"][0]["code"]
+    text = analysis_text(doc).replace(f"## {doc['top'][1]['code']}", f"### 風險等級\n高\n\n## {doc['top'][1]['code']}", 1)
+    assert f"{c} 有不允許的段落：風險等級" in [i.message for i in check(doc, text).issues]
+
+
+def test_risk_without_code(made):
+    _, doc = made
+    c = doc["top"][0]["code"]
+    text = analysis_text(doc).replace(f"近 4 季毛利率變化為 {{{{s.{c}.gm_change}}}}，若持續下滑則分數會降低。", "景氣循環股。", 1)
+    assert [i.message for i in check(doc, text).issues] == [f"{c} 的風險段落至少要引用一個代號"]
+
+
+def test_removed_codes_are_invalid(made):
+    _, doc = made
+    c = doc["top"][0]["code"]
+    msgs = [i.message for i in check(doc, analysis_text(doc, **{c: f"{{{{s.{c}.om_change}}}}、{{{{s.{c}.revenue_ytd_yoy}}}}。"})).issues]
+    assert f"無效代號：s.{c}.om_change" in msgs and f"無效代號：s.{c}.revenue_ytd_yoy" in msgs
+
 
 
 def test_trade_words_and_news_and_numbers_all_listed(made):
@@ -221,6 +285,7 @@ def test_render_merges_without_requests(made, tmp_path, capsys):
     page = out.read_text(encoding="utf-8")
     assert f"報告：{Path('reports') / out.name}" in capsys.readouterr().out
     assert page.count("AI 生成｜模型：test-model") == 10 and "<!--AI-SCREEN:" not in page
+    assert page.count('class="risk-level') == 10 and "依固定規則判斷，不影響排名" in page and "AI 風險等級" not in page
     assert page.count(render.SCREEN_DISCLAIMER) == 2 and "證券投資信託及顧問法" in page
     assert "篩選基準日 2026-12-04" in page
     assert not records.exists()
@@ -265,3 +330,38 @@ def test_render_rejects_stock_report(made, tmp_path, capsys):
     assert run_render(tmp_path, "--analysis", str(a), "--report", str(stock)) == 1
     assert "不是篩選報告" in capsys.readouterr().err
     assert not (tmp_path / "reports" / "2330_2026-12-04_ai.html").exists()
+
+
+def test_risk_level_in_card_and_facts(made):
+    report, doc = made
+    page = report.read_text(encoding="utf-8")
+    f = doc["facts"]
+    for t in doc["top"]:
+        c = t["code"]
+        level, reason = f[f"s.{c}.risk_level"]["value"], f[f"s.{c}.risk_level"]["note"]
+        assert level in ("高", "中", "低") and reason
+        card = page.split(f'data-code="{c}"')[1].split("<!--AI-SCREEN:")[0]
+        assert f"風險等級：{level}</span>" in card and f"（{reason}；依固定規則判斷，不影響排名）" in card
+        assert (level == "高") == (f[f"s.{c}.flags"]["value"] != "無")
+    rest = page.split('data-section="rest"')[1].split("</section>")[0]
+    assert "<th>風險等級</th>" in rest
+
+
+def test_render_rejects_old_screen_schema(made, tmp_path, capsys):
+    report, doc = made
+    path = report.with_name("screen_2026-12-04.facts.json")
+    old = json.loads(path.read_text(encoding="utf-8"))
+    old["schema_version"] = 1
+    text = render.fx.dumps(old)
+    path.write_text(text, encoding="utf-8")
+    page = report.read_text(encoding="utf-8")
+    report.write_text(re.sub(r'(<meta name="facts-sha256" content=")[0-9a-f]{64}', r"\g<1>" + render.fx.sha256(text), page), encoding="utf-8")
+    a = tmp_path / "a.md"
+    a.write_text(analysis_text(doc), encoding="utf-8")
+    assert run_render(tmp_path, "--analysis", str(a)) == 1
+    assert "篩選公式已更新" in capsys.readouterr().err
+    assert not report.with_name("screen_2026-12-04_ai.html").exists()
+
+
+def test_screen_facts_schema_version(made):
+    assert made[1]["schema_version"] == 2 and render.fx.SCHEMA_VERSION == 1  # 個股報告的版本不變

@@ -5,9 +5,10 @@ import json
 import httpx
 import pytest
 
-from finmind_helpers import FakeFinMind, error
+from finmind_helpers import FakeFinMind, error, fixture_for
 from report_helpers import NOW
 from stock_report.cli import main
+from stock_report.data.finmind import PER
 from stock_report.metrics import screener as sc
 from twse_helpers import FakeTwse, load_fixture
 
@@ -17,6 +18,8 @@ class FakeNet:
         self.twse = FakeTwse()
         self.twse.listing = load_fixture("listing_24_17.json")
         self.finmind = FakeFinMind()
+        # 估值歷史下限需要 3 年以上的本益比；2330 的 fixture 只有 2 個月，改用 2408 的 10 年資料
+        self.finmind.override[PER] = (200, fixture_for(PER, "2408"))
         self.quota_after = quota_after
 
     def handler(self, request: httpx.Request) -> httpx.Response:

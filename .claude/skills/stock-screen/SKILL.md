@@ -21,12 +21,13 @@ description: 從全部上市股票中，依固定公式篩選估值偏低的候�
 3. 讀 facts.json 的 `top` 與各代號，依 `screen-report` 規格寫 analysis.md，存成 `reports/screen_<基準日>.analysis.md`：
    - front matter 寫入目前使用的模型名稱、產生時間，以及 `facts_generated_at`（照抄 facts.json 的 `generated_at`）。
    - 段落依 `top` 的順序，標題為「## 代號 公司簡稱」，每家寫「### 理由」「### 風險」。
+   - 風險等級由程式判斷（`s.<代號>.risk_level`，原因在 `note`），不要自行判斷或另寫等級；在風險段落引用該公司的代號，說明等級與成立的風險標記（`s.<代號>.flags`）。
    - 數字一律寫成 `{{代號}}`，不要在代號後重複寫單位。
    - 不上網搜尋，只依 facts.json 的數值說明。
 4. 執行 `uv run stock-report screen render --analysis <analysis.md 路徑>`：
    - 結束碼 4：依 stderr 列出的每一項問題修正 analysis.md 後重試，最多 3 次。仍未通過時，把問題清單轉告使用者，不要放寬或繞過規則。
    - 結束碼 1：把錯誤訊息轉告使用者。例如 facts.json 不一致時，依提示重新執行步驟 2。
    - 結束碼 0：執行 `uv run python -m webbrowser -t "file://$(pwd)/<_ai.html 路徑>"`，以使用者的預設瀏覽器開啟報告。開啟失敗時告知使用者，繼續步驟 5。
-5. 回報 `_ai.html` 的路徑，並列出前 10 名的代號、名稱、總分與主要理由。
+5. 回報 `_ai.html` 的路徑，並列出前 10 名的代號、名稱、總分、風險等級、成立的風險標記與主要理由。
    - 轉述時沿用報告中的數字，不另外估算。
    - 提醒使用者：排序只反映固定公式，不代表公司價值或未來報酬；要深入了解某一檔，可用 `/stock-report <代號>`。

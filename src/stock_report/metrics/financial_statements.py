@@ -178,6 +178,11 @@ def _sum(q: pd.DataFrame, col: str, dates: list[date]) -> float | None:
     return total
 
 
+def quarters_total(q: pd.DataFrame, col: str, dates: list[date]) -> float | None:
+    """指定季度的合計，供其他模組使用；任一季缺值或季度不存在時為 None。"""
+    return _sum(q, col, dates)
+
+
 def _at(q: pd.DataFrame, col: str, d: date) -> float | None:
     return to_float(q.at[d, col]) if d in q.index else None
 

@@ -297,7 +297,10 @@ def _run_screen(args, http: httpx.Client, now: Callable[[], datetime], sleep: Ca
             cand.result = sc.Scored(sc.UNSCORED, reason)
         else:
             cand.metrics = sc.stage2_metrics(*(res[ds].frame for ds in SCREEN_DATASETS), base_date)
-            cand.result = sc.score(cand.metrics)
+            cand.result = sc.score(cand.metrics, base_date)
+            if cand.result.status == sc.SCORED:
+                cand.flags = sc.risk_flags(cand.metrics)
+                cand.risk = sc.risk_level(cand.flags, row.volume_avg)
         candidates.append(cand)
     sc.rank(candidates)
 

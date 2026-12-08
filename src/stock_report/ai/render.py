@@ -58,8 +58,10 @@ def find_screen_report(reports_dir: Path) -> Path:
     return found[-1]
 
 
-def load(report: Path, marker: str | None = AI_MARKER, rerun: str | None = None) -> tuple[str, dict]:
-    """讀取報告與同名 facts.json，並核對報告記錄的雜湊。rerun 為重新產生報告的指令，預設依檔名推得。"""
+def load(
+    report: Path, marker: str | None = AI_MARKER, rerun: str | None = None, version: int | None = fx.SCHEMA_VERSION
+) -> tuple[str, dict]:
+    """讀取報告與同名 facts.json，並核對報告記錄的雜湊。rerun 為重新產生報告的指令，預設依檔名推得；version 為 None 時不檢查版本。"""
     if rerun is None:
         code = REPORT_NAME.match(report.name)["code"] if REPORT_NAME.match(report.name) else "<代號>"
         rerun = f"stock-report {code}"
@@ -74,8 +76,8 @@ def load(report: Path, marker: str | None = AI_MARKER, rerun: str | None = None)
     if not meta or meta.group(1) != fx.sha256(text):
         raise RenderError(f"facts.json 與報告不一致，請重新執行 {rerun}")
     doc = json.loads(text)
-    if doc.get("schema_version") != fx.SCHEMA_VERSION:
-        raise RenderError(f"facts.json 版本 {doc.get('schema_version')} 與程式版本 {fx.SCHEMA_VERSION} 不符，請重新執行 {rerun}")
+    if version is not None and doc.get("schema_version") != version:
+        raise RenderError(f"facts.json 版本 {doc.get('schema_version')} 與程式版本 {version} 不符，請重新執行 {rerun}")
     if marker and marker not in page:
         raise RenderError(f"報告缺少 AI 段落插入點，請重新執行 {rerun}")
     return page, doc
@@ -94,9 +96,13 @@ def render(report: Path, analysis_text: str, output: Path | None = None) -> Rend
 
 def render_screen(report: Path, analysis_text: str, output: Path | None = None) -> Rendered:
     """篩選報告：檢查通過才把 AI 理由插到前 10 名每家公司下方；不寫入建議紀錄。"""
-    page, doc = load(report, None, "stock-report screen")
+    page, doc = load(report, None, "stock-report screen", version=None)
     if doc.get("code") != fx.SCREEN_CODE:
         raise RenderError(f"{report.name} 不是篩選報告；個股報告請改用 stock-report render <代號>")
+    if doc.get("schema_version") != fx.SCREEN_SCHEMA_VERSION:
+        raise RenderError(
+            f"篩選公式已更新（facts.json 版本 {doc.get('schema_version')}，程式版本 {fx.SCREEN_SCHEMA_VERSION}），請重新執行 stock-report screen"
+        )
     top = doc.get("top") or []
     missing = [t["code"] for t in top if SCREEN_MARKER.format(code=t["code"]) not in page]
     if missing:
@@ -140,8 +146,8 @@ DATE_GROUPS = [
 
 
 DATE_GROUPS += [
-    (re.compile(r"^s\.[^.]+\.(?:roe|gross_margin|operating_margin|ocf_to_ni|gm_change|om_change)$"), "近 4 季財報"),
-    (re.compile(r"^s\.[^.]+\.revenue_ytd_yoy$"), "月營收"),
+    (re.compile(r"^s\.[^.]+\.(?:roe\w*|gross_margin|operating_margin|opex_\w+|ocf_to_ni|gm_change|fcf|debt_ratio|ni_to_oi)$"), "近 4 季財報"),
+    (re.compile(r"^s\.[^.]+\.revenue_3m_yoy$"), "月營收"),
     (re.compile(r"^s\.[^.]+\.p(?:er|br)_pct_10y$"), "近 10 年估值百分位"),
     (re.compile(r"^s\.[^.]+\.(?:per|pbr|per_median|pbr_median|rel_val)$"), "本益比與股價淨值比"),
 ]

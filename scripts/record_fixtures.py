@@ -1,6 +1,6 @@
 """一次性錄製測試用的真實回應，存到 tests/fixtures/。
 
-用法：uv run python scripts/record_fixtures.py [twse|finmind|fundamentals|market|screen|all]
+用法：uv run python scripts/record_fixtures.py [twse|finmind|fundamentals|market|screen|screen_per|all]
 
 會連網；遵守證交所 3 秒請求間隔。token 只放在 header，不會寫進 fixture。
 """
@@ -148,6 +148,17 @@ def record_screen() -> None:
     print(f"  共 {len(keep)} 家；本益比 {sum(r.get('Code') in keep for r in bwibbu)} 筆、損益表 {sum(r.get('公司代號') in keep for r in income)} 筆")
 
 
+def record_screen_per() -> None:
+    """篩選的估值歷史下限需要 3 年以上的本益比：2408 的 10 年 TaiwanStockPER。"""
+    token = finmind_token()
+    headers = {"Authorization": f"Bearer {token}"} if token else None
+    params = {"dataset": "TaiwanStockPER", "data_id": "2408", "start_date": "2016-12-04", "end_date": "2026-12-04"}
+    body = get(FINMIND, params, headers).json()
+    save("finmind/TaiwanStockPER_2408.json", body)
+    rows = body.get("data") or []
+    print(f"  {len(rows)} 筆，{rows[0]['date'] if rows else '—'} ～ {rows[-1]['date'] if rows else '—'}")
+
+
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     if which in ("twse", "all"):
@@ -160,3 +171,5 @@ if __name__ == "__main__":
         record_market()
     if which in ("screen", "all"):
         record_screen()
+    if which in ("screen_per", "all"):
+        record_screen_per()
