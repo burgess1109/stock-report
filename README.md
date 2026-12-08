@@ -26,13 +26,15 @@ uv sync
 
 ## 使用
 
-在專案根目錄開啟 Claude Code，輸入：
+在專案根目錄開啟 Claude Code，目前有以下 Skill
+
+### 分析個股
 
 ```
-/stock-report 2330
+/stock-report <股票代號>
 ```
 
-也可以直接說「幫我分析 2330」。AI 會依 `.claude/skills/stock-report/SKILL.md` 自動完成以下步驟，不需要自己執行任何指令：
+也可以直接說「幫我分析 <股票代號>」。例如說「幫我分析 2330」，AI 會依 `.claude/skills/stock-report/SKILL.md` 自動完成以下步驟，不需要自己執行任何指令：
 
 1. 執行 `uv run stock-report 2330`，產生資料報告 `reports/2330_<基準日>.html` 與事實清單 `reports/2330_<基準日>.facts.json`。
 2. 讀 facts.json，上網搜尋近期新聞、法說會與產業資訊。
@@ -49,10 +51,7 @@ uv sync
 
 `records/` 不進 git，因為可能透露個人關注的標的。
 
-### 全市場篩選
-
-在專案根目錄開啟 Claude Code，輸入：
-
+### 篩選估值偏低的股票
 ```
 /stock-screen
 ```
