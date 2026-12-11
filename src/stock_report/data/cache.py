@@ -93,6 +93,7 @@ class FileCache:
             return None  # 損壞或形狀不符的快取視為未命中
         if entry.fetched_at.tzinfo is None:
             return None
+        entry.fetched_at = entry.fetched_at.astimezone(TAIPEI)  # 舊快取可能以其他時區寫入；顯示與比較一律用 Asia/Taipei
         if not policy(entry.fetched_at, self.now()):
             return None
         return entry
@@ -102,7 +103,7 @@ class FileCache:
     ) -> CacheEntry:
         """只應在成功的回應呼叫。先寫暫存檔再改名，避免中斷時留下半個檔案。"""
         clean = {k: v for k, v in params.items() if k.lower() not in _SECRET_KEYS}
-        entry = CacheEntry(fetched_at=self.now(), params=clean, payload=payload)
+        entry = CacheEntry(fetched_at=self.now().astimezone(TAIPEI), params=clean, payload=payload)
         path = self._path(source, dataset, key)
         path.parent.mkdir(parents=True, exist_ok=True)
         body = json.dumps(

@@ -425,7 +425,7 @@ class TwseClient:
         return DatasetResult("本益比、股價淨值比", DatasetStatus.OK, meta, frame)
 
     def income_all(self) -> DatasetResult:
-        """最新一期一般業綜合損益表的今年累計營業利益；無法取得時回傳無法取得的結果，不拋錯。"""
+        """最新一期一般業綜合損益表的累計營業利益（該期所屬年度 1 月 1 日起到該季季末）；無法取得時回傳無法取得的結果，不拋錯。"""
         try:
             frame, got = self._fetch_parsed(
                 "t187ap06_L_ci", "latest", INCOME_ALL_URL, None, update_at(0, weekdays_only=False), _parse_income_all
@@ -565,7 +565,7 @@ def _parse_bwibbu_all(payload: Any) -> pd.DataFrame:
 
 
 def _parse_income_all(payload: Any) -> pd.DataFrame:
-    """一般業綜合損益表：年度為民國年；營業利益為今年累計數（千元）。"""
+    """一般業綜合損益表：年度為民國年；營業利益為最新一期累計數（千元）。"""
     if not isinstance(payload, list):
         raise TwseFormatError(f"綜合損益表回應形狀不符：{type(payload).__name__}")
     if not payload:

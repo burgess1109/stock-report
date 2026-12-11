@@ -1,4 +1,5 @@
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from stock_report.config import TAIPEI
 from stock_report.data.cache import FileCache, month_policy, permanent, update_at
@@ -103,3 +104,34 @@ def test_naive_fetched_at_is_miss(tmp_path):
     d.mkdir(parents=True)
     (d / "k.json").write_text('{"fetched_at": "2026-12-04T20:00:00", "params": {}, "payload": {}}')
     assert FileCache(tmp_path).get("twse", "D", "k", update_at(21)) is None
+
+
+def test_taipei_expiry_with_utc_now(tmp_path):
+    """失效時間依 Asia/Taipei 判斷：以 UTC 表示的「現在」先換算。"""
+    utc = ZoneInfo("UTC")
+    clock = Clock(at(2026, 12, 7, 10))  # 星期一 Asia/Taipei 10:00 取得本益比資料
+    cache = FileCache(tmp_path, now=clock)
+    cache.put("twse", "BWIBBU_ALL", "all", {}, {"data": []})
+    clock.dt = datetime(2026, 12, 7, 6, 20, tzinfo=utc)  # Asia/Taipei 14:20
+    assert cache.get("twse", "BWIBBU_ALL", "all", update_at(14, 30)) is not None
+    clock.dt = datetime(2026, 12, 7, 6, 40, tzinfo=utc)  # Asia/Taipei 14:40
+    assert cache.get("twse", "BWIBBU_ALL", "all", update_at(14, 30)) is None
+
+
+def test_taipei_midnight_with_utc_now(tmp_path):
+    """UTC 仍是前一天，但 Asia/Taipei 已過午夜：每日 0:00 失效的資料視為過期。"""
+    clock = Clock(at(2026, 12, 6, 23, 30))
+    cache = FileCache(tmp_path, now=clock)
+    cache.put("twse", "t187ap06_L_ci", "all", {}, {"data": []})
+    clock.dt = datetime(2026, 12, 6, 16, 10, tzinfo=ZoneInfo("UTC"))  # Asia/Taipei 2026-12-07 00:10
+    assert cache.get("twse", "t187ap06_L_ci", "all", update_at(0, weekdays_only=False)) is None
+
+
+def test_fetched_at_read_back_in_taipei(tmp_path):
+    """以 UTC 寫入的舊快取，讀出時換算成 Asia/Taipei；顯示的取得時間一致。"""
+    clock = Clock(datetime(2026, 12, 7, 3, 0, tzinfo=ZoneInfo("UTC")))
+    cache = FileCache(tmp_path, now=clock)
+    put = cache.put("finmind", "X", "k", {}, {})
+    assert put.fetched_at.utcoffset().total_seconds() == 8 * 3600
+    got = cache.get("finmind", "X", "k", permanent())
+    assert got.fetched_at == at(2026, 12, 7, 11) and got.fetched_at.utcoffset().total_seconds() == 8 * 3600

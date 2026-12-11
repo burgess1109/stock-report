@@ -22,10 +22,28 @@ EXCLUSION_REASONS = {
           "不適合與其他產業放在一起比較；本篩選的條件不適用於金融保險業，因此不列入。",
     "91": "存託憑證的財報為外國公司依當地規定編製，不在證交所一般業財報資料中。",
 }
+VERSION_NOTE = (
+    "所有資料為取得當時的版本，不是篩選基準日當時可得的版本：財報與月營收包含取得時已公布的全部期別，"
+    "可能晚於篩選基準日公布或已經更正；以過去的快取重新執行時，結果反映快取取得時的資料。"
+)
+SCOPE_NOTE = "篩選範圍只含證交所上市公司，不含上櫃、興櫃公司。"
+CHEAP_NOTE = (
+    "本報告的「估值偏低」指本益比與股價淨值比都低於比較用的中位數（產業別或全市場），不表示價格低於公司價值；"
+    f"估值分數另反映兩者在自身近 {fundamentals.VALUATION_WINDOWS['10y']} 年區間的位置。"
+)
 SOURCE_NOTE = (
     "第一段的本益比、股價淨值比來自證交所 BWIBBU_ALL；第二段的近 10 年百分位來自 FinMind TaiwanStockPER。"
     "兩者來源不同，最新值可能略有差異。"
 )
+
+
+def not_checked_note() -> str:
+    """未檢查家數的意義；附錄公式與漏斗下方的註記共用。"""
+    p = sc.PARAMS
+    return (f"檢查上限 {p['max_checked']} 家內尚未檢查的家數；評分達 {p['max_scored']} 家時可能提早停止，"
+            "這些公司不一定都會評分")
+
+
 def _wan(yuan: float) -> str:
     return f"{yuan / 1e4:,.0f} 萬元"
 
@@ -34,10 +52,10 @@ def formulas() -> list[tuple[str, str]]:
     """附錄的公式說明；門檻一律由 sc.PARAMS 產生，參數改變時文字跟著改變。"""
     P, W = sc.PARAMS, sc.PARAMS["weights"]
     return [
-        ("篩選範圍", "證交所上市公司清單，排除金融保險業（產業別 17）與存託憑證（產業別 91）"),
+        ("篩選範圍", "證交所上市公司清單，不含上櫃、興櫃公司；排除金融保險業（產業別 17）與存託憑證（產業別 91）"),
         ("篩選基準日", "每日收盤行情已發布的最新交易日：先取加權指數的最新交易日，該日每日收盤行情尚未發布時改用前一個交易日，只退回一次"),
         ("初篩排除條件", "依序檢查，第一個不符合的條件即為排除原因：無本益比（空白或 ≤ 0）→ 無股價淨值比（空白或 ≤ 0）→ "
-         f"近 {P['turnover_days']} 日成交金額中位數 < {_wan(P['min_turnover'])} → 今年累計營業利益 ≤ 0 → 營業利益空白或無法解析 → 一般業綜合損益表中查無該公司"),
+         f"近 {P['turnover_days']} 日成交金額中位數 < {_wan(P['min_turnover'])} → 最新一期累計營業利益 ≤ 0 → 營業利益空白或無法解析 → 一般業綜合損益表中查無該公司"),
         (f"近 {P['turnover_days']} 日成交金額中位數", f"篩選基準日起往前 {P['turnover_days']} 個交易日（含篩選基準日）每日成交金額的中位數，"
          f"即由小到大排序後第 {P['turnover_days'] // 2} 與第 {P['turnover_days'] // 2 + 1} 個值的平均；"
          f"某日查無該公司或成交金額為 0 時以 0 計，仍納入 {P['turnover_days']} 個值；交易日以加權指數為準"),
@@ -47,7 +65,8 @@ def formulas() -> list[tuple[str, str]]:
         ("相對估值", "相對估值 = max(本益比 ÷ 本益比中位數, 股價淨值比 ÷ 股價淨值比中位數)；比值平均 = 兩個比值的平均；"
          "皆四捨五入到小數第 4 位"),
         ("第二段候選", f"通過初篩的公司依相對估值、比值平均、代號由小到大排序，逐家檢查，直到評分達 {P['max_scored']} 家、已檢查 {P['max_checked']} 家或 FinMind 額度用完；"
-         "額度用完時排名為暫定"),
+         f"額度用完時排名為暫定。代號以字串比較。未檢查家數 = min(通過初篩家數, {P['max_checked']}) − 已檢查家數，"
+         f"即{not_checked_note()}"),
         ("近 10 年百分位", "百分位(%) = 篩選基準日往前 10 年內，本益比（或股價淨值比）小於或等於最新值的交易日數 ÷ 有效交易日數 × 100；"
          "本益比與股價淨值比都排除 ≤ 0 或缺值的交易日（個股報告的股價淨值比不排除 0）；數值為 FinMind TaiwanStockPER 的來源數字，不重算"),
         ("近 4 季比率", "與個股報告相同：毛利率 = 營業毛利 ÷ 營業收入 × 100；營業利益率 = 營業利益 ÷ 營業收入 × 100；"
@@ -141,6 +160,34 @@ def funnel(inp: ScreenInput) -> list[tuple[str, str, int]]:
     ]
 
 
+class FunnelMismatchError(RuntimeError):
+    """漏斗家數的關係不成立；代表程式錯誤，不產生報告。"""
+
+
+# 漏斗的分組；funnel() 新增排除原因時要加入對應的組，test_funnel_keys_grouped 會檢查
+STAGE1_EXCLUDED = ("no_per", "no_pbr", "low_turnover", "operating_loss", "no_operating_income", "no_income", "not_cheap")
+STAGE2_EXCLUDED = ("excluded_oi_ttm", "excluded_net_loss", "excluded_roe", "excluded_cash")
+FUNNEL_RELATIONS = [
+    ("上市公司清單", "listed", "排除金融保險業、存託憑證與篩選範圍合計", ("excluded_financial", "excluded_dr", "scope")),
+    ("篩選範圍", "scope", "初篩排除與通過初篩合計", (*STAGE1_EXCLUDED, "passed")),
+    # 已檢查、超過上限、未檢查是把排序後的通過者切成三段，這個關係由構造保證，用來防止日後改動破壞切分
+    ("通過初篩", "passed", "已檢查、超過第二段檢查上限、未檢查合計", ("checked", "over_limit", "not_checked")),
+    ("已檢查", "checked", "第二段排除、未評分、評分合計", (*STAGE2_EXCLUDED, "unscored", "scored")),
+]
+
+
+def check_funnel(rows: list[tuple[str, str, int]]) -> None:
+    """依 screen-report「漏斗家數勾稽」檢查四個關係；不成立時拋出 FunnelMismatchError，列出每個不成立的關係。"""
+    n = {key: count for key, _, count in rows}
+    errors = [
+        f"{label} {n[key]} 家 ≠ {parts_label} {sum(n[k] for k in parts)} 家"
+        for label, key, parts_label, parts in FUNNEL_RELATIONS
+        if n[key] != sum(n[k] for k in parts)
+    ]
+    if errors:
+        raise FunnelMismatchError("漏斗家數不一致：" + "；".join(errors))
+
+
 def candidate_row(c: sc.Candidate) -> dict:
     m, r, row = c.metrics or sc.Metrics(), c.result, c.row
     return {
@@ -202,7 +249,24 @@ def datasets(inp: ScreenInput) -> list[dict]:
     out.append({"name": f"每日收盤行情（{len(v.turnover)} 個交易日）", "source": v.meta.source, "latest_date": v.meta.latest_date,
                 "fetched_at": v.meta.fetched_at, "start": v.meta.start_date, "end": v.meta.end_date,
                 "status": daily_status(v)})
+    out.append(finmind_row(inp))
     return out
+
+
+def finmind_row(inp: ScreenInput) -> dict:
+    """第二段 FinMind 資料：成功取得的資料集中最早與最晚的取得時間、來自快取與無法取得的資料集數；沒有候選股時為「未請求」。"""
+    row = {"name": "FinMind 第二段資料", "finmind": True, "source": "FinMind 免費方案（帶 data_id 查詢）", "latest_date": None,
+           "fetched_at": None, "fetched_text": None, "start": None, "end": None, "status": "未請求"}
+    results = [r for per_code in inp.finmind.values() for r in per_code.values()]
+    if not results:
+        return row
+    got = [r for r in results if r.ok and r.meta.fetched_at is not None]
+    failed = len(results) - len(got)
+    if got:
+        times = sorted(r.meta.fetched_at for r in got)
+        row["fetched_text"] = f"{times[0]:%Y-%m-%d %H:%M} ～ {times[-1]:%Y-%m-%d %H:%M}"
+    row["status"] = f"共 {len(got)} 個資料集，來自快取 {sum(r.meta.from_cache for r in got)} 個" + (f"；無法取得 {failed} 個" if failed else "")
+    return row
 
 
 def daily_status(v: DailyTurnover) -> str:
@@ -223,6 +287,9 @@ def finmind_summary(inp: ScreenInput) -> list[tuple[str, str, str]]:
 
 
 def build_screen_context(inp: ScreenInput) -> dict:
+    """篩選報告的 context；漏斗家數不一致時拋出 FunnelMismatchError。"""
+    rows = funnel(inp)
+    check_funnel(rows)
     ranked = [c for c in inp.candidates if c.rank is not None]
     ranked.sort(key=lambda c: c.rank)
     top, rest = ranked[: sc.PARAMS["top"]], ranked[sc.PARAMS["top"]:]
@@ -243,13 +310,18 @@ def build_screen_context(inp: ScreenInput) -> dict:
         "exclusions": [(sc.EXCLUDED_INDUSTRIES[k], inp.universe.excluded.get(k, 0), EXCLUSION_REASONS[k]) for k in sc.EXCLUDED_INDUSTRIES],
         "fallback_industries": inp.stage1.fallback_industries,
         "market_median": inp.stage1.market,
-        "funnel": funnel(inp),
+        "funnel": rows,
         "top": [candidate_row(c) for c in top],
         "rest": [candidate_row(c) for c in rest],
         "others": others,
         "tentative": inp.tentative,
         "quota_counts": quota_counts(inp),
+        "not_checked_count": len(inp.not_checked),
+        "not_checked_note": not_checked_note(),
         "source_note": SOURCE_NOTE,
+        "scope_note": SCOPE_NOTE,
+        "cheap_note": CHEAP_NOTE,
+        "version_note": VERSION_NOTE,
         "datasets": datasets(inp),
         "finmind_datasets": FINMIND_LABELS,
         "formulas": formulas(),

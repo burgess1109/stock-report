@@ -634,3 +634,57 @@ def test_rank_ties_by_code():
 def test_rank_fewer_than_top(n):
     ranked = s.rank([cand(f"{i:04d}", float(i)) for i in range(n)])
     assert len(ranked) == n and ranked[0].rank == 1
+
+
+# ---- 數值的四捨五入 ----
+
+
+def test_rounding_half_to_even():
+    """剛好落在 5 時取偶數，與 Python round() 相同：0.125 → 0.12。"""
+    assert s.ocf_to_profit(0.125e8, 1e8, 1e8) == round(0.125, 2) == 0.12
+
+
+def test_rounding_median_not_rounded():
+    """中位數 12.345 不四捨五入，本益比 12.34 低於中位數。"""
+    pers = [12.30, 12.34, 12.345, 12.40, 12.50]
+    rows = [(str(i), p, 1.0 + i / 10, 100, 10**6) for i, p in enumerate(pers)]
+    s1 = run_stage1([comp(c) for c, *_ in rows], rows)
+    r = next(r for r in s1.rows if r.code == "1")
+    assert r.per_median == 12.345 and r.per < r.per_median
+
+
+def test_rounding_rel_val_from_unrounded_ratios():
+    """相對估值與比值平均以未四捨五入的比值計算，再四捨五入到小數第 4 位。"""
+    pers = [10.0, 30.0, 30.0, 30.0, 30.0]
+    pbrs = [0.7, 2.1, 2.1, 2.1, 2.1]
+    rows = [(str(i), p, b, 100, 10**6) for i, (p, b) in enumerate(zip(pers, pbrs))]
+    r = next(r for r in run_stage1([comp(c) for c, *_ in rows], rows).rows if r.code == "0")
+    assert r.rel_val == round(max(10 / 30, 0.7 / 2.1), 4) == 0.3333
+    assert r.rel_val_avg == round((10 / 30 + 0.7 / 2.1) / 2, 4)
+
+
+def test_rounding_roe_threshold_after_rounding():
+    """近 4 季 ROE 7.996% 四捨五入後為 8.00%，以 8.00% 與門檻比較，不因 ROE 排除。"""
+    roe = financial_statements.pct(7.996, 100)
+    assert roe == 8.0
+    assert s.score(metrics(roe=roe), BASE).status == s.SCORED
+
+
+def test_rounding_quality_cap_after_rounding():
+    """品質分數依公式為 50.004：先四捨五入為 50.00，再與上限 50 比較，不視為被壓低。"""
+    r = s.score(metrics(roe=20.0, roe_quality=14.0005, roe_years_used=2), BASE)
+    assert r.score_quality == 50.0 and not r.quality_capped
+
+
+def test_turnover_median_scenario():
+    """第 10、11 個值為 1,200 萬元與 1,300 萬元：中位數 1,250 萬元。"""
+    r = run_turnover([{"1": 10_000_000}] * 9 + [{"1": 12_000_000}, {"1": 13_000_000}] + [{"1": 20_000_000}] * 9)
+    assert r.turnover_median == 12_500_000 and s.turnover_wan(r.turnover_median) == 1250
+
+
+def test_income_period_previous_year_used_as_latest():
+    """年初尚未公布第一季：最新一期為上一年度第三季，仍以其累計營業利益判斷，不因年度不同而排除。"""
+    val, _, turnover = frames([("1", 10, 1, 100, 10**6)])
+    inc = pd.DataFrame([("1", 2026, 3, -5.0)], columns=["code", "year", "quarter", "operating_income"])
+    r = s.stage1(s.Universe([comp("1")], {}), val, inc, turnover).rows[0]
+    assert (r.income_period, r.excluded) == ((2026, 3), s.OPERATING_LOSS)

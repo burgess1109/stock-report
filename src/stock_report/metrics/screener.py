@@ -64,6 +64,7 @@ def param_labels() -> list[tuple[str, str]]:
         ("第二段檢查", f"依相對估值逐家檢查，評分達 {PARAMS['max_scored']} 家或已檢查 {PARAMS['max_checked']} 家即停止"),
         ("估值歷史下限", f"本益比與股價淨值比各自至少 {PARAMS['min_valuation_years']} 年（容許 {fundamentals.START_TOLERANCE_DAYS} 日），"
          f"且近 10 年有效交易日 ≥ {PARAMS['min_valuation_days']} 日，不足時未評分"),
+        ("估值百分位區間", f"本益比、股價淨值比各自近 {fundamentals.VALUATION_WINDOWS['10y']} 年，排除 ≤ 0 或缺值的交易日"),
         ("近 4 季營業利益、稅後淨利", "皆 > 0"),
         ("ROE 門檻", f"近 4 季 ROE ≥ {PARAMS['min_roe']:g}%"),
         ("現金流品質門檻", f"近 4 季營業現金流 ÷ max(營業利益, 稅後淨利) ≥ {PARAMS['min_ocf_to_profit']:g}"),

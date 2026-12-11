@@ -25,6 +25,8 @@
 
 <section data-section="method">
 <h2>篩選說明</h2>
+<p class="note">{{ scope_note }}</p>
+<p class="note">{{ cheap_note }}</p>
 <ol>
 <li><strong>全市場初篩</strong>（證交所全市場資料）：排除無本益比、無股價淨值比、近 {{ turnover_days }} 個交易日成交金額中位數不足、本業虧損、查無一般業損益表的公司；
 其餘公司的本益比與股價淨值比都低於所屬產業別的中位數才通過，依相對估值由小到大逐家進入第二段。</li>
@@ -47,7 +49,7 @@
 <p class="note">改用全市場中位數（本益比 {{ market_median.per | num }}、股價淨值比 {{ market_median.pbr | num }}）的產業別：
 {% for name, metric, n in fallback_industries %}{{ name }}：{{ metric }}家數不足 {{ min_industry_size }} 家，改用全市場中位數（母體 {{ n }} 家）{% if not loop.last %}；{% endif %}{% endfor %}。</p>
 {% endif %}
-<p class="note">一般業綜合損益表的期別：{% for label, n in income_periods %}{{ label }} {{ n }} 家{% if not loop.last %}、{% endif %}{% else %}—{% endfor %}（今年累計數）。</p>
+<p class="note">一般業綜合損益表的期別：{% for label, n in income_periods %}{{ label }} {{ n }} 家{% if not loop.last %}、{% endif %}{% else %}—{% endfor %}（最新一期累計數：該期所屬年度 1 月 1 日起到該季季末；年初尚未公布第一季時為上一年度的累計數）。</p>
 </section>
 
 <section data-section="funnel">
@@ -57,11 +59,12 @@
 {% for key, label, n in funnel %}<tr><td>{{ label }}</td><td>{{ n }}</td></tr>
 {% endfor %}
 </table></div>
+{% if not_checked_count %}<p class="note">未檢查 {{ not_checked_count }} 家是{{ not_checked_note }}。</p>{% endif %}
 </section>
 
 <section data-section="top">
 <h2>前 10 名</h2>
-<p class="note">{{ score_note }}本報告的「估值偏低」指本益比與股價淨值比都低於產業中位數；估值分數另反映兩者在自身近 10 年區間的位置。</p>
+<p class="note">{{ score_note }}</p>
 {% for r in top %}
 <div class="card" data-code="{{ r.code }}">
 <h3>第 {{ r.rank }} 名{% if tentative %}（暫定）{% endif %}　{{ r.code }} {{ r.name }}<span class="note">（{{ r.industry }}）</span><span class="score">總分 {{ r.score | num }}</span></h3>
@@ -131,11 +134,12 @@
 <tr><td>{{ d.name }}</td><td>{{ d.source }}</td>
 <td>{% if d.start %}{{ d.start }} ～ {{ d.end }}{% else %}—{% endif %}</td>
 <td>{{ d.latest_date or "—" }}</td>
-<td>{% if d.fetched_at %}{{ d.fetched_at.strftime("%Y-%m-%d %H:%M") }}{% else %}—{% endif %}</td>
+<td>{% if d.fetched_text %}{{ d.fetched_text }}{% elif d.fetched_at %}{{ d.fetched_at.strftime("%Y-%m-%d %H:%M") }}{% else %}—{% endif %}</td>
 <td>{{ d.status }}</td></tr>
 {% endfor %}
 </table></div>
 <p class="note">第二段每家候選股另向 FinMind 取得 {{ finmind_datasets | join("、") }}（免費方案，帶 data_id 查詢）；各公司的資料日期見前 10 名的表格。</p>
+<p class="note">{{ version_note }}</p>
 <h3>計算方式</h3>
 <ol class="formulas">
 {% for name, text in formulas %}<li><strong>{{ name }}</strong>：{{ text }}</li>{% endfor %}

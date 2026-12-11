@@ -70,6 +70,11 @@ def main(
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    clock = now or (lambda: datetime.now(TAIPEI))
+
+    def taipei_now() -> datetime:  # 執行當日、產生時間與快取取得時間一律依 Asia/Taipei；以其他時區傳入的時間先換算
+        return clock().astimezone(TAIPEI)
+
     # 子指令以第一個參數分派；不用 argparse 的 subparsers，以免和既有的位置參數 <代號> 衝突
     if argv and argv[0] in ("render", "review", "screen"):
         try:
@@ -78,8 +83,8 @@ def main(
             if argv[0] == "screen":
                 if argv[1:2] == ["render"]:
                     return _screen_render_main(argv[2:])
-                return _screen_main(argv[1:], http, now, sleep)
-            return _review_main(argv[1:], http, now, sleep)
+                return _screen_main(argv[1:], http, taipei_now, sleep)
+            return _review_main(argv[1:], http, taipei_now, sleep)
         except Exception as exc:  # 未預期的錯誤：只輸出一行訊息，不印 stack trace
             _err(f"未預期的錯誤：{type(exc).__name__}: {exc}")
             return EXIT_ERROR
@@ -91,12 +96,11 @@ def main(
     else:
         logging.basicConfig(level=logging.WARNING, format="%(message)s")
 
-    now = now or (lambda: datetime.now(TAIPEI))
     owns_http = http is None
     if owns_http:
         http = _http_client()
     try:
-        return _run(args, http, now, sleep)
+        return _run(args, http, taipei_now, sleep)
     except Exception as exc:  # 未預期的錯誤：只輸出一行訊息，不印 stack trace
         _err(f"未預期的錯誤：{type(exc).__name__}: {exc}")
         logging.getLogger(__name__).debug("未預期的錯誤", exc_info=True)
@@ -220,7 +224,6 @@ def _screen_main(argv, http, now, sleep) -> int:
     parser.add_argument("--output", type=Path, help="報告輸出路徑（預設 reports/screen_<篩選基準日>.html）")
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR, help="快取目錄（預設 .cache/）")
     args = parser.parse_args(argv)
-    now = now or (lambda: datetime.now(TAIPEI))
     owns_http = http is None
     if owns_http:
         http = _http_client()
@@ -317,7 +320,11 @@ def _run_screen(args, http: httpx.Client, now: Callable[[], datetime], sleep: Ca
         started, base_date, len(listing), next(iter(listing.values())).as_of if listing else None, twse.listing_status,
         taiex, valuation, income, daily, uni, s1, candidates, over_limit, not_checked, results, base_note, quota_out,
     )
-    context = screen_builder.build_screen_context(inp)
+    try:
+        context = screen_builder.build_screen_context(inp)
+    except screen_builder.FunnelMismatchError as exc:
+        _err(str(exc))
+        return EXIT_ERROR
     output = args.output or DEFAULT_REPORT_DIR / f"screen_{base_date}.html"
     facts_path = facts.facts_path(output)
     facts_text = facts.dumps(facts.build_screen_facts(context, output.name, started))
@@ -336,7 +343,8 @@ def _print_screen_summary(inp, context: dict, output: Path, facts_path: Path) ->
         print(f"註：{inp.base_note}")
     print("資料取得狀態：")
     for d in context["datasets"]:
-        print(f"  {d['name']}：{d['status']}")
+        if not d.get("finmind"):  # 執行摘要只列證交所資料集，FinMind 的狀態另行列出
+            print(f"  {d['name']}：{d['status']}")
     print("各階段家數：")
     for _, label, n in context["funnel"]:
         print(f"  {label}：{n} 家")

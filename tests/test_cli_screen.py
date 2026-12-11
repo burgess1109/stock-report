@@ -1,6 +1,7 @@
 """stock-report screen：請求順序、必要資料、FinMind 失敗、快取、執行摘要。"""
 
 import json
+from datetime import datetime, timezone
 
 import httpx
 import pytest
@@ -10,6 +11,7 @@ from report_helpers import NOW
 from stock_report.cli import main
 from stock_report.data.finmind import PER
 from stock_report.metrics import screener as sc
+from stock_report.report import screen_builder
 from twse_helpers import FakeTwse, load_fixture
 
 
@@ -131,6 +133,8 @@ def test_quota_exhausted_midway(tmp_path, capsys):
     html = (tmp_path / "out" / "screen.html").read_text()
     assert f"排名為暫定：FinMind 請求額度用完，1 家未評分、{not_checked} 家未檢查，這些公司可能評分更高" in html
     assert html.count("<td>未檢查</td>") == not_checked
+    funnel = html.split('data-section="funnel"')[1].split("</section>")[0]
+    assert f"未檢查 {not_checked} 家是檢查上限 80 家內尚未檢查的家數" in funnel and "不一定都會評分" in funnel
     ranked = [k for k in f if k.endswith(".rank")]
     assert len(ranked) == 3 and all(f[k]["note"] == "暫定" for k in ranked)
 
@@ -161,6 +165,17 @@ def test_quota_after_other_failure_is_quota(tmp_path, capsys):
     assert "未評分 1 家：FinMind 請求額度已用完" in out and "排名為暫定" in out
 
 
+def test_timezone_utc_execution_time(tmp_path):
+    """以 UTC 表示的執行時間先換算成 Asia/Taipei：2026-12-06 17:30 UTC 為 2026-12-07 01:30。"""
+    utc = datetime(2026, 12, 6, 17, 30, tzinfo=timezone.utc)
+    argv = ["screen", "--output", str(tmp_path / "out" / "screen.html"), "--cache-dir", str(tmp_path / "cache")]
+    assert main(argv, http=FakeNet().client(), now=lambda: utc, sleep=lambda s: None) == 0
+    doc = facts(tmp_path)
+    assert doc["base_date"] == "2026-12-04"
+    assert doc["generated_at"] == "2026-12-07T01:30:00+08:00"
+    assert "產生時間：2026-12-07 01:30" in (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
+
+
 def test_quota_not_exhausted_not_tentative(tmp_path, capsys):
     assert screen(tmp_path, FakeNet()) == 0
     assert "排名為暫定" not in capsys.readouterr().out
@@ -168,6 +183,8 @@ def test_quota_not_exhausted_not_tentative(tmp_path, capsys):
     assert f["funnel.not_checked"]["value"] == 0
     assert all(f[k]["note"] != "暫定" for k in f if k.endswith(".rank"))
     assert "排名為暫定：" not in (tmp_path / "out" / "screen.html").read_text()
+    funnel = (tmp_path / "out" / "screen.html").read_text().split('data-section="funnel"')[1].split("</section>")[0]
+    assert "尚未檢查的家數" not in funnel  # 沒有未檢查的公司時不加註
 
 
 def test_backfill_stops_when_scored_reaches_limit(tmp_path, monkeypatch):
@@ -271,3 +288,17 @@ def test_falls_back_only_once(tmp_path, capsys):
         net.twse.screen_override[f"daily_{d}"] = {"stat": "很抱歉，沒有符合條件的資料!"}
     assert screen(tmp_path, net) == 1
     assert "每日收盤行情無法取得：2026-12-03" in capsys.readouterr().err
+
+
+def test_funnel_mismatch_exit_1(tmp_path, capsys, monkeypatch):
+    """漏斗家數不一致時以結束碼 1 結束，列出不成立的關係，不寫出報告與 facts.json。"""
+    real = screen_builder.funnel
+
+    def broken(inp):
+        return [(k, label, n - 1 if k == "scored" else n) for k, label, n in real(inp)]
+
+    monkeypatch.setattr(screen_builder, "funnel", broken)
+    assert screen(tmp_path, FakeNet()) == 1
+    err = capsys.readouterr().err
+    assert "漏斗家數不一致：已檢查" in err and "≠ 第二段排除、未評分、評分合計" in err
+    assert not (tmp_path / "out" / "screen.html").exists() and not (tmp_path / "out" / "screen.facts.json").exists()

@@ -5,12 +5,14 @@ import json
 import re
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from stock_report.ai import analysis, render
 from stock_report.cli import main
 from stock_report.metrics import screener as sc
 from report_helpers import NOW
+from stock_report.report import screen_builder
 from stock_report.report.screen_builder import DISCLAIMER
 from test_cli_screen import FakeNet, screen
 from twse_helpers import load_fixture
@@ -57,8 +59,11 @@ def test_report_lists_all_params(made):
     for label, value in sc.param_labels():
         assert label in page and value in page
     method = page.split('data-section="method"')[1].split("</section>")[0]
-    for value in ("1,000 萬元", "評分達 40 家", "已檢查 80 家", "8%", "≥ 0.5", "時 50 分", "≥ 600 日", "3 年",
-                  "50 + 32.5 × (趨勢分數 ÷ 30)³", "2,000 萬元", "估值 50%", "10 名", "各自 5 家"):
+    # stock-screener「參數固定」列出的每一項
+    for value in ("金融保險業（17）", "存託憑證（91）", "近 20 個交易日", "1,000 萬元", "評分達 40 家", "已檢查 80 家", "8%",
+                  "≥ 0.5", "時 50 分", "≥ 600 日", "3 年", "容許 14 日", "近 10 年，排除", "50 + 32.5 × (趨勢分數 ÷ 30)³",
+                  "負債比率 > 60%", "ROE 變化 ≤ -5 個百分點", "稅後淨利 ÷ 營業利益 ≥ 1.2", "≥ 15 個百分點", "2,000 萬元",
+                  "估值 50%", "10 名", "各自 5 家", "−5～+5 個百分點", "−20%～+20%", "20% 以上對應 100 分"):
         assert value in method, value
 
 
@@ -498,3 +503,114 @@ def test_funnel_lists_checked_over_limit_and_not_checked(made):
         assert f[f"funnel.{key}"]["unit"] == "家" and f[f"funnel.{key}"]["note"] == label
     funnel = report.read_text(encoding="utf-8").split('data-section="funnel"')[1].split("</section>")[0]
     assert "<td>已檢查</td>" in funnel and "<td>超過第二段檢查上限</td>" in funnel
+
+
+def test_funnel_relations_hold(made):
+    """以 fixture 實跑：漏斗的四個關係都成立。"""
+    f = made[1]["facts"]
+    n = {k.split(".", 1)[1]: v["value"] for k, v in f.items() if k.startswith("funnel.")}
+    assert n["listed"] == n["excluded_financial"] + n["excluded_dr"] + n["scope"]
+    stage1 = ("no_per", "no_pbr", "low_turnover", "operating_loss", "no_operating_income", "no_income", "not_cheap", "passed")
+    assert n["scope"] == sum(n[k] for k in stage1)
+    assert n["passed"] == n["checked"] + n["over_limit"] + n["not_checked"]
+    stage2 = ("excluded_oi_ttm", "excluded_net_loss", "excluded_roe", "excluded_cash", "unscored", "scored")
+    assert n["checked"] == sum(n[k] for k in stage2)
+
+
+def test_funnel_check_lists_every_mismatch():
+    rows = [("listed", "上市公司清單", 10), ("excluded_financial", "排除：金融保險業", 1), ("excluded_dr", "排除：存託憑證", 1),
+            ("scope", "篩選範圍", 7), ("no_per", "初篩排除：無本益比", 2), ("passed", "通過初篩", 5),
+            ("checked", "已檢查", 3), ("over_limit", "超過第二段檢查上限", 2), ("not_checked", "未檢查", 0),
+            ("unscored", "未評分", 1), ("scored", "評分", 1)]
+    rows += [(k, k, 0) for k in screen_builder.STAGE1_EXCLUDED + screen_builder.STAGE2_EXCLUDED if k != "no_per"]
+    with pytest.raises(screen_builder.FunnelMismatchError) as exc:
+        screen_builder.check_funnel(rows)
+    assert str(exc.value) == ("漏斗家數不一致：上市公司清單 10 家 ≠ 排除金融保險業、存託憑證與篩選範圍合計 9 家；"
+                              "已檢查 3 家 ≠ 第二段排除、未評分、評分合計 2 家")
+
+
+def test_finmind_fetched_range_in_appendix(made):
+    """資料來源表列出第二段 FinMind 資料的取得時間範圍與來自快取的資料集數，並說明資料為取得當時的版本。"""
+    page = made[0].read_text(encoding="utf-8")
+    appendix = page.split('data-section="appendix"')[1].split("</section>")[0]
+    row = appendix.split("<td>FinMind 第二段資料</td>")[1].split("</tr>")[0]
+    checked = made[1]["facts"]["funnel.checked"]["value"]
+    assert "2026-12-04 22:00 ～ 2026-12-04 22:00" in row  # 測試時鐘固定在 NOW，全部在同一時間取得
+    assert f"共 {checked * 5} 個資料集，來自快取 0 個" in row
+    assert "所有資料為取得當時的版本，不是篩選基準日當時可得的版本" in appendix
+
+
+def test_finmind_fetched_range_not_requested():
+    inp = type("Inp", (), {"finmind": {}})()
+    row = screen_builder.finmind_row(inp)
+    assert (row["fetched_text"], row["status"]) == (None, "未請求")
+
+
+def test_finmind_fetched_range_counts_cache(tmp_path):
+    """同一份快取重跑：第二段的資料集全部來自快取，取得時間仍為第一次取得的時間。"""
+    screen(tmp_path, FakeNet())
+    screen(tmp_path, FakeNet())
+    page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
+    row = page.split("<td>FinMind 第二段資料</td>")[1].split("</tr>")[0]
+    n = json.loads((tmp_path / "out" / "screen.facts.json").read_text(encoding="utf-8"))["facts"]["funnel.checked"]["value"]
+    assert f"共 {n * 5} 個資料集，來自快取 {n * 5} 個" in row and "2026-12-04 22:00" in row
+
+
+def test_method_states_scope_and_cheap_definition(made):
+    """篩選說明寫明只含上市公司與「估值偏低」的定義；前 10 名區塊不再重複定義。"""
+    page = made[0].read_text(encoding="utf-8")
+    method = page.split('data-section="method"')[1].split("</section>")[0]
+    top = page.split('data-section="top"')[1].split("</section>")[0]
+    assert "篩選範圍只含證交所上市公司，不含上櫃、興櫃公司" in method
+    assert "「估值偏低」指本益比與股價淨值比都低於比較用的中位數（產業別或全市場），不表示價格低於公司價值" in method
+    assert "「估值偏低」指" not in top
+    text = visible_text(page)
+    assert not [w for w in FORBIDDEN if w in text]
+
+
+def test_income_period_latest_cumulative(made):
+    """損益表期別以「最新一期累計數」描述，列出所用的年度與季別。"""
+    page = made[0].read_text(encoding="utf-8")
+    method = page.split('data-section="method"')[1].split("</section>")[0]
+    assert "一般業綜合損益表的期別：2026 Q3" in method and "最新一期累計數" in method
+    assert "今年累計數" not in page and "今年累計營業利益" not in page
+
+
+def test_formula_explains_not_checked(made):
+    appendix = made[0].read_text(encoding="utf-8").split('data-section="appendix"')[1]
+    assert "未檢查家數 = min(通過初篩家數, 80) − 已檢查家數，即檢查上限 80 家內尚未檢查的家數" in appendix
+    assert "代號以字串比較" in appendix
+
+
+def test_income_period_label_for_previous_year():
+    """2027-02 執行、最新一期為 2026 Q3：期別標示為「2026 Q3」。"""
+    income = type("R", (), {"ok": True, "frame": pd.DataFrame({"year": [2026, 2026, 2026], "quarter": [3, 3, 2]})})()
+    inp = type("Inp", (), {"income": income})()
+    assert screen_builder.income_periods(inp) == [("2026 Q3", 2), ("2026 Q2", 1)]
+
+
+def test_funnel_keys_grouped(made):
+    """funnel() 的每個家數都屬於某個勾稽關係：新增排除原因但忘了分組時失敗。"""
+    keys = [k.split(".", 1)[1] for k in made[1]["facts"] if k.startswith("funnel.")]
+    used = {key for _, key, _, parts in screen_builder.FUNNEL_RELATIONS for key in (key, *parts)}
+    assert set(keys) <= used and len(keys) == len(set(keys))
+
+
+def test_finmind_fetched_range_with_failures():
+    """有候選股但資料集取得失敗：狀態列出無法取得的數量；全部失敗時沒有取得時間，不寫「未請求」。"""
+    from datetime import datetime
+    from stock_report.config import TAIPEI
+    from stock_report.data.models import DatasetResult, DatasetStatus, SourceMeta
+
+    def ok(dt, cached):
+        return DatasetResult("本益比", DatasetStatus.OK, SourceMeta(source="FinMind", fetched_at=dt, from_cache=cached))
+
+    fail = DatasetResult.unavailable("本益比", DatasetStatus.UNAVAILABLE_QUOTA, "FinMind", "額度用完")
+    t1, t2 = datetime(2026, 12, 8, 21, 5, tzinfo=TAIPEI), datetime(2026, 12, 10, 11, 30, tzinfo=TAIPEI)
+    inp = type("Inp", (), {"finmind": {"1301": {"a": ok(t1, True), "b": ok(t2, False)}, "2002": {"a": fail}}})()
+    row = screen_builder.finmind_row(inp)
+    assert row["fetched_text"] == "2026-12-08 21:05 ～ 2026-12-10 11:30"
+    assert row["status"] == "共 2 個資料集，來自快取 1 個；無法取得 1 個"
+    inp = type("Inp", (), {"finmind": {"2002": {"a": fail}}})()
+    row = screen_builder.finmind_row(inp)
+    assert (row["fetched_text"], row["status"]) == (None, "共 0 個資料集，來自快取 0 個；無法取得 1 個")
