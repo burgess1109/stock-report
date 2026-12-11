@@ -20,59 +20,80 @@ from stock_report.numbers import to_float
 # 第一版的參數固定；報告的篩選說明直接列出這個字典
 EXCLUDED_INDUSTRIES = {"17": "金融保險業", "91": "存託憑證"}
 PARAMS: dict[str, Any] = {
-    "volume_days": 20,
-    "min_volume_lots": 200,
+    "turnover_days": 20,
+    "min_turnover": 10_000_000,  # 元，近 turnover_days 日成交金額中位數
     "min_industry_size": 5,
-    "shortlist": 40,
+    "max_scored": 40,  # 第二段評分達此家數即停止
+    "max_checked": 80,  # 第二段最多檢查家數
     "min_roe": 8.0,
     "max_roe": 20.0,
-    "min_ocf_to_ni": 0.5,
+    "min_ocf_to_profit": 0.5,
     "min_valuation_years": 3,
+    "min_valuation_days": 600,  # 近 10 年區間內本益比、股價淨值比各自大於 0 的交易日數
+    "partial_quality_cap": 50.0,  # 近 3 個完整年度不齊全時的品質分數上限
     "margin_change_range": 5.0,  # 百分點，±5 對應 0～100 分
     "revenue_yoy_range": 20.0,  # %，±20 對應 0～100 分
     "weights": {"估值": 0.5, "品質": 0.25, "趨勢": 0.25},
-    "trend_floor": 30.0,  # 趨勢分數低於此值時，總分上限為 capped_total
-    "capped_total": 50.0,
+    "trend_floor": 30.0,  # 趨勢分數低於此值時套用總分上限
+    "cap_at_zero": 50.0,  # 趨勢分數 0 時的總分上限
     "max_debt_ratio": 60.0,  # 風險標記：負債比偏高
     "roe_drop": -5.0,  # 風險標記：ROE 下降（百分點）
     "ni_to_oi": 1.2,  # 風險標記：業外收益占比高
     "long_run_gap": 15.0,  # 風險標記：獲利高於長期水準（近 4 季 ROE − 近 3 年平均，百分點）
-    "low_liquidity_lots": 500,  # 風險等級：近 volume_days 日平均成交量（四捨五入到整數張）低於此值為「中」
+    "low_liquidity_turnover": 20_000_000,  # 元，風險等級：成交金額中位數（四捨五入到萬元）低於此值為「中」
     "top": 10,
 }
-PARAM_LABELS = [
-    ("排除的產業別", "、".join(f"{v}（{k}）" for k, v in EXCLUDED_INDUSTRIES.items())),
-    ("成交量門檻", f"近 {PARAMS['volume_days']} 個交易日平均成交量 ≥ {PARAMS['min_volume_lots']} 張"),
-    ("產業中位數最少家數", f"{PARAMS['min_industry_size']} 家，不足時改用全市場中位數"),
-    ("第二段家數上限", f"{PARAMS['shortlist']} 家"),
-    ("估值歷史下限", f"本益比資料至少 {PARAMS['min_valuation_years']} 年（容許 14 日），不足時未評分"),
-    ("近 4 季營業利益", "> 0"),
-    ("ROE 門檻", f"近 4 季 ROE ≥ {PARAMS['min_roe']:g}%"),
-    ("現金流品質門檻", f"近 4 季營業現金流 ÷ 稅後淨利 ≥ {PARAMS['min_ocf_to_ni']:g}"),
-    ("品質用 ROE", "min(近 4 季 ROE, 近 3 個完整年度 ROE 平均)；年度不足時只用近 4 季"),
-    ("品質分數範圍", f"品質用 ROE {PARAMS['min_roe']:g}% 對應 0 分、{PARAMS['max_roe']:g}% 以上對應 100 分"),
-    ("毛利率、營業費用率變化範圍", f"−{PARAMS['margin_change_range']:g}～+{PARAMS['margin_change_range']:g} 個百分點對應 0～100 分（營業費用率下降得分較高）"),
-    ("近 3 個月營收年增率範圍", f"−{PARAMS['revenue_yoy_range']:g}%～+{PARAMS['revenue_yoy_range']:g}% 對應 0～100 分"),
-    ("權重", "、".join(f"{k} {v:.0%}" for k, v in PARAMS["weights"].items())),
-    ("價值陷阱上限", f"趨勢分數 < {PARAMS['trend_floor']:g} 時，總分上限 {PARAMS['capped_total']:g}"),
-    ("風險標記門檻", f"負債比率 > {PARAMS['max_debt_ratio']:g}%；ROE 變化 ≤ {PARAMS['roe_drop']:g} 個百分點；"
-     f"稅後淨利 ÷ 營業利益 ≥ {PARAMS['ni_to_oi']:g}；近 4 季自由現金流 ≤ 0；"
-     f"近 4 季 ROE − 近 3 年平均 ≥ {PARAMS['long_run_gap']:g} 個百分點"),
-    ("風險等級", f"高：任一風險標記成立；中：有標記無法判斷，或近 {PARAMS['volume_days']} 日平均成交量 < {PARAMS['low_liquidity_lots']} 張；低：以上皆非"),
-    ("前幾名", f"{PARAMS['top']} 名"),
-]
+
+
+def cap_at_floor() -> float:
+    """估值與品質都是 100、趨勢分數等於 trend_floor 時的總分；每次由 PARAMS 計算，使上限在 trend_floor 連續銜接。"""
+    w = PARAMS["weights"]
+    return 100 * w["估值"] + 100 * w["品質"] + PARAMS["trend_floor"] * w["趨勢"]
+
+
+def cap_span() -> float:
+    return cap_at_floor() - PARAMS["cap_at_zero"]
+
+
+def param_labels() -> list[tuple[str, str]]:
+    """報告列出的全部參數；由 PARAMS 產生，參數改變時文字跟著改變。"""
+    return [
+        ("排除的產業別", "、".join(f"{v}（{k}）" for k, v in EXCLUDED_INDUSTRIES.items())),
+        ("成交金額門檻", f"近 {PARAMS['turnover_days']} 個交易日成交金額中位數 ≥ {PARAMS['min_turnover'] / 1e4:,.0f} 萬元，查無或停牌日以 0 計"),
+        ("產業中位數最少家數", f"本益比、股價淨值比各自 {PARAMS['min_industry_size']} 家，不足時該指標改用全市場中位數"),
+        ("第二段檢查", f"依相對估值逐家檢查，評分達 {PARAMS['max_scored']} 家或已檢查 {PARAMS['max_checked']} 家即停止"),
+        ("估值歷史下限", f"本益比與股價淨值比各自至少 {PARAMS['min_valuation_years']} 年（容許 {fundamentals.START_TOLERANCE_DAYS} 日），"
+         f"且近 10 年有效交易日 ≥ {PARAMS['min_valuation_days']} 日，不足時未評分"),
+        ("近 4 季營業利益、稅後淨利", "皆 > 0"),
+        ("ROE 門檻", f"近 4 季 ROE ≥ {PARAMS['min_roe']:g}%"),
+        ("現金流品質門檻", f"近 4 季營業現金流 ÷ max(營業利益, 稅後淨利) ≥ {PARAMS['min_ocf_to_profit']:g}"),
+        ("品質用 ROE", "min(近 4 季 ROE, 近 3 個完整年度中已有年度的 ROE 平均)；沒有完整年度時只用近 4 季"),
+        ("品質分數上限", f"近 3 個完整年度不齊全時 {PARAMS['partial_quality_cap']:g} 分"),
+        ("品質分數範圍", f"品質用 ROE {PARAMS['min_roe']:g}% 對應 0 分、{PARAMS['max_roe']:g}% 以上對應 100 分"),
+        ("毛利率、營業費用率變化範圍", f"−{PARAMS['margin_change_range']:g}～+{PARAMS['margin_change_range']:g} 個百分點對應 0～100 分（營業費用率下降得分較高）"),
+        ("近 3 個月營收年增率範圍", f"−{PARAMS['revenue_yoy_range']:g}%～+{PARAMS['revenue_yoy_range']:g}% 對應 0～100 分"),
+        ("權重", "、".join(f"{k} {v:.0%}" for k, v in PARAMS["weights"].items())),
+        ("價值陷阱上限", f"趨勢分數 < {PARAMS['trend_floor']:g} 時，總分上限 = {PARAMS['cap_at_zero']:g} + {cap_span():g} × "
+         f"(趨勢分數 ÷ {PARAMS['trend_floor']:g})³"),
+        ("風險標記門檻", f"負債比率 > {PARAMS['max_debt_ratio']:g}%；ROE 變化 ≤ {PARAMS['roe_drop']:g} 個百分點；"
+         f"稅後淨利 ÷ 營業利益 ≥ {PARAMS['ni_to_oi']:g}；近 4 季自由現金流 ≤ 0；"
+         f"近 4 季 ROE − 近 3 年平均 ≥ {PARAMS['long_run_gap']:g} 個百分點"),
+        ("風險等級", f"高：2 個以上風險標記成立；中：1 個標記成立、有標記無法判斷，或近 {PARAMS['turnover_days']} 日成交金額中位數 < "
+         f"{PARAMS['low_liquidity_turnover'] / 1e4:,.0f} 萬元；低：以上皆非"),
+        ("前幾名", f"{PARAMS['top']} 名"),
+    ]
 
 NO_PER = "無本益比"
 NO_PBR = "無股價淨值比"
-LOW_VOLUME = "成交量不足"
+LOW_TURNOVER = "成交金額不足"
 OPERATING_LOSS = "本業虧損"
 NO_OPERATING_INCOME = "營業利益缺值"
 NO_INCOME = "查無一般業損益表"
 NOT_CHEAP = "估值未低於中位數"
-STAGE1_REASONS = (NO_PER, NO_PBR, LOW_VOLUME, OPERATING_LOSS, NO_OPERATING_INCOME, NO_INCOME, NOT_CHEAP)
-NO_VALUATION = (NO_PER, NO_PBR)  # 這兩個原因排除的公司不納入中位數母體
+STAGE1_REASONS = (NO_PER, NO_PBR, LOW_TURNOVER, OPERATING_LOSS, NO_OPERATING_INCOME, NO_INCOME, NOT_CHEAP)
 LOW_ROE = f"ROE 未達 {PARAMS['min_roe']:g}%"
 OPERATING_LOSS_TTM = "近 4 季本業虧損"
+NET_LOSS_TTM = "近 4 季稅後虧損"
 SHORT_HISTORY = f"估值歷史不足 {PARAMS['min_valuation_years']} 年"
 LOW_CASH_QUALITY = "現金流品質不足"
 
@@ -105,8 +126,10 @@ def universe(listing: dict[str, ListedCompany]) -> Universe:
 class Median:
     per: float | None
     pbr: float | None
-    size: int  # 產業別母體家數
-    fallback: bool  # 母體不足，改用全市場中位數
+    per_size: int  # 產業別本益比母體家數
+    pbr_size: int
+    per_fallback: bool = False  # 母體不足，本益比改用全市場中位數
+    pbr_fallback: bool = False
 
 
 @dataclass
@@ -117,13 +140,14 @@ class Stage1Row:
     industry: str
     per: float | None
     pbr: float | None
-    volume_avg: float
+    turnover_median: float  # 元
     operating_income: float | None
     income_period: tuple[int, int] | None  # (西元年, 季別)
     excluded: str | None = None
     per_median: float | None = None
     pbr_median: float | None = None
     rel_val: float | None = None
+    rel_val_avg: float | None = None
 
     @property
     def passed(self) -> bool:
@@ -135,7 +159,7 @@ class Stage1:
     rows: list[Stage1Row]
     medians: dict[str, Median]  # 產業別代碼 → 實際使用的中位數
     market: Median
-    days: int  # 平均成交量的交易日數
+    days: int  # 成交金額中位數的交易日數
 
     def count(self, reason: str) -> int:
         return sum(r.excluded == reason for r in self.rows)
@@ -145,10 +169,16 @@ class Stage1:
         return [r for r in self.rows if r.passed]
 
     @property
-    def fallback_industries(self) -> list[tuple[str, int]]:
-        """改用全市場中位數的產業別：(產業別名稱, 母體家數)。"""
+    def fallback_industries(self) -> list[tuple[str, str, int]]:
+        """改用全市場中位數的產業別與指標：(產業別名稱, 指標, 母體家數)。"""
         names = {r.industry_code: r.industry for r in self.rows}
-        return [(names[k], m.size) for k, m in sorted(self.medians.items()) if m.fallback]
+        out = []
+        for k, m in sorted(self.medians.items()):
+            if m.per_fallback:
+                out.append((names[k], "本益比", m.per_size))
+            if m.pbr_fallback:
+                out.append((names[k], "股價淨值比", m.pbr_size))
+        return out
 
 
 def _median(values: list[float]) -> float | None:
@@ -161,30 +191,31 @@ def _positive(v: Any) -> float | None:
 
 
 def stage1(
-    uni: Universe, valuation: pd.DataFrame, income: pd.DataFrame, volumes: dict[date, dict[str, int]]
+    uni: Universe, valuation: pd.DataFrame, income: pd.DataFrame, turnover: dict[date, dict[str, int]],
 ) -> Stage1:
     """依序檢查排除條件，計算產業中位數、估值條件與相對估值。
 
-    valuation 欄位 code、per、pbr；income 欄位 code、year、quarter、operating_income；volumes 為 {日期: {代號: 股數}}。
+    valuation 欄位 code、per、pbr；income 欄位 code、year、quarter、operating_income；
+    turnover 為 {日期: {代號: 成交金額(元)}}；查無的日期以 0 計。
     """
     val = {r.code: (r.per, r.pbr) for r in valuation.itertuples()}
     inc = {r.code: (r.operating_income, (int(r.year), int(r.quarter))) for r in income.itertuples()}
-    days = len(volumes)
+    days = len(turnover)
     rows = []
     for c in uni.companies:
         per, pbr = val.get(c.code, (None, None))
         op, period = inc.get(c.code, (None, None))
-        shares = sum(day.get(c.code, 0) for day in volumes.values())
+        values = [day.get(c.code, 0) for day in turnover.values()]
         row = Stage1Row(
             c.code, c.name, c.industry_code, c.industry, _positive(per), _positive(pbr),
-            shares / 1000 / days if days else 0.0, to_float(op), period,
+            float(median(values)) if values else 0.0, to_float(op), period,
         )
         if row.per is None:
             row.excluded = NO_PER
         elif row.pbr is None:
             row.excluded = NO_PBR
-        elif row.volume_avg < PARAMS["min_volume_lots"]:
-            row.excluded = LOW_VOLUME
+        elif row.turnover_median < PARAMS["min_turnover"]:
+            row.excluded = LOW_TURNOVER
         elif c.code not in inc:
             row.excluded = NO_INCOME
         elif row.operating_income is None:
@@ -193,16 +224,20 @@ def stage1(
             row.excluded = OPERATING_LOSS
         rows.append(row)
 
-    # 中位數母體：不因「無本益比」「無股價淨值比」排除的公司；成交量不足、本業虧損等仍納入
-    population = [r for r in rows if r.excluded not in NO_VALUATION]
-    market = Median(_median([r.per for r in population]), _median([r.pbr for r in population]), len(population), False)
+    # 中位數母體：兩個指標各自取大於 0 的公司；成交金額不足、本業虧損等排除原因不影響
+    pers = [r.per for r in rows if r.per is not None]
+    pbrs = [r.pbr for r in rows if r.pbr is not None]
+    market = Median(_median(pers), _median(pbrs), len(pers), len(pbrs))
     medians = {}
     for ind in sorted({r.industry_code for r in rows}):
-        group = [r for r in population if r.industry_code == ind]
-        if len(group) < PARAMS["min_industry_size"]:
-            medians[ind] = Median(market.per, market.pbr, len(group), True)
-        else:
-            medians[ind] = Median(_median([r.per for r in group]), _median([r.pbr for r in group]), len(group), False)
+        group_per = [r.per for r in rows if r.industry_code == ind and r.per is not None]
+        group_pbr = [r.pbr for r in rows if r.industry_code == ind and r.pbr is not None]
+        per_fb = len(group_per) < PARAMS["min_industry_size"]
+        pbr_fb = len(group_pbr) < PARAMS["min_industry_size"]
+        medians[ind] = Median(
+            market.per if per_fb else _median(group_per), market.pbr if pbr_fb else _median(group_pbr),
+            len(group_per), len(group_pbr), per_fb, pbr_fb,
+        )
 
     for r in rows:
         m = medians[r.industry_code]
@@ -212,15 +247,15 @@ def stage1(
         if m.per is None or m.pbr is None or not (r.per < m.per and r.pbr < m.pbr):
             r.excluded = NOT_CHEAP
             continue
-        r.rel_val = round((r.per / m.per + r.pbr / m.pbr) / 2, 4)
+        per_ratio, pbr_ratio = r.per / m.per, r.pbr / m.pbr
+        r.rel_val = round(max(per_ratio, pbr_ratio), 4)  # 兩個面向都要低於中位數，一個極低不能彌補另一個
+        r.rel_val_avg = round((per_ratio + pbr_ratio) / 2, 4)
     return Stage1(rows, medians, market, days)
 
 
-def shortlist(s1: Stage1, limit: int | None = None) -> tuple[list[Stage1Row], int]:
-    """依相對估值由小到大、代號由小到大取前 limit 家（預設 PARAMS["shortlist"]）；回傳 (候選股, 超過上限的家數)。"""
-    limit = PARAMS["shortlist"] if limit is None else limit
-    passed = sorted(s1.passed, key=lambda r: (r.rel_val, r.code))
-    return passed[:limit], max(len(passed) - limit, 0)
+def ordered(s1: Stage1) -> list[Stage1Row]:
+    """通過初篩的公司，依 (相對估值, 比值平均, 代號) 由小到大排序，為第二段的檢查順序。"""
+    return sorted(s1.passed, key=lambda r: (r.rel_val, r.rel_val_avg, r.code))
 
 
 # ---- 第二段 ----
@@ -231,14 +266,19 @@ class Metrics:
     per_pct_10y: float | None = None
     pbr_pct_10y: float | None = None
     per_date: date | None = None
-    per_start: date | None = None  # 近 10 年估值統計的實際起始日
+    per_start: date | None = None  # 近 10 年區間內本益比大於 0 的第一個交易日
+    pbr_start: date | None = None
+    per_valid_days: int = 0  # 近 10 年區間內本益比大於 0 的交易日數
+    pbr_valid_days: int = 0
     roe: float | None = None
-    roe_3y_avg: float | None = None
+    roe_3y_avg: float | None = None  # 近 3 個完整年度中已有年度的 ROE 平均
+    roe_years_used: int = 0  # 近 3 個完整年度中 ROE 不為缺值的年數
     roe_quality: float | None = None
-    roe_years_note: str | None = None  # 年度不足、品質分數只用近 4 季時的說明
+    roe_years_note: str | None = None  # 近 3 個完整年度不齊全時的說明；卡片與 facts.json 一律標註，不論品質分數是否被壓低
     roe_change: float | None = None
     roe_gap: float | None = None  # 近 4 季 ROE − 近 3 個完整年度 ROE 平均
-    ocf_to_ni: float | None = None
+    ocf: float | None = None  # 近 4 季合計（元）
+    ocf_to_profit: float | None = None
     gross_margin: float | None = None
     operating_margin: float | None = None
     opex_ratio: float | None = None
@@ -255,13 +295,15 @@ class Metrics:
     missing: dict[str, str] = field(default_factory=dict)  # 指標名稱 → 缺值原因
 
 
-# 計分與排除條件用的指標；任一缺值即未評分。風險標記用的數值不在此列，缺值只讓標記為「無法判斷」
+# 計分與排除條件用的指標；任一缺值即未評分。風險標記用的數值不在此列，缺值只讓標記為「無法判斷」。
+# 營業現金流 ÷ 獲利不在此列：分母 ≤ 0 時由本業虧損、稅後虧損排除，其餘缺值由三個組成項目涵蓋
 METRIC_LABELS = {
     "per_pct_10y": "本益比近 10 年百分位",
     "pbr_pct_10y": "股價淨值比近 10 年百分位",
     "roe": "近 4 季 ROE",
-    "ocf_to_ni": "近 4 季營業現金流 ÷ 稅後淨利",
     "operating_income": "近 4 季營業利益",
+    "net_income": "近 4 季稅後淨利",
+    "ocf": "近 4 季營業現金流",
     "gross_margin": "近 4 季毛利率",
     "operating_margin": "近 4 季營業利益率",
     "opex_ratio": "近 4 季營業費用率",
@@ -308,11 +350,11 @@ def stage2_metrics(
 ) -> Metrics:
     """第二段的指標；缺值時在 missing 記錄原因。篩選範圍已排除金融保險業，一律以一般產業計算。"""
     m = Metrics()
-    stats = fundamentals.valuation(per, base_date)
-    m.per_pct_10y = stats["PER"]["10y"].percentile
-    m.pbr_pct_10y = stats["PBR"]["10y"].percentile
-    m.per_date = stats["PER"]["10y"].latest_date
-    m.per_start = stats["PER"]["10y"].start_date
+    per_stat, pbr_stat = valuation_10y(per, base_date)
+    m.per_pct_10y, m.pbr_pct_10y = per_stat.percentile, pbr_stat.percentile
+    m.per_date = per_stat.latest_date
+    m.per_start, m.per_valid_days = per_stat.valid_start, per_stat.days
+    m.pbr_start, m.pbr_valid_days = pbr_stat.valid_start, pbr_stat.days
 
     q = financial_statements.quarterly(income, balance, cash_flow)
     t = financial_statements.ttm(q)
@@ -320,12 +362,13 @@ def stage2_metrics(
         m.quarter_end = t.end_date
         p = t.profitability
         m.roe, m.gross_margin, m.operating_margin = p.roe, p.gross_margin, p.operating_margin
-        m.ocf_to_ni = t.ocf_to_net_income
-        if t.ocf_to_net_income_note:
-            m.missing["ocf_to_ni"] = t.ocf_to_net_income_note
         m.opex_ratio = opex_ratio(q, t.quarters)
         m.operating_income = financial_statements.quarters_total(q, "OperatingIncome", t.quarters)
         m.net_income = financial_statements.quarters_total(q, "NetIncome", t.quarters)
+        m.ocf = to_float(t.ocf)
+        m.ocf_to_profit = ocf_to_profit(m.ocf, m.operating_income, m.net_income)
+        if m.ocf is None:
+            m.missing["ocf"] = "現金流量表不足 4 季"
         m.fcf = to_float(t.fcf)
         m.debt_ratio = financial_statements.structure(q, t.end_date).debt_ratio
         if m.operating_income is not None and m.operating_income > 0 and m.net_income is not None:
@@ -340,15 +383,17 @@ def stage2_metrics(
         for key in ("gm_change", "opex_change"):
             if getattr(m, key) is None:
                 m.missing.setdefault(key, "財報不足 8 季")
-        # 品質用 ROE：近 4 季與近 3 個完整年度平均取較低值，讓景氣循環高點不拿到品質高分；年度不足時只用近 4 季
+        # 品質用 ROE：近 4 季與已有完整年度的平均取較低值，讓景氣循環高點不拿到品質高分；不跳過年度往前遞補
         by_year = {r.year: r.profitability.roe for r in financial_statements.annual(q).rows}
-        years = [by_year.get(y) for y in full_years(t.end_date)]
-        if None not in years:
-            m.roe_3y_avg = round(sum(years) / 3, 2)
+        years = [v for v in (by_year.get(y) for y in full_years(t.end_date)) if v is not None]
+        m.roe_years_used = len(years)
+        if years:
+            m.roe_3y_avg = round(sum(years) / len(years), 2)
+        if len(years) < 3:
+            m.roe_years_note = f"近 3 個完整年度只有 {len(years)} 年，品質分數上限 {PARAMS['partial_quality_cap']:g}"
         if m.roe is not None:
             if m.roe_3y_avg is None:
                 m.roe_quality = m.roe
-                m.roe_years_note = "近 3 個完整年度 ROE 不足，品質分數只用近 4 季"
             else:
                 m.roe_quality = min(m.roe, m.roe_3y_avg)
                 m.roe_gap = round(m.roe - m.roe_3y_avg, 2)
@@ -360,10 +405,38 @@ def stage2_metrics(
     return m
 
 
-def history_too_short(m: Metrics, base_date: date) -> bool:
-    """本益比資料的實際起始日晚於篩選基準日往前 3 年超過 14 個日曆日。"""
+def valuation_10y(per: pd.DataFrame, base_date: date) -> tuple[fundamentals.ValuationStat, fundamentals.ValuationStat]:
+    """近 10 年本益比、股價淨值比的統計；兩者都排除 ≤ 0 或缺值的交易日，百分位、有效交易日數與起始日用同一個規則。
+
+    個股報告的股價淨值比不排除 0（fundamentals.valuation），篩選另外計算，個股報告不變。
+    """
+    w = fundamentals.window(per, base_date, fundamentals.VALUATION_WINDOWS["10y"])
+    return (fundamentals.valuation_stat(w, "PER", exclude_zero=True), fundamentals.valuation_stat(w, "PBR", exclude_zero=True))
+
+
+def ocf_to_profit(ocf: float | None, operating_income: float | None, net_income: float | None) -> float | None:
+    """營業現金流 ÷ max(營業利益, 稅後淨利)，四捨五入到小數第 2 位；分母 ≤ 0 或任一項缺值時為缺值。"""
+    if ocf is None or operating_income is None or net_income is None:
+        return None
+    profit = max(operating_income, net_income)
+    return round(ocf / profit, 2) if profit > 0 else None
+
+
+def history_too_short(m: Metrics, base_date: date) -> str | None:
+    """本益比、股價淨值比依序檢查起始日與有效交易日數，回傳第一個不符合的原因；都符合時為 None。"""
     window = years_before(base_date, PARAMS["min_valuation_years"])
-    return m.per_start is not None and fundamentals.start_is_late(m.per_start, window)
+    for label, start, days in (("本益比", m.per_start, m.per_valid_days), ("股價淨值比", m.pbr_start, m.pbr_valid_days)):
+        if start is not None and fundamentals.start_is_late(start, window):
+            return f"{label}資料起始日 {start}"
+        if days < PARAMS["min_valuation_days"]:
+            return f"{label}有效交易日 {days} 日"
+    return None
+
+
+def trend_cap(trend: float) -> float | None:
+    """價值陷阱上限：趨勢分數 < trend_floor 時為 cap_at_zero + cap_span() × (趨勢 ÷ trend_floor)³，否則為 None。"""
+    floor = PARAMS["trend_floor"]
+    return round(PARAMS["cap_at_zero"] + cap_span() * (trend / floor) ** 3, 2) if trend < floor else None
 
 
 # ---- 分數與排序 ----
@@ -380,7 +453,9 @@ class Scored:
     score_quality: float | None = None
     score_trend: float | None = None
     score_raw: float | None = None  # 價值陷阱上限前的總分
-    capped: bool = False  # 趨勢分數低於下限，套用總分上限
+    cap: float | None = None  # 價值陷阱的總分上限；趨勢分數 ≥ trend_floor 時為 None
+    capped: bool = False  # 上限低於上限前的總分，總分被壓低
+    quality_capped: bool = False  # 近 3 個完整年度不齊全，品質分數被壓到上限
 
 
 def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
@@ -393,23 +468,30 @@ def _range_score(x: float, span: float) -> float:
 
 
 def score(m: Metrics, base_date: date) -> Scored:
-    """依序判斷：指標缺值 → 估值歷史不足 → 近 4 季本業虧損 → ROE 未達門檻 → 現金流品質不足 → 評分（含價值陷阱上限）。"""
+    """依序判斷：指標缺值 → 估值歷史不足 → 近 4 季本業虧損 → 近 4 季稅後虧損 → ROE 未達門檻 → 現金流品質不足 → 評分。"""
     missing = [k for k in METRIC_LABELS if getattr(m, k) is None]
     if missing:
         k = missing[0]
         label = METRIC_LABELS[k]
         sep = " " if label[-1].isascii() else ""  # 英文縮寫與中文之間留空格，例如「近 4 季 ROE 缺值」
         return Scored(UNSCORED, f"{label}{sep}缺值（{m.missing.get(k, '資料不足')}）")
-    if history_too_short(m, base_date):
-        return Scored(UNSCORED, f"{SHORT_HISTORY}（資料起始日 {m.per_start}）")
+    short = history_too_short(m, base_date)
+    if short:
+        return Scored(UNSCORED, f"{SHORT_HISTORY}（{short}）")
     if m.operating_income <= 0:
         return Scored(EXCLUDED, OPERATING_LOSS_TTM)
+    if m.net_income <= 0:
+        return Scored(EXCLUDED, NET_LOSS_TTM)
     if m.roe < PARAMS["min_roe"]:
         return Scored(EXCLUDED, LOW_ROE)
-    if m.ocf_to_ni < PARAMS["min_ocf_to_ni"]:
+    # 營業現金流、營業利益、稅後淨利都有值且獲利 > 0，比率必定可算
+    if m.ocf_to_profit < PARAMS["min_ocf_to_profit"]:
         return Scored(EXCLUDED, LOW_CASH_QUALITY)
     val = round(100 - (m.per_pct_10y + m.pbr_pct_10y) / 2, 2)
     quality = round(clamp((m.roe_quality - PARAMS["min_roe"]) / (PARAMS["max_roe"] - PARAMS["min_roe"])) * 100, 2)
+    quality_capped = m.roe_years_used < 3 and quality > PARAMS["partial_quality_cap"]
+    if m.roe_years_used < 3:
+        quality = min(quality, PARAMS["partial_quality_cap"])
     span = PARAMS["margin_change_range"]
     parts = (
         _range_score(m.gm_change, span),
@@ -419,9 +501,9 @@ def score(m: Metrics, base_date: date) -> Scored:
     trend = round(sum(parts) / 3, 2)
     w = PARAMS["weights"]
     raw = round(val * w["估值"] + quality * w["品質"] + trend * w["趨勢"], 2)
-    capped = trend < PARAMS["trend_floor"]  # 套用上限；raw 已低於上限時總分不變，報告仍標示
-    total = min(raw, PARAMS["capped_total"]) if capped else raw
-    return Scored(SCORED, None, total, val, quality, trend, raw, capped)
+    cap = trend_cap(trend)
+    capped = cap is not None and cap < raw
+    return Scored(SCORED, None, min(raw, cap) if capped else raw, val, quality, trend, raw, cap, capped, quality_capped)
 
 
 # ---- 風險標記 ----
@@ -456,22 +538,28 @@ def risk_flags(m: Metrics) -> list[Flag]:
         _flag("業外收益占比高", m.ni_to_oi, m.ni_to_oi is not None and m.ni_to_oi >= PARAMS["ni_to_oi"],
               f"{m.ni_to_oi:.2f} 倍" if m.ni_to_oi is not None else "", "稅後淨利或營業利益缺值，或營業利益 ≤ 0"),
         _flag("獲利高於長期水準", m.roe_gap, m.roe_gap is not None and m.roe_gap >= PARAMS["long_run_gap"],
-              f"{m.roe_gap:+.2f} 個百分點" if m.roe_gap is not None else "", "近 3 個完整年度 ROE 不足"),
+              f"{m.roe_gap:+.2f} 個百分點" if m.roe_gap is not None else "", "沒有完整年度的 ROE"),
     ]
 
 
-def risk_level(flags: list[Flag], volume_avg: float) -> tuple[str, str]:
-    """風險等級與判定原因：高＝任一標記成立；中＝有標記無法判斷或成交量偏低；低＝以上皆非。不影響分數與排名。"""
+def turnover_wan(turnover: float) -> int:
+    """成交金額四捨五入到萬元，報告、facts.json 與風險等級共用。"""
+    return round(turnover / 1e4)
+
+
+def risk_level(flags: list[Flag], turnover_median: float) -> tuple[str, str]:
+    """風險等級與判定原因：高＝2 個以上標記成立；中＝1 個成立、有標記無法判斷或成交金額偏低；低＝以上皆非。不影響分數與排名。"""
     hit = [f.name for f in flags if f.status == YES]
-    if hit:
-        return "高", "、".join(hit)
-    reasons = [f"{f.name}無法判斷" for f in flags if f.status == UNKNOWN]
-    lots = round(volume_avg)  # 與報告、facts.json 顯示的整數張數一致，避免「500 張，低於 500 張」
-    if lots < PARAMS["low_liquidity_lots"]:
-        reasons.append(f"近 {PARAMS['volume_days']} 日平均成交量 {lots:,} 張，低於 {PARAMS['low_liquidity_lots']} 張")
+    if len(hit) >= 2:
+        return "高", f"{len(hit)} 個標記成立：" + "、".join(hit)
+    reasons = [f"1 個標記成立：{hit[0]}"] if hit else []
+    reasons += [f"{f.name}無法判斷" for f in flags if f.status == UNKNOWN]
+    wan, limit = turnover_wan(turnover_median), turnover_wan(PARAMS["low_liquidity_turnover"])
+    if wan < limit:  # 與顯示的萬元金額一致，避免「2,000 萬元，低於 2,000 萬元」
+        reasons.append(f"近 {PARAMS['turnover_days']} 日成交金額中位數 {wan:,} 萬元，低於 {limit:,} 萬元")
     if reasons:
         return "中", "；".join(reasons)
-    return "低", "風險標記都不成立，成交量足夠"
+    return "低", "風險標記都不成立，成交金額足夠"
 
 
 def flag_names(flags: list[Flag]) -> str:

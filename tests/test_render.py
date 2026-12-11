@@ -96,12 +96,13 @@ def test_other_dates_grouping():
         "peer.2330.roe": {"date": "2026-09-30"},
         "ma.20": {"date": "2026-12-04"},
         "unknown.key": {"date": "2026-08-01"},
+        "s.1301.ocf_to_profit": {"date": "2026-09-30"},
     }
     rows = [(1, "{{fin.ttm.roe}} {{ma.20}} {{revenue.yoy}}"), (2, "{{fin.ttm.gross_margin}} {{fin.debt_ratio}}"),
-            (3, "{{peer.2330.roe}} {{peer.2330.revenue_yoy}} {{unknown.key}}")]
+            (3, "{{peer.2330.roe}} {{peer.2330.revenue_yoy}} {{unknown.key}}"), (4, "{{s.1301.ocf_to_profit}}")]
     assert r.other_dates(rows, facts, "2026-12-04") == {
         "2026-08-01": ["unknown.key"],
-        "2026-09-30": ["近 4 季財報", "季末財務結構", "同業財報"],
+        "2026-09-30": ["近 4 季財報", "季末財務結構", "同業財報"],  # s.1301.ocf_to_profit 併入「近 4 季財報」
         "2026-10": ["月營收"],
         "2026-11": ["同業月營收"],
     }

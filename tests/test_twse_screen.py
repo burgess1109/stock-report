@@ -5,7 +5,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from stock_report.data.twse import DailyVolumeError
+from stock_report.data.twse import DailyTurnoverError
 from twse_helpers import FakeTwse, at, make_client
 
 D1, D2 = date(2026, 12, 4), date(2026, 12, 3)
@@ -85,76 +85,89 @@ def test_income_all_missing_field_is_format_error(tmp_path):
 # ---- 2.3 每日收盤行情 ----
 
 
-def test_daily_volumes_parses_table_by_title(tmp_path):
+def test_daily_turnover_parses_table_by_title(tmp_path):
     fake = FakeTwse()
     client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
-    dv = client.daily_volumes([D2, D1])
+    dv = client.daily_turnover([D2, D1])
     assert [q.url.params["date"] for q in fake.requests] == ["20261204", "20261203"]  # 由新到舊
     assert all(q.url.params["type"] == "ALLBUT0999" for q in fake.requests)
-    assert dv.volumes[D1]["2330"] == 29037807
+    assert dv.turnover[D1]["2330"] == 66440832805 and dv.turnover[D2]["2330"] == 58085426165
     assert dv.meta.latest_date == D1 and dv.meta.start_date == D2
 
 
-def test_daily_volumes_cached_permanently_and_separate_from_sector(tmp_path):
+def test_daily_turnover_cached_permanently_and_separate_from_sector(tmp_path):
     fake = FakeTwse()
     client, _, clock = make_client(tmp_path, fake, at(2026, 12, 7, 10))
-    client.daily_volumes([D1])
+    client.daily_turnover([D1])
     client.sector_closes("半導體類指數", [D1])
     assert (tmp_path / "twse" / "MI_INDEX_ALL" / "20261204.json").exists()
     assert (tmp_path / "twse" / "MI_INDEX" / "20261204.json").exists()
     fake.requests.clear()
     clock.dt = at(2027, 3, 1, 20)
-    dv = client.daily_volumes([D1])
+    dv = client.daily_turnover([D1])
     sc = client.sector_closes("半導體類指數", [D1])
     assert fake.requests == []
-    assert dv.meta.from_cache and dv.volumes[D1]["2330"] == 29037807 and sc.closes[D1] == 1408.71
+    assert dv.meta.from_cache and sc.closes[D1] == 1408.71
+    assert dv.turnover[D1]["2330"] == 66440832805
 
 
-def test_daily_volumes_next_day_requests_only_new_date(tmp_path):
+def test_daily_turnover_next_day_requests_only_new_date(tmp_path):
     fake = FakeTwse()
     client, _, clock = make_client(tmp_path, fake, at(2026, 12, 3, 20))
-    client.daily_volumes([D2])
+    client.daily_turnover([D2])
     fake.requests.clear()
     clock.dt = at(2026, 12, 4, 20)
-    client.daily_volumes([D2, D1])
+    client.daily_turnover([D2, D1])
     assert [q.url.params["date"] for q in fake.requests] == ["20261204"]
 
 
-def test_daily_volumes_missing_table_is_format_error_not_cached(tmp_path):
+def test_daily_turnover_missing_table_is_format_error_not_cached(tmp_path):
     fake = FakeTwse()
     fake.screen_override["daily_20261204"] = {"stat": "OK", "tables": [{"title": "大盤統計資訊", "fields": [], "data": []}]}
     client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
-    with pytest.raises(DailyVolumeError) as exc:
-        client.daily_volumes([D1])
+    with pytest.raises(DailyTurnoverError) as exc:
+        client.daily_turnover([D1])
     assert exc.value.day == D1 and "每日收盤行情" in exc.value.reason
     assert not (tmp_path / "twse" / "MI_INDEX_ALL" / "20261204.json").exists()
 
 
-def test_daily_volumes_no_data_not_cached(tmp_path):
+def test_daily_turnover_no_data_not_cached(tmp_path):
     fake = FakeTwse()
     fake.screen_override["daily_20261204"] = {"stat": "很抱歉，沒有符合條件的資料!"}
     client, _, _ = make_client(tmp_path, fake, at(2026, 12, 4, 13))
-    with pytest.raises(DailyVolumeError, match="2026-12-04"):
-        client.daily_volumes([D1])
+    with pytest.raises(DailyTurnoverError, match="2026-12-04"):
+        client.daily_turnover([D1])
     assert not (tmp_path / "twse" / "MI_INDEX_ALL" / "20261204.json").exists()
 
 
-def test_daily_volumes_stops_at_first_failure(tmp_path):
+def test_daily_turnover_stops_at_first_failure(tmp_path):
     fake = FakeTwse()
     fake.fail_dates.add("20261204")
     client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
-    with pytest.raises(DailyVolumeError, match="2026-12-04，連線失敗"):
-        client.daily_volumes([D2, D1])
+    with pytest.raises(DailyTurnoverError, match="2026-12-04，連線失敗"):
+        client.daily_turnover([D2, D1])
     assert "20261203" not in [q.url.params["date"] for q in fake.requests]
 
 
-def test_daily_volumes_zero_volume(tmp_path):
+def test_daily_turnover_zero(tmp_path):
+    fake = FakeTwse()
+    fake.screen_override["daily_20261204"] = {
+        "stat": "OK",
+        "tables": [{"title": "115年12月04日 每日收盤行情(全部)", "fields": ["證券代號", "證券名稱", "成交股數", "成交金額"],
+                    "data": [["1101", "台泥", "0", ""], ["2330", "台積電", "1,000", "2,260,000"]]}],
+    }
+    client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
+    dv = client.daily_turnover([D1])
+    assert dv.turnover[D1] == {"1101": 0, "2330": 2260000}
+
+
+def test_daily_turnover_missing_turnover_field_is_format_error(tmp_path):
     fake = FakeTwse()
     fake.screen_override["daily_20261204"] = {
         "stat": "OK",
         "tables": [{"title": "115年12月04日 每日收盤行情(全部)", "fields": ["證券代號", "證券名稱", "成交股數"],
-                    "data": [["1101", "台泥", "0"], ["2330", "台積電", "1,000"]]}],
+                    "data": [["2330", "台積電", "1,000"]]}],
     }
     client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
-    dv = client.daily_volumes([D1])
-    assert dv.volumes[D1] == {"1101": 0, "2330": 1000}
+    with pytest.raises(DailyTurnoverError, match="成交金額|欄位"):
+        client.daily_turnover([D1])

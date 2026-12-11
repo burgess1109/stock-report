@@ -75,7 +75,7 @@ class TwseBlockedError(RuntimeError):
     """證交所回應不是 JSON（可能被暫時封鎖），停止後續請求。"""
 
 
-class DailyVolumeError(RuntimeError):
+class DailyTurnoverError(RuntimeError):
     """某個交易日的每日收盤行情無法取得；篩選需要完整的 20 個交易日。"""
 
     def __init__(self, day: date, reason: str, no_data: bool = False) -> None:
@@ -439,12 +439,12 @@ class TwseClient:
         )
         return DatasetResult("一般業綜合損益表", DatasetStatus.OK, meta, frame)
 
-    def daily_volumes(self, dates: list[date]) -> DailyVolumes:
-        """dates 各日全部上市證券的成交股數；由新到舊請求，任一日失敗即停止並拋出 DailyVolumeError。
+    def daily_turnover(self, dates: list[date]) -> DailyTurnover:
+        """dates 各日全部上市證券的成交金額；由新到舊請求，任一日失敗即停止並拋出 DailyTurnoverError。
 
         成功取得含「每日收盤行情」表格的回應永久快取；快取鍵與類股指數（type=IND）分開。
         """
-        volumes: dict[date, dict[str, int]] = {}
+        turnover: dict[date, dict[str, int]] = {}
         fetched, stale_hits, all_cached = [], [], True
         for d in sorted(dates, reverse=True):
             params = {"date": d.strftime("%Y%m%d"), "type": "ALLBUT0999", "response": "json"}
@@ -453,10 +453,10 @@ class TwseClient:
                     "MI_INDEX_ALL", d.strftime("%Y%m%d"), MI_INDEX_URL, params, permanent(), _parse_daily_all, cache_empty=False
                 )
             except _RECOVERABLE as exc:
-                raise DailyVolumeError(d, str(exc)) from exc
+                raise DailyTurnoverError(d, str(exc)) from exc
             if table is None:
-                raise DailyVolumeError(d, "當日查無每日收盤行情", no_data=True)
-            volumes[d] = table
+                raise DailyTurnoverError(d, "當日查無每日收盤行情", no_data=True)
+            turnover[d] = table
             all_cached &= got.cached
             if got.fetched_at:
                 fetched.append(got.fetched_at)
@@ -464,14 +464,14 @@ class TwseClient:
                 stale_hits.append((d, got))
         meta = SourceMeta(
             source=DAILY_ALL_SOURCE,
-            start_date=min(volumes) if volumes else None,
-            end_date=max(volumes) if volumes else None,
-            latest_date=max(volumes) if volumes else None,
+            start_date=min(turnover) if turnover else None,
+            end_date=max(turnover) if turnover else None,
+            latest_date=max(turnover) if turnover else None,
             fetched_at=min(g.fetched_at for _, g in stale_hits) if stale_hits else (max(fetched) if fetched else None),
             from_cache=all_cached,
             stale_reason=stale_hits[0][1].stale_reason if stale_hits else None,
         )
-        return DailyVolumes(volumes, meta, [d for d, _ in stale_hits])
+        return DailyTurnover(turnover, meta, [d for d, _ in stale_hits])
 
     # 個股日成交
 
@@ -535,10 +535,10 @@ class SectorCloses:
 
 
 @dataclass
-class DailyVolumes:
-    """各交易日全部上市證券的成交股數：{日期: {代號: 股數}}。"""
+class DailyTurnover:
+    """各交易日全部上市證券的成交金額 {日期: {代號: 元}}。"""
 
-    volumes: dict[date, dict[str, int]]
+    turnover: dict[date, dict[str, int]]
     meta: SourceMeta
     stale_dates: list[date] = field(default_factory=list)
 
@@ -584,7 +584,7 @@ def _parse_income_all(payload: Any) -> pd.DataFrame:
 
 
 def _parse_daily_all(payload: Any) -> dict[str, int] | None:
-    """單日每日收盤行情：以標題辨識表格，回傳 {證券代號: 成交股數}；當日無資料回傳 None，找不到表格視為格式異常。"""
+    """單日每日收盤行情：以標題辨識表格，回傳 {證券代號: 成交金額}；當日無資料回傳 None，找不到表格視為格式異常。"""
     if not isinstance(payload, dict):
         raise TwseFormatError(f"每日收盤行情回應形狀不符：{type(payload).__name__}")
     stat = str(payload.get("stat"))
@@ -596,15 +596,15 @@ def _parse_daily_all(payload: Any) -> dict[str, int] | None:
         if DAILY_ALL_TABLE not in str(table.get("title") or ""):
             continue
         fields = table.get("fields") or []
-        if "證券代號" not in fields or "成交股數" not in fields:
+        if not {"證券代號", "成交金額"} <= set(fields):
             raise TwseFormatError(f"每日收盤行情欄位與預期不符，實際欄位：{fields}")
-        ci, vi = fields.index("證券代號"), fields.index("成交股數")
+        ci, ti = fields.index("證券代號"), fields.index("成交金額")
         out = {}
         for r in table.get("data") or []:
-            if not isinstance(r, list) or len(r) <= max(ci, vi):
+            if not isinstance(r, list) or len(r) <= max(ci, ti):
                 raise TwseFormatError(f"每日收盤行情資料列欄位數不足：{r!r}")
-            v = parse_number(r[vi])
-            out[str(r[ci]).strip()] = int(v) if v is not None else 0
+            t = parse_number(r[ti])
+            out[str(r[ci]).strip()] = int(t) if t is not None else 0
         return out
     raise TwseFormatError("回應中沒有標題含「每日收盤行情」的表格")
 

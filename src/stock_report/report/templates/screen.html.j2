@@ -1,5 +1,6 @@
 {% macro pct(v, signed=False) %}{% if v is none %}—{% else %}{{ v | num(2, signed) }}%{% endif %}{% endmacro %}
 {% macro pp(v) %}{% if v is none %}—{% else %}{{ v | num(2, True) }} 個百分點{% endif %}{% endmacro %}
+{% macro yi(v) %}{% if v is none %}—{% else %}{{ (v / 100000000) | num(2) }} 億元{% endif %}{% endmacro %}
 {% macro month(m) %}{% if m %}{{ m[0] }}-{{ "%02d" % m[1] }}{% else %}—{% endif %}{% endmacro %}
 <!doctype html>
 <html lang="zh-Hant">
@@ -16,6 +17,7 @@
 <section data-section="title">
 <h1>{{ title }}</h1>
 <p class="disclaimer">{{ disclaimer }}</p>
+{% if tentative %}<p class="disclaimer" data-tentative>排名為暫定：FinMind 請求額度用完，{{ quota_counts }}，這些公司可能評分更高</p>{% endif %}
 <p class="note">篩選基準日：{{ base_date }}（每日收盤行情已發布的最新交易日）；產生時間：{{ generated_at.strftime("%Y-%m-%d %H:%M") }}</p>
 {% if base_note %}<p class="note">{{ base_note }}</p>{% endif %}
 {% if valuation_date_differs %}<p class="note">篩選基準日 {{ base_date }}；本益比資料日期 {{ valuation_date }}。兩者不同，不強行對齊。</p>{% endif %}
@@ -24,10 +26,10 @@
 <section data-section="method">
 <h2>篩選說明</h2>
 <ol>
-<li><strong>全市場初篩</strong>（證交所全市場資料）：排除無本益比、近 {{ volume_days }} 個交易日平均成交量不足、本業虧損、查無一般業損益表的公司；
-其餘公司的本益比與股價淨值比都低於所屬產業別的中位數才通過，依相對估值由小到大取前 {{ shortlist_limit }} 家進入第二段。</li>
-<li><strong>候選股深篩</strong>（FinMind 逐檔）：估值歷史不足 3 年者不評分；近 4 季本業虧損、ROE 與現金流品質未達門檻者排除；其餘依估值、品質、趨勢計算分數並排序，趨勢分數過低者設總分上限；另標示風險標記，不影響分數。</li>
-<li><strong>風險等級</strong>：依風險標記與成交量，以固定規則判斷高、中、低，不影響分數與排名。</li>
+<li><strong>全市場初篩</strong>（證交所全市場資料）：排除無本益比、無股價淨值比、近 {{ turnover_days }} 個交易日成交金額中位數不足、本業虧損、查無一般業損益表的公司；
+其餘公司的本益比與股價淨值比都低於所屬產業別的中位數才通過，依相對估值由小到大逐家進入第二段。</li>
+<li><strong>候選股深篩</strong>（FinMind 逐檔）：依序檢查，直到評分達 {{ max_scored }} 家、已檢查 {{ max_checked }} 家或 FinMind 額度用完。估值歷史不足 {{ min_valuation_years }} 年者不評分；近 4 季本業虧損、稅後虧損、ROE 與現金流品質未達門檻者排除；其餘依估值、品質、趨勢計算分數並排序，近 3 個完整年度不齊全者品質分數設上限，趨勢分數過低者設總分上限；另標示風險標記，不影響分數。</li>
+<li><strong>風險等級</strong>：依成立的風險標記數量與成交金額，以固定規則判斷高、中、低，不影響分數與排名。</li>
 <li><strong>理由</strong>：render 產生的報告才有，由 AI 替前 10 名寫出數值上的理由與風險，不改變排序與風險等級。</li>
 </ol>
 <h3>排除的產業別</h3>
@@ -43,7 +45,7 @@
 </table></div>
 {% if fallback_industries %}
 <p class="note">改用全市場中位數（本益比 {{ market_median.per | num }}、股價淨值比 {{ market_median.pbr | num }}）的產業別：
-{% for name, n in fallback_industries %}{{ name }}：家數不足 5 家（{{ n }} 家），改用全市場中位數{% if not loop.last %}；{% endif %}{% endfor %}。</p>
+{% for name, metric, n in fallback_industries %}{{ name }}：{{ metric }}家數不足 {{ min_industry_size }} 家，改用全市場中位數（母體 {{ n }} 家）{% if not loop.last %}；{% endif %}{% endfor %}。</p>
 {% endif %}
 <p class="note">一般業綜合損益表的期別：{% for label, n in income_periods %}{{ label }} {{ n }} 家{% if not loop.last %}、{% endif %}{% else %}—{% endfor %}（今年累計數）。</p>
 </section>
@@ -62,26 +64,28 @@
 <p class="note">{{ score_note }}本報告的「估值偏低」指本益比與股價淨值比都低於產業中位數；估值分數另反映兩者在自身近 10 年區間的位置。</p>
 {% for r in top %}
 <div class="card" data-code="{{ r.code }}">
-<h3>第 {{ r.rank }} 名　{{ r.code }} {{ r.name }}<span class="note">（{{ r.industry }}）</span><span class="score">總分 {{ r.score | num }}</span></h3>
+<h3>第 {{ r.rank }} 名{% if tentative %}（暫定）{% endif %}　{{ r.code }} {{ r.name }}<span class="note">（{{ r.industry }}）</span><span class="score">總分 {{ r.score | num }}</span></h3>
 <p><span class="risk-level risk-{{ r.risk_class }}">風險等級：{{ r.risk_level }}</span><span class="note">（{{ r.risk_reason }}；依固定規則判斷，不影響排名）</span></p>
-{% if r.capped %}<p class="note">趨勢分數低於 {{ trend_floor | num(0) }}，總分上限 {{ capped_total | num(0) }}；上限前的總分為 {{ r.score_raw | num }}。</p>{% endif %}
+{% if r.capped %}<p class="note">趨勢分數 {{ r.score_trend | num }} 低於 {{ trend_floor | num(0) }}，總分上限 {{ r.cap | num }}；上限前的總分為 {{ r.score_raw | num }}。</p>{% endif %}
+{% if r.roe_years_note %}<p class="note">{{ r.roe_years_note }}。</p>{% endif %}
 <div class="table-wrap"><table>
 <tr><th>項目</th><th>數值</th><th>比較</th><th>資料日期</th></tr>
-<tr><td>估值／品質／趨勢分數</td><td>{{ r.score_val | num }}／{{ r.score_quality | num }}／{{ r.score_trend | num }}</td><td>權重 50%／25%／25%</td><td>{{ base_date }}</td></tr>
+<tr><td>估值／品質／趨勢分數</td><td>{{ r.score_val | num }}／{{ r.score_quality | num }}／{{ r.score_trend | num }}</td><td>權重 {{ weights_text }}</td><td>{{ base_date }}</td></tr>
 <tr><td>本益比</td><td>{{ r.per | num }}</td><td>中位數 {{ r.per_median | num }}</td><td>{{ valuation_date or "—" }}</td></tr>
 <tr><td>股價淨值比</td><td>{{ r.pbr | num }}</td><td>中位數 {{ r.pbr_median | num }}</td><td>{{ valuation_date or "—" }}</td></tr>
-<tr><td>相對估值</td><td>{{ r.rel_val | num(4) }}</td><td>—</td><td>{{ valuation_date or "—" }}</td></tr>
+<tr><td>相對估值</td><td>{{ r.rel_val | num(4) }}</td><td>比值平均 {{ r.rel_val_avg | num(4) }}</td><td>{{ valuation_date or "—" }}</td></tr>
 <tr><td>近 10 年百分位（本益比／股價淨值比）</td><td>{{ pct(r.per_pct_10y) }}／{{ pct(r.pbr_pct_10y) }}</td><td>—</td><td>{{ r.per_date or "—" }}</td></tr>
 <tr><td>近 4 季 ROE</td><td>{{ pct(r.roe) }}</td><td>前一年同期 {{ pp(r.roe_change) }}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
-<tr><td>品質用 ROE</td><td>{{ pct(r.roe_quality) }}</td><td>{% if r.roe_years_note %}{{ r.roe_years_note }}{% else %}近 4 季與近 3 個完整年度平均 {{ pct(r.roe_3y_avg) }} 取較低值{% endif %}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
-<tr><td>近 4 季營業現金流 ÷ 稅後淨利</td><td>{{ r.ocf_to_ni | num }} 倍</td><td>—</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
+<tr><td>近 3 個完整年度 ROE 平均</td><td>{{ pct(r.roe_3y_avg) }}</td><td>採用 {{ r.roe_years_used }} 年</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
+<tr><td>品質用 ROE</td><td>{{ pct(r.roe_quality) }}</td><td>{% if r.roe_3y_avg is none %}沒有完整年度，只用近 4 季{% else %}近 4 季與近 3 個完整年度平均取較低值{% endif %}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
+<tr><td>近 4 季營業現金流 ÷ 獲利</td><td>{{ r.ocf_to_profit | num }} 倍</td><td>營業現金流 {{ yi(r.ocf) }}；營業利益 {{ yi(r.operating_income) }}；稅後淨利 {{ yi(r.net_income) }}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
 <tr><td>近 4 季毛利率</td><td>{{ pct(r.gross_margin) }}</td><td class="{{ r.gm_change | dir }}">前一年同期 {{ pp(r.gm_change) }}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
 <tr><td>近 4 季營業費用率</td><td>{{ pct(r.opex_ratio) }}</td><td>前一年同期 {{ pp(r.opex_change) }}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
 <tr><td>近 4 季營業利益率</td><td>{{ pct(r.operating_margin) }}</td><td>—</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
 <tr><td>近 3 個月營收年增率</td><td class="{{ r.revenue_3m_yoy | dir }}">{{ pct(r.revenue_3m_yoy, True) }}</td><td>—</td><td>{{ month(r.revenue_month) }}</td></tr>
-<tr><td>近 {{ volume_days }} 日平均成交量</td><td>{{ r.volume_avg | num(0) }} 張</td><td>—</td><td>{{ base_date }}</td></tr>
+<tr><td>近 {{ turnover_days }} 日成交金額中位數</td><td>{{ r.turnover_median20 | num(0) }} 萬元</td><td>—</td><td>{{ base_date }}</td></tr>
 </table></div>
-<h4>風險標記<span class="note">（不影響分數與排名）</span></h4>
+<h4>風險標記<span class="note">（成立 {{ r.flag_count }} 個；不影響分數與排名）</span></h4>
 <div class="table-wrap"><table>
 <tr><th>標記</th><th>結果</th><th>判斷用的數值</th><th>資料日期</th></tr>
 {% for f in r.flags %}<tr><td>{{ f.name }}</td><td>{{ f.status }}</td><td>{{ f.value }}{% if f.reason %}（{{ f.reason }}）{% endif %}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
@@ -99,16 +103,16 @@
 <h2>其餘評分候選</h2>
 {% if rest %}
 <div class="table-wrap"><table>
-<tr><th>排名</th><th>公司</th><th>總分</th><th>估值</th><th>品質</th><th>趨勢</th><th>本益比</th><th>股價淨值比</th><th>品質用 ROE</th><th>風險等級</th><th>風險標記</th></tr>
-{% for r in rest %}<tr><td>{{ r.rank }}</td><td>{{ r.code }} {{ r.name }}</td><td>{{ r.score | num }}{% if r.capped %}<span class="note">（上限前 {{ r.score_raw | num }}）</span>{% endif %}</td><td>{{ r.score_val | num }}</td><td>{{ r.score_quality | num }}</td><td>{{ r.score_trend | num }}</td>
-<td>{{ r.per | num }}</td><td>{{ r.pbr | num }}</td><td>{{ pct(r.roe_quality) }}</td><td>{{ r.risk_level }}</td><td style="text-align:left">{{ r.flag_names }}</td></tr>
+<tr><th>排名</th><th>公司</th><th>總分</th><th>估值</th><th>品質</th><th>趨勢</th><th>本益比</th><th>股價淨值比</th><th>品質用 ROE</th><th>風險等級</th><th>成立標記數</th><th>風險標記</th></tr>
+{% for r in rest %}<tr><td>{{ r.rank }}{% if tentative %}（暫定）{% endif %}</td><td>{{ r.code }} {{ r.name }}</td><td>{{ r.score | num }}{% if r.capped %}<span class="note">（上限前 {{ r.score_raw | num }}）</span>{% endif %}</td><td>{{ r.score_val | num }}</td><td>{{ r.score_quality | num }}</td><td>{{ r.score_trend | num }}</td>
+<td>{{ r.per | num }}</td><td>{{ r.pbr | num }}</td><td>{{ pct(r.roe_quality) }}</td><td>{{ r.risk_level }}</td><td>{{ r.flag_count }}</td><td style="text-align:left">{{ r.flag_names }}</td></tr>
 {% endfor %}
 </table></div>
 {% else %}<p>無</p>{% endif %}
 </section>
 
 <section data-section="others">
-<h2>第二段排除與未評分</h2>
+<h2>第二段排除、未評分與未檢查</h2>
 {% if others %}
 <div class="table-wrap"><table>
 <tr><th>公司</th><th>結果</th><th>原因</th></tr>

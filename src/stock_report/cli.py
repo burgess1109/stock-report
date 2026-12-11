@@ -25,7 +25,7 @@ from stock_report.data.http import RequestFailedError
 from stock_report.data.models import DatasetResult
 from stock_report.data.throttle import Throttle
 from stock_report.data.twse import (
-    DailyVolumeError,
+    DailyTurnoverError,
     ListedCompany,
     StockDayUnavailableError,
     TwseBlockedError,
@@ -239,7 +239,7 @@ def _run_screen(args, http: httpx.Client, now: Callable[[], datetime], sleep: Ca
     finmind = FinMindClient(http, cache, throttle, finmind_token(), sleep=sleep)
     started = now()
     today = started.date()
-    days = sc.PARAMS["volume_days"]
+    days = sc.PARAMS["turnover_days"]
 
     try:
         listing = twse.listing()
@@ -269,44 +269,53 @@ def _run_screen(args, http: httpx.Client, now: Callable[[], datetime], sleep: Ca
     base_note = None
     try:
         try:
-            volumes = twse.daily_volumes(dates)
-        except DailyVolumeError as exc:
+            daily = twse.daily_turnover(dates)
+        except DailyTurnoverError as exc:
             # 盤中執行時加權指數可能已有當日資料，而每日收盤行情尚未發布：只退回一次
             if not (exc.no_data and exc.day == base_date and len(calendar) > days):
                 raise
             base_note = f"{base_date} 的每日收盤行情尚未發布，篩選基準日改為前一個交易日 {calendar[1]}"
             base_date, dates = calendar[1], calendar[1 : days + 1]
-            volumes = twse.daily_volumes(dates)
-    except DailyVolumeError as exc:
+            daily = twse.daily_turnover(dates)
+    except DailyTurnoverError as exc:
         _err(str(exc))
         return EXIT_ERROR
 
     uni = sc.universe(listing)
-    s1 = sc.stage1(uni, valuation.frame, income.frame, volumes.volumes)
-    picked, over = sc.shortlist(s1)
+    s1 = sc.stage1(uni, valuation.frame, income.frame, daily.turnover)
+    order = sc.ordered(s1)
     if finmind.anonymous:
         print("提示：未設定 FINMIND_TOKEN（.env 或環境變數），目前以匿名身分使用 FinMind 額度（每小時 300 次）。")
     starts = fm.periods(today)
-    candidates, results = [], {}
-    for row in picked:  # 依相對估值由小到大請求；額度用完後 fetch 不再發出請求
+    candidates, results, quota_out, scored = [], {}, False, 0
+    for row in order:  # 依相對估值逐家檢查，評分達上限、已檢查達上限或額度用完時停止
+        if len(candidates) >= sc.PARAMS["max_checked"] or scored >= sc.PARAMS["max_scored"]:
+            break
         res = {ds: finmind.fetch(ds, row.code, starts[ds], today) for ds in SCREEN_DATASETS}
         results[row.code] = res
         cand = sc.Candidate(row)
+        candidates.append(cand)
         reason = screen_builder.unscored_reason(res)
         if reason:
             cand.result = sc.Scored(sc.UNSCORED, reason)
-        else:
-            cand.metrics = sc.stage2_metrics(*(res[ds].frame for ds in SCREEN_DATASETS), base_date)
-            cand.result = sc.score(cand.metrics, base_date)
-            if cand.result.status == sc.SCORED:
-                cand.flags = sc.risk_flags(cand.metrics)
-                cand.risk = sc.risk_level(cand.flags, row.volume_avg)
-        candidates.append(cand)
+            if reason == screen_builder.QUOTA_REASON:
+                quota_out = True
+                break
+            continue
+        cand.metrics = sc.stage2_metrics(*(res[ds].frame for ds in SCREEN_DATASETS), base_date)
+        cand.result = sc.score(cand.metrics, base_date)
+        if cand.result.status == sc.SCORED:
+            scored += 1
+            cand.flags = sc.risk_flags(cand.metrics)
+            cand.risk = sc.risk_level(cand.flags, row.turnover_median)
     sc.rank(candidates)
+    limit = min(len(order), sc.PARAMS["max_checked"])
+    not_checked = order[len(candidates):limit] if quota_out else []
+    over_limit = len(order) - len(candidates) - len(not_checked)
 
     inp = screen_builder.ScreenInput(
         started, base_date, len(listing), next(iter(listing.values())).as_of if listing else None, twse.listing_status,
-        taiex, valuation, income, volumes, uni, s1, picked, over, candidates, results, base_note,
+        taiex, valuation, income, daily, uni, s1, candidates, over_limit, not_checked, results, base_note, quota_out,
     )
     context = screen_builder.build_screen_context(inp)
     output = args.output or DEFAULT_REPORT_DIR / f"screen_{base_date}.html"
@@ -332,9 +341,13 @@ def _print_screen_summary(inp, context: dict, output: Path, facts_path: Path) ->
     for _, label, n in context["funnel"]:
         print(f"  {label}：{n} 家")
     unscored = [c for c in inp.candidates if c.result.status == sc.UNSCORED]
-    quota = [c for c in unscored if c.result.reason == "FinMind 請求額度已用完"]
+    quota = [c for c in unscored if c.result.reason == screen_builder.QUOTA_REASON]
     if quota:
-        print(f"未評分 {len(quota)} 家：FinMind 請求額度已用完")
+        print(f"未評分 {len(quota)} 家：{screen_builder.QUOTA_REASON}")
+    if inp.not_checked:
+        print(f"未檢查 {len(inp.not_checked)} 家：{screen_builder.QUOTA_REASON}")
+    if inp.tentative:
+        print("排名為暫定：因額度用完而未評分或未檢查的公司可能評分更高；設定 FINMIND_TOKEN 或稍後重新執行。")
     for c in unscored:
         if c not in quota:
             print(f"  未評分：{c.code} {c.row.name}（{c.result.reason}）")

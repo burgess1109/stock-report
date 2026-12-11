@@ -54,8 +54,63 @@ def test_report_explains_financial_exclusion(made):
 
 def test_report_lists_all_params(made):
     page = html.unescape(made[0].read_text(encoding="utf-8"))  # 參數中的「>」「≥」在 HTML 中會被跳脫
-    for label, value in sc.PARAM_LABELS:
+    for label, value in sc.param_labels():
         assert label in page and value in page
+    method = page.split('data-section="method"')[1].split("</section>")[0]
+    for value in ("1,000 萬元", "評分達 40 家", "已檢查 80 家", "8%", "≥ 0.5", "時 50 分", "≥ 600 日", "3 年",
+                  "50 + 32.5 × (趨勢分數 ÷ 30)³", "2,000 萬元", "估值 50%", "10 名", "各自 5 家"):
+        assert value in method, value
+
+
+def test_report_text_follows_params(tmp_path, monkeypatch):
+    """篩選說明與附錄公式的門檻由 PARAMS 產生，參數改變時文字跟著改變。"""
+    monkeypatch.setitem(sc.PARAMS, "max_scored", 30)
+    monkeypatch.setitem(sc.PARAMS, "min_turnover", 15_000_000)
+    monkeypatch.setitem(sc.PARAMS, "min_valuation_days", 550)
+    monkeypatch.setitem(sc.PARAMS, "low_liquidity_turnover", 30_000_000)
+    monkeypatch.setitem(sc.PARAMS, "min_industry_size", 1000)  # 讓產業別改用全市場中位數，顯示家數門檻
+    monkeypatch.setitem(sc.PARAMS, "weights", {"估值": 0.4, "品質": 0.3, "趨勢": 0.3})
+    monkeypatch.chdir(tmp_path)
+    assert main(["screen", "--cache-dir", str(tmp_path / "cache")], http=FakeNet().client(),
+                now=lambda: NOW, sleep=lambda s: None) == 0
+    page = html.unescape((tmp_path / "reports" / "screen_2026-12-04.html").read_text(encoding="utf-8"))
+    method = page.split('data-section="method"')[1].split("</section>")[0]
+    appendix = page.split('data-section="appendix"')[1].split("</section>")[0]
+    assert "評分達 30 家" in method and "評分達 40 家" not in method
+    for value in ("評分達 30 家", "< 1,500 萬元", "少於 550 日", "< 3,000 萬元"):
+        assert value in appendix, value
+    assert "1,000 萬元" not in appendix and "600 日" not in appendix and "2,000 萬元" not in appendix
+    assert "家數不足 5 家" not in page and "權重 50%／25%／25%" not in page
+    assert "總分上限 = 50 + 29 × (趨勢分數 ÷ 30)³" in appendix
+    assert "家數不足 1000 家" in method
+    assert "權重 40%／30%／30%" in page
+
+
+def test_report_card_contents(made):
+    report, doc = made
+    page = report.read_text(encoding="utf-8")
+    code = doc["top"][0]["code"]
+    card = page.split(f'data-code="{code}"')[1].split("<!--AI-SCREEN:")[0]
+    for text in ("比值平均", "近 3 個完整年度 ROE 平均", "採用 3 年", "近 4 季營業現金流 ÷ 獲利", "營業現金流", "營業利益",
+                 "稅後淨利", "近 20 日成交金額中位數", "萬元", "個；不影響分數與排名"):
+        assert text in card, text
+    assert "平均成交量" not in card and "÷ 稅後淨利" not in card
+
+
+def test_report_fallback_industries_per_metric(tmp_path, monkeypatch):
+    real = sc.stage1
+
+    def one_fallback(*args):
+        s1 = real(*args)
+        m = s1.medians["24"]
+        m.per_fallback, m.per_size = True, 4
+        return s1
+
+    monkeypatch.setattr(sc, "stage1", one_fallback)
+    screen(tmp_path, FakeNet())
+    page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
+    assert "半導體業：本益比家數不足 5 家，改用全市場中位數（母體 4 家）" in page
+    assert "股價淨值比家數不足" not in page
 
 
 def test_report_top10_cards_and_markers(made):
@@ -68,7 +123,7 @@ def test_report_top10_cards_and_markers(made):
 
 
 def test_fewer_than_10_scored(tmp_path, monkeypatch):
-    monkeypatch.setitem(sc.PARAMS, "shortlist", 7)
+    monkeypatch.setitem(sc.PARAMS, "max_scored", 7)
     screen(tmp_path, FakeNet())
     page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
     assert page.count('<div class="card"') == 7
@@ -108,20 +163,38 @@ def test_report_card_shows_risk_flags(made):
 
 
 def test_report_marks_capped_total(tmp_path, monkeypatch):
-    monkeypatch.setitem(sc.PARAMS, "trend_floor", 101.0)  # 讓每家都低於下限
+    monkeypatch.setattr(sc, "trend_cap", lambda trend: 40.0)  # 低於 fixture 的總分 43.20，讓每家都套用上限
     screen(tmp_path, FakeNet())
     page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
-    assert "趨勢分數低於 101，總分上限 50；上限前的總分為" in page
+    assert re.search(r"趨勢分數 \d+\.\d{2} 低於 30，總分上限 40\.00；上限前的總分為 \d+\.\d{2}", page)
     f = json.loads((tmp_path / "out" / "screen.facts.json").read_text(encoding="utf-8"))["facts"]
     top = [k for k in f if k.endswith(".score") and k.startswith("s.")]
-    assert all(f[k]["value"] <= 50 for k in top)
+    assert all(f[k]["value"] == 40 for k in top)
+    assert all("總分上限 40.00" in f[k]["note"] for k in top)
+
+
+def test_report_does_not_mark_cap_above_raw(made):
+    report, doc = made
+    f = doc["facts"]
+    page = report.read_text(encoding="utf-8")
+    for t in doc["top"]:
+        c = t["code"]
+        card = page.split(f'data-code="{c}"')[1].split("<!--AI-SCREEN:")[0]
+        assert ("總分上限" in card) == (f[f"s.{c}.score"]["value"] < f[f"s.{c}.score_raw"]["value"])
 
 
 def test_report_notes_missing_full_years(tmp_path, monkeypatch):
     monkeypatch.setattr(sc, "full_years", lambda end: [1990, 1989, 1988])
     screen(tmp_path, FakeNet())
     page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
-    assert "近 3 個完整年度 ROE 不足，品質分數只用近 4 季" in page
+    assert "近 3 個完整年度只有 0 年，品質分數上限 50" in page
+    f = json.loads((tmp_path / "out" / "screen.facts.json").read_text(encoding="utf-8"))["facts"]
+    quality = [k for k in f if k.endswith(".score_quality")]
+    assert quality and all(f[k]["value"] <= 50 for k in quality)
+    # 品質分數未達 50 而沒有被壓低的公司，facts.json 也與卡片一樣標註
+    assert all(f[k]["note"] == "近 3 個完整年度只有 0 年，品質分數上限 50" for k in quality)
+    avg = [k for k in f if k.endswith(".roe_3y_avg")]
+    assert all(f[k]["value"] is None and "採用 0 年" in f[k]["note"] for k in avg)
 
 
 # ---- 6.2 用語 ----
@@ -163,7 +236,26 @@ def test_facts_risk_codes(made):
         assert f[f"s.{code}.{m}"]["unit"] == unit
     assert isinstance(f[f"s.{code}.flags"]["value"], str) and f[f"s.{code}.flags"]["value"]
     assert f[f"s.{code}.fcf"]["date"] == "2026-09-30" and f[f"s.{code}.revenue_3m_yoy"]["date"] == "2026-10"
-    assert not [k for k in f if k.endswith((".om_change", ".revenue_ytd_yoy"))]
+    assert not [k for k in f if k.endswith((".om_change", ".revenue_ytd_yoy", ".ocf_to_ni", ".volume_avg20"))]
+
+
+def test_facts_new_codes(made):
+    _, doc = made
+    f = doc["facts"]
+    code = doc["top"][0]["code"]
+    for m, unit in (("ocf_to_profit", "倍"), ("rel_val", "倍"), ("rel_val_avg", "倍"), ("turnover_median20", "萬元")):
+        assert f[f"s.{code}.{m}"]["unit"] == unit
+    assert f[f"s.{code}.ocf_to_profit"]["date"] == "2026-09-30"
+    assert f[f"s.{code}.rel_val"]["value"] >= f[f"s.{code}.rel_val_avg"]["value"]
+    assert isinstance(f[f"s.{code}.turnover_median20"]["value"], int)
+    assert "採用 3 年" in f[f"s.{code}.roe_3y_avg"]["note"]
+
+
+def test_facts_turnover_in_wan():
+    row = {"turnover_median20": sc.turnover_wan(1_234_567_890)}
+    assert row["turnover_median20"] == 123457
+    fact = {"value": 123457, "unit": "萬元"}
+    assert render.fx.format_value(fact) == "123,457 萬元"
 
 
 def test_report_records_facts_hash(made):
@@ -227,8 +319,10 @@ def test_risk_without_code(made):
 def test_removed_codes_are_invalid(made):
     _, doc = made
     c = doc["top"][0]["code"]
-    msgs = [i.message for i in check(doc, analysis_text(doc, **{c: f"{{{{s.{c}.om_change}}}}、{{{{s.{c}.revenue_ytd_yoy}}}}。"})).issues]
-    assert f"無效代號：s.{c}.om_change" in msgs and f"無效代號：s.{c}.revenue_ytd_yoy" in msgs
+    codes = ("om_change", "revenue_ytd_yoy", "ocf_to_ni", "volume_avg20")
+    text = "、".join(f"{{{{s.{c}.{m}}}}}" for m in codes) + "。"
+    msgs = [i.message for i in check(doc, analysis_text(doc, **{c: text})).issues]
+    assert all(f"無效代號：s.{c}.{m}" in msgs for m in codes)
 
 
 
@@ -342,16 +436,20 @@ def test_risk_level_in_card_and_facts(made):
         assert level in ("高", "中", "低") and reason
         card = page.split(f'data-code="{c}"')[1].split("<!--AI-SCREEN:")[0]
         assert f"風險等級：{level}</span>" in card and f"（{reason}；依固定規則判斷，不影響排名）" in card
-        assert (level == "高") == (f[f"s.{c}.flags"]["value"] != "無")
+        flags = f[f"s.{c}.flags"]["value"]
+        hits = 0 if flags == "無" else len(flags.split("、"))
+        assert (level == "高") == (hits >= 2)
+        if hits:
+            assert reason.startswith(f"{hits} 個標記成立：")
     rest = page.split('data-section="rest"')[1].split("</section>")[0]
-    assert "<th>風險等級</th>" in rest
+    assert "<th>風險等級</th>" in rest and "<th>成立標記數</th>" in rest
 
 
 def test_render_rejects_old_screen_schema(made, tmp_path, capsys):
     report, doc = made
     path = report.with_name("screen_2026-12-04.facts.json")
     old = json.loads(path.read_text(encoding="utf-8"))
-    old["schema_version"] = 1
+    old["schema_version"] = 2
     text = render.fx.dumps(old)
     path.write_text(text, encoding="utf-8")
     page = report.read_text(encoding="utf-8")
@@ -364,4 +462,39 @@ def test_render_rejects_old_screen_schema(made, tmp_path, capsys):
 
 
 def test_screen_facts_schema_version(made):
-    assert made[1]["schema_version"] == 2 and render.fx.SCHEMA_VERSION == 1  # 個股報告的版本不變
+    assert made[1]["schema_version"] == 3 and render.fx.SCHEMA_VERSION == 1  # 個股報告的版本不變
+
+
+# ---- 暫定排名與漏斗 ----
+
+
+def tentative_run(tmp_path):
+    net = FakeNet(quota_after=5 * 3)  # 前 3 家評分，第 4 家額度用完
+    screen(tmp_path, net)
+    page = (tmp_path / "out" / "screen.html").read_text(encoding="utf-8")
+    return page, json.loads((tmp_path / "out" / "screen.facts.json").read_text(encoding="utf-8"))["facts"]
+
+
+def test_tentative_banner_and_rank(tmp_path):
+    page, f = tentative_run(tmp_path)
+    n = f["funnel.not_checked"]["value"]
+    title = page.split('data-section="title"')[1].split("</section>")[0]
+    assert f"排名為暫定：FinMind 請求額度用完，1 家未評分、{n} 家未檢查，這些公司可能評分更高" in title
+    assert "第 1 名（暫定）" in page
+    others = page.split('data-section="others"')[1].split("</section>")[0]
+    assert "第二段排除、未評分與未檢查" in others and others.count("<td>未檢查</td>") == n
+
+
+def test_tentative_rank_note_in_facts(tmp_path):
+    _, f = tentative_run(tmp_path)
+    ranks = [k for k in f if k.endswith(".rank")]
+    assert ranks and all(f[k]["note"] == "暫定" for k in ranks)
+
+
+def test_funnel_lists_checked_over_limit_and_not_checked(made):
+    report, doc = made
+    f = doc["facts"]
+    for key, label in (("checked", "已檢查"), ("over_limit", "超過第二段檢查上限"), ("not_checked", "未檢查：FinMind 請求額度已用完")):
+        assert f[f"funnel.{key}"]["unit"] == "家" and f[f"funnel.{key}"]["note"] == label
+    funnel = report.read_text(encoding="utf-8").split('data-section="funnel"')[1].split("</section>")[0]
+    assert "<td>已檢查</td>" in funnel and "<td>超過第二段檢查上限</td>" in funnel

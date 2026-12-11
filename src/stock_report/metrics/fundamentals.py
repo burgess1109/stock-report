@@ -92,10 +92,11 @@ class ValuationStat:
     days: int
     excluded_days: int
     start_date: date | None = None  # 區間內實際的資料起始日
+    valid_start: date | None = None  # 區間內第一個有效交易日（排除的交易日不算）
 
 
 def valuation_stat(frame: pd.DataFrame, column: str, exclude_zero: bool = False) -> ValuationStat:
-    """最新值、區間最小／最大／中位數與歷史百分位；本益比為 0 或缺值的交易日排除並記錄天數。"""
+    """最新值、區間最小／最大／中位數與歷史百分位；缺值的交易日排除，exclude_zero 時 ≤ 0 也排除，並記錄天數。"""
     df = frame.sort_values("date")
     values = df[column].astype("float64")
     invalid = values.isna() | ((values <= 0) if exclude_zero else False)
@@ -120,6 +121,7 @@ def valuation_stat(frame: pd.DataFrame, column: str, exclude_zero: bool = False)
         days=len(series),
         excluded_days=excluded,
         start_date=start,
+        valid_start=valid["date"].iloc[0],
     )
 
 
@@ -132,12 +134,15 @@ def start_is_late(start_date: date | None, window_start: date) -> bool:
     return start_date is not None and (start_date - window_start).days > START_TOLERANCE_DAYS
 
 
+def window(frame: pd.DataFrame, base_date: date, years: int) -> pd.DataFrame:
+    """基準日往前 years 年（含兩端）的資料列。"""
+    start = years_before(base_date, years)
+    return frame[frame["date"].map(lambda d: start <= d <= base_date)]
+
+
 def valuation(frame: pd.DataFrame, base_date: date) -> dict[str, dict[str, ValuationStat]]:
     """本益比、股價淨值比、殖利率各自以近 3 年與近 10 年兩個區間統計；區間以報告基準日往前推。"""
-    windows = {
-        key: frame[frame["date"].map(lambda d, s=years_before(base_date, n): d >= s and d <= base_date)]
-        for key, n in VALUATION_WINDOWS.items()
-    }
+    windows = {key: window(frame, base_date, n) for key, n in VALUATION_WINDOWS.items()}
     return {
         col: {key: valuation_stat(w, col, exclude_zero=(col == "PER")) for key, w in windows.items()}
         for col in ("PER", "PBR", "dividend_yield")

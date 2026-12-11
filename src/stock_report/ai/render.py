@@ -146,10 +146,10 @@ DATE_GROUPS = [
 
 
 DATE_GROUPS += [
-    (re.compile(r"^s\.[^.]+\.(?:roe\w*|gross_margin|operating_margin|opex_\w+|ocf_to_ni|gm_change|fcf|debt_ratio|ni_to_oi)$"), "近 4 季財報"),
+    (re.compile(r"^s\.[^.]+\.(?:roe\w*|gross_margin|operating_margin|opex_\w+|ocf_to_profit|gm_change|fcf|debt_ratio|ni_to_oi)$"), "近 4 季財報"),
     (re.compile(r"^s\.[^.]+\.revenue_3m_yoy$"), "月營收"),
     (re.compile(r"^s\.[^.]+\.p(?:er|br)_pct_10y$"), "近 10 年估值百分位"),
-    (re.compile(r"^s\.[^.]+\.(?:per|pbr|per_median|pbr_median|rel_val)$"), "本益比與股價淨值比"),
+    (re.compile(r"^s\.[^.]+\.(?:per|pbr|per_median|pbr_median|rel_val|rel_val_avg)$"), "本益比與股價淨值比"),
 ]
 
 

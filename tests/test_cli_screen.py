@@ -14,13 +14,14 @@ from twse_helpers import FakeTwse, load_fixture
 
 
 class FakeNet:
-    def __init__(self, quota_after: int | None = None) -> None:
+    def __init__(self, quota_after: int | None = None, empty_at: int | None = None) -> None:
         self.twse = FakeTwse()
         self.twse.listing = load_fixture("listing_24_17.json")
         self.finmind = FakeFinMind()
         # 估值歷史下限需要 3 年以上的本益比；2330 的 fixture 只有 2 個月，改用 2408 的 10 年資料
         self.finmind.override[PER] = (200, fixture_for(PER, "2408"))
         self.quota_after = quota_after
+        self.empty_at = empty_at  # 第幾個 FinMind 請求（從 0 起算）回傳查無資料
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         if request.url.host == "api.finmindtrade.com":
@@ -28,6 +29,9 @@ class FakeNet:
                 self.finmind.requests.append(request)
                 status, body = error("error_quota_synthetic.json")
                 return httpx.Response(status, json=body)
+            if len(self.finmind.requests) == self.empty_at:
+                self.finmind.requests.append(request)
+                return httpx.Response(200, json={"msg": "success", "status": 200, "data": []})
             return self.finmind.handler(request)
         return self.twse.handler(request)
 
@@ -100,29 +104,100 @@ def test_required_dataset_failure_exit_1(tmp_path, capsys, key, message):
     assert message in capsys.readouterr().err and net.finmind.requests == []
 
 
-def test_finmind_requested_by_rel_val_order(tmp_path):
+def test_finmind_requested_by_rel_val_order(tmp_path, monkeypatch):
+    seen = []
+    real = sc.ordered
+    monkeypatch.setattr(sc, "ordered", lambda s1: seen.extend(real(s1)) or list(seen))
     net = FakeNet()
     screen(tmp_path, net)
-    doc = facts(tmp_path)
-    shortlist = sorted(
-        {k.split(".")[1] for k in doc["facts"] if k.startswith("s.")},
-        key=lambda c: (doc["facts"][f"s.{c}.rel_val"]["value"], c),
-    )
-    assert net.finmind_codes() == shortlist
-    assert len(net.finmind.requests) == 5 * len(shortlist)
+    keys = [(r.rel_val, r.rel_val_avg, r.code) for r in seen]
+    assert keys == sorted(keys)
+    assert net.finmind_codes() == [r.code for r in seen]
+    assert len(net.finmind.requests) == 5 * len(seen)
 
 
 def test_quota_exhausted_midway(tmp_path, capsys):
     net = FakeNet(quota_after=5 * 3)  # 前 3 家取得，第 4 家起額度用完
     assert screen(tmp_path, net) == 0
     out = capsys.readouterr().out
-    doc = facts(tmp_path)
-    scored = doc["facts"]["funnel.scored"]["value"]
-    unscored = doc["facts"]["funnel.unscored"]["value"]
-    assert scored == 3 and unscored == doc["facts"]["funnel.shortlist"]["value"] - 3
-    assert f"未評分 {unscored} 家：FinMind 請求額度已用完" in out
+    f = facts(tmp_path)["facts"]
+    passed = f["funnel.passed"]["value"]
+    assert (f["funnel.scored"]["value"], f["funnel.unscored"]["value"], f["funnel.checked"]["value"]) == (3, 1, 4)
+    not_checked = min(passed, 80) - 4
+    assert f["funnel.not_checked"]["value"] == not_checked and f["funnel.over_limit"]["value"] == passed - 4 - not_checked
+    assert "未評分 1 家：FinMind 請求額度已用完" in out and f"未檢查 {not_checked} 家：FinMind 請求額度已用完" in out
+    assert "排名為暫定" in out
     assert len(net.finmind.requests) == 5 * 3 + 1  # 用完後不再請求
-    assert "FinMind 請求額度已用完" in (tmp_path / "out" / "screen.html").read_text()
+    html = (tmp_path / "out" / "screen.html").read_text()
+    assert f"排名為暫定：FinMind 請求額度用完，1 家未評分、{not_checked} 家未檢查，這些公司可能評分更高" in html
+    assert html.count("<td>未檢查</td>") == not_checked
+    ranked = [k for k in f if k.endswith(".rank")]
+    assert len(ranked) == 3 and all(f[k]["note"] == "暫定" for k in ranked)
+
+
+def test_quota_exhausted_at_last_company(tmp_path, capsys):
+    """額度在最後一家才用完：沒有未檢查的公司，不列「未檢查 0 家」，標題下方只列未評分的家數。"""
+    screen(tmp_path / "base", FakeNet())
+    base = json.loads((tmp_path / "base" / "out" / "screen.facts.json").read_text(encoding="utf-8"))["facts"]
+    checked = base["funnel.checked"]["value"]
+    assert base["funnel.over_limit"]["value"] == 0  # 前提：全部通過者都在檢查範圍內
+    capsys.readouterr()
+    assert screen(tmp_path, FakeNet(quota_after=5 * (checked - 1))) == 0
+    out = capsys.readouterr().out
+    f = facts(tmp_path)["facts"]
+    assert f["funnel.not_checked"]["value"] == 0 and f["funnel.unscored"]["value"] >= 1
+    assert "未檢查 0 家" not in out and "排名為暫定" in out
+    html = (tmp_path / "out" / "screen.html").read_text()
+    assert "排名為暫定：FinMind 請求額度用完，1 家未評分，這些公司可能評分更高" in html
+
+
+def test_quota_after_other_failure_is_quota(tmp_path, capsys):
+    """同一家公司前一個資料集查無資料、下一個資料集額度用完：記為額度用完，排名為暫定。"""
+    net = FakeNet(quota_after=5 * 3 + 1, empty_at=5 * 3)
+    assert screen(tmp_path, net) == 0
+    out = capsys.readouterr().out
+    f = facts(tmp_path)["facts"]
+    assert (f["funnel.checked"]["value"], f["funnel.unscored"]["value"]) == (4, 1)
+    assert "未評分 1 家：FinMind 請求額度已用完" in out and "排名為暫定" in out
+
+
+def test_quota_not_exhausted_not_tentative(tmp_path, capsys):
+    assert screen(tmp_path, FakeNet()) == 0
+    assert "排名為暫定" not in capsys.readouterr().out
+    f = facts(tmp_path)["facts"]
+    assert f["funnel.not_checked"]["value"] == 0
+    assert all(f[k]["note"] != "暫定" for k in f if k.endswith(".rank"))
+    assert "排名為暫定：" not in (tmp_path / "out" / "screen.html").read_text()
+
+
+def test_backfill_stops_when_scored_reaches_limit(tmp_path, monkeypatch):
+    # 依序每隔一家排除，評分達 5 家時停止：檢查 9 家
+    monkeypatch.setitem(sc.PARAMS, "max_scored", 5)
+    real = sc.score
+    seen = []
+
+    def alternating(m, base):
+        seen.append(None)
+        return sc.Scored(sc.EXCLUDED, sc.LOW_ROE) if len(seen) % 2 == 0 else real(m, base)
+
+    monkeypatch.setattr(sc, "score", alternating)
+    net = FakeNet()
+    screen(tmp_path, net)
+    f = facts(tmp_path)["facts"]
+    assert (f["funnel.checked"]["value"], f["funnel.scored"]["value"], f["funnel.excluded_roe"]["value"]) == (9, 5, 4)
+    assert f["funnel.over_limit"]["value"] == f["funnel.passed"]["value"] - 9
+    assert len(net.finmind_codes()) == 9
+
+
+def test_backfill_stops_at_checked_limit(tmp_path, monkeypatch):
+    monkeypatch.setitem(sc.PARAMS, "max_checked", 6)
+    monkeypatch.setattr(sc, "score", lambda m, base: sc.Scored(sc.EXCLUDED, sc.LOW_ROE))
+    net = FakeNet()
+    screen(tmp_path, net)
+    f = facts(tmp_path)["facts"]
+    assert (f["funnel.checked"]["value"], f["funnel.scored"]["value"]) == (6, 0)
+    assert f["funnel.over_limit"]["value"] == f["funnel.passed"]["value"] - 6
+    assert len(net.finmind.requests) <= 5 * 6
 
 
 def test_shares_cache_with_stock_report(tmp_path):
@@ -152,20 +227,21 @@ def test_summary_counts_add_up(tmp_path, capsys):
     f = facts(tmp_path)["facts"]
     v = {k.split(".", 1)[1]: x["value"] for k, x in f.items() if k.startswith("funnel.")}
     assert v["listed"] == v["excluded_financial"] + v["excluded_dr"] + v["scope"]
-    stage1 = ("no_per", "no_pbr", "low_volume", "operating_loss", "no_operating_income", "no_income", "not_cheap")
+    stage1 = ("no_per", "no_pbr", "low_turnover", "operating_loss", "no_operating_income", "no_income", "not_cheap")
     assert v["scope"] == sum(v[k] for k in stage1) + v["passed"]
-    assert v["passed"] == v["shortlist"] + v["over_limit"]
-    assert v["shortlist"] == v["scored"] + v["unscored"] + v["excluded_roe"] + v["excluded_cash"]
+    assert v["passed"] == v["checked"] + v["over_limit"] + v["not_checked"]
+    stage2 = ("excluded_oi_ttm", "excluded_net_loss", "excluded_roe", "excluded_cash")
+    assert v["checked"] == v["scored"] + v["unscored"] + sum(v[k] for k in stage2)
     out = capsys.readouterr().out
     assert "初篩排除：無本益比" in out and "每日收盤行情（20 個交易日）" in out
 
 
 def test_over_limit(tmp_path, monkeypatch):
-    monkeypatch.setitem(sc.PARAMS, "shortlist", 5)
+    monkeypatch.setitem(sc.PARAMS, "max_scored", 5)
     net = FakeNet()
     screen(tmp_path, net)
     f = facts(tmp_path)["facts"]
-    assert f["funnel.shortlist"]["value"] == 5 and f["funnel.over_limit"]["value"] == f["funnel.passed"]["value"] - 5
+    assert f["funnel.checked"]["value"] == 5 and f["funnel.over_limit"]["value"] == f["funnel.passed"]["value"] - 5
     assert len(net.finmind_codes()) == 5
 
 
