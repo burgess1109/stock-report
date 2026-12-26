@@ -34,6 +34,7 @@ from stock_report.data.twse import (
     UnsupportedCodeError,
 )
 from stock_report.metrics import market_context, peers
+from stock_report.metrics import screen_config
 from stock_report.metrics import screener as sc
 from stock_report.report import screen_builder
 from stock_report.report.builder import (
@@ -46,7 +47,7 @@ from stock_report.report.builder import (
     sector_status,
 )
 
-EXIT_OK, EXIT_ERROR, EXIT_UNSUPPORTED, EXIT_ANALYSIS = 0, 1, 3, 4
+EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_UNSUPPORTED, EXIT_ANALYSIS = 0, 1, 2, 3, 4
 USER_AGENT = "stock-report/0.1"
 
 
@@ -223,7 +224,13 @@ def _screen_main(argv, http, now, sleep) -> int:
     parser = argparse.ArgumentParser(prog="stock-report screen", description="全市場估值篩選，產生估值偏低候選排序報告")
     parser.add_argument("--output", type=Path, help="報告輸出路徑（預設 reports/screen_<篩選基準日>.html）")
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR, help="快取目錄（預設 .cache/）")
+    parser.add_argument("--config", type=Path, help="篩選設定檔（預設讀取目前目錄的 screen.toml，不存在時用預設值）")
     args = parser.parse_args(argv)
+    try:  # 設定檔在發出任何請求之前檢查
+        args.screen_config = screen_config.load(args.config)
+    except screen_config.ConfigError as exc:
+        _err(str(exc))
+        return EXIT_USAGE
     owns_http = http is None
     if owns_http:
         http = _http_client()
@@ -284,8 +291,16 @@ def _run_screen(args, http: httpx.Client, now: Callable[[], datetime], sleep: Ca
         _err(str(exc))
         return EXIT_ERROR
 
+    cfg = args.screen_config
+    if cfg.has_price and daily.close_missing:
+        days_text = "、".join(d.isoformat() for d in daily.close_missing)
+        _err(f"每日收盤行情缺少「收盤價」欄位：{days_text}，無法套用股價條件（price.min、price.max）")
+        return EXIT_ERROR
+    if cfg.yield_min is not None and valuation.frame["dividend_yield"].isna().all():
+        _err("本益比、殖利率及股價淨值比全市場資料的殖利率全部缺值，無法套用最低殖利率（dividend_yield.min）")
+        return EXIT_ERROR
     uni = sc.universe(listing)
-    s1 = sc.stage1(uni, valuation.frame, income.frame, daily.turnover)
+    s1 = sc.stage1(uni, valuation.frame, income.frame, daily.turnover, cfg, daily.closes())
     order = sc.ordered(s1)
     if finmind.anonymous:
         print("提示：未設定 FINMIND_TOKEN（.env 或環境變數），目前以匿名身分使用 FinMind 額度（每小時 300 次）。")
@@ -341,6 +356,11 @@ def _print_screen_summary(inp, context: dict, output: Path, facts_path: Path) ->
     print(f"全市場篩選，篩選基準日 {inp.base_date}")
     if inp.base_note:
         print(f"註：{inp.base_note}")
+    cfg = inp.stage1.config
+    print(f"篩選設定：{cfg.path}" if cfg.path else "篩選設定：未使用設定檔")
+    for name, attr, _ in screen_config.ITEMS:
+        if name in cfg.explicit:
+            print(f"  {name} = {screen_config.format_value(cfg.value(attr))}")
     print("資料取得狀態：")
     for d in context["datasets"]:
         if not d.get("finmind"):  # 執行摘要只列證交所資料集，FinMind 的狀態另行列出

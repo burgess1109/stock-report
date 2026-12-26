@@ -153,12 +153,113 @@ def test_daily_turnover_zero(tmp_path):
     fake = FakeTwse()
     fake.screen_override["daily_20261204"] = {
         "stat": "OK",
-        "tables": [{"title": "115年12月04日 每日收盤行情(全部)", "fields": ["證券代號", "證券名稱", "成交股數", "成交金額"],
-                    "data": [["1101", "台泥", "0", ""], ["2330", "台積電", "1,000", "2,260,000"]]}],
+        "tables": [{"title": "115年12月04日 每日收盤行情(全部)", "fields": ["證券代號", "證券名稱", "成交股數", "成交金額", "收盤價"],
+                    "data": [["1101", "台泥", "0", "", "--"], ["2330", "台積電", "1,000", "2,260,000", "2,260.00"]]}],
     }
     client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
     dv = client.daily_turnover([D1])
     assert dv.turnover[D1] == {"1101": 0, "2330": 2260000}
+    assert dv.close[D1] == {"1101": None, "2330": 2260.0}
+
+
+def test_daily_close_parsed_with_turnover_from_fixture(tmp_path):
+    client, _, _ = make_client(tmp_path, FakeTwse(), at(2026, 12, 7, 10))
+    dv = client.daily_turnover([D2, D1])
+    assert dv.turnover[D1]["2302"] == 28005614 and dv.close[D1]["2302"] == 32.30
+    assert dv.closes()["2302"] == (32.30, D1)
+    assert set(dv.close[D1]) == set(dv.turnover[D1])
+
+
+def test_daily_close_cache_format_unchanged(tmp_path):
+    """快取保存原始回應：舊快取（只解析成交金額時寫入）也能取得收盤價。"""
+    import json
+
+    client, _, _ = make_client(tmp_path, FakeTwse(), at(2026, 12, 7, 10))
+    client.daily_turnover([D1])
+    raw = json.loads((tmp_path / "twse" / "MI_INDEX_ALL" / "20261204.json").read_text(encoding="utf-8"))
+    assert "收盤價" in json.dumps(raw, ensure_ascii=False)
+
+
+def _daily(rows):
+    return {"stat": "OK", "tables": [{"title": "每日收盤行情(全部)", "fields": ["證券代號", "證券名稱", "成交股數", "成交金額", "收盤價"],
+                                      "data": rows}]}
+
+
+def test_daily_close_falls_back_to_previous_day(tmp_path):
+    """spec「篩選基準日無成交」：當日收盤價為 --，改用前一日的 45.20。"""
+    fake = FakeTwse()
+    fake.screen_override["daily_20261204"] = _daily([["1301", "台塑", "0", "0", "--"]])
+    fake.screen_override["daily_20261203"] = _daily([["1301", "台塑", "1,000", "45,200", "45.20"]])
+    client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
+    dv = client.daily_turnover([D2, D1])
+    assert dv.closes()["1301"] == (45.20, D2)
+
+
+def test_daily_close_none_for_all_days(tmp_path):
+    """spec「20 日都沒有成交」：所有日期都沒有收盤價時不列出。"""
+    fake = FakeTwse()
+    fake.screen_override["daily_20261204"] = _daily([["1301", "台塑", "0", "0", "--"]])
+    fake.screen_override["daily_20261203"] = _daily([["1301", "台塑", "0", "0", ""]])
+    client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
+    dv = client.daily_turnover([D2, D1])
+    assert "1301" not in dv.closes()
+
+
+def test_daily_close_missing_field_recorded_not_error(tmp_path):
+    """收盤價不是必要欄位：缺少時成交金額照常取得，記錄缺少的日期，由命令列在設定了股價條件時處理。"""
+    fake = FakeTwse()
+    fake.screen_override["daily_20261204"] = {
+        "stat": "OK",
+        "tables": [{"title": "115年12月04日 每日收盤行情(全部)", "fields": ["證券代號", "證券名稱", "成交股數", "成交金額"],
+                    "data": [["2330", "台積電", "1,000", "2,260,000"]]}],
+    }
+    client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
+    dv = client.daily_turnover([D2, D1])
+    assert dv.turnover[D1] == {"2330": 2260000} and dv.close[D1] == {"2330": None}
+    assert dv.close_missing == [D1]
+    assert dv.closes()["2330"][1] == D2  # 缺欄位的那天沒有收盤價
+
+
+def test_daily_close_unparseable_cell_is_missing(tmp_path):
+    """單一格收盤價無法解析（或為 nan）時只有那一家缺值，整天的資料照常取得。"""
+    fake = FakeTwse()
+    fake.screen_override["daily_20261204"] = _daily([["1301", "台塑", "1,000", "45,200", "暫停"], ["1303", "南亞", "1,000", "40,000", "nan"],
+                                                     ["2330", "台積電", "1,000", "2,260,000", "2,260.00"]])
+    client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
+    dv = client.daily_turnover([D1])
+    assert dv.close[D1] == {"1301": None, "1303": None, "2330": 2260.0}
+    assert dv.turnover[D1]["1301"] == 45200 and dv.close_missing == []
+
+
+def test_valuation_all_parses_dividend_yield(tmp_path):
+    client, _, _ = make_client(tmp_path, FakeTwse(), at(2026, 12, 7, 10))
+    r = client.valuation_all()
+    row = r.frame.set_index("code").loc["2302"]
+    assert row["per"] == 27.14 and row["dividend_yield"] == 1.08 and row["pbr"] == 2.82
+
+
+def test_valuation_all_unparseable_or_absent_yield_is_missing(tmp_path):
+    """殖利率無法解析或沒有這個鍵時只有殖利率缺值，本益比與股價淨值比照常取得。"""
+    fake = FakeTwse()
+    fake.screen_override["bwibbu"] = [
+        {"Date": "1151204", "Code": "1101", "Name": "台泥", "PEratio": "12.00", "DividendYield": "N/A", "PBratio": "0.79"},
+        {"Date": "1151204", "Code": "1102", "Name": "亞泥", "PEratio": "10.00", "PBratio": "0.90"},
+        {"Date": "1151204", "Code": "1103", "Name": "嘉泥", "PEratio": "9.00", "DividendYield": "inf", "PBratio": "0.50"},
+    ]
+    client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
+    r = client.valuation_all()
+    assert r.ok and r.frame["dividend_yield"].isna().all()
+    assert list(r.frame["per"]) == [12.0, 10.0, 9.0]
+
+
+def test_valuation_all_blank_dividend_yield_is_missing(tmp_path):
+    fake = FakeTwse()
+    fake.screen_override["bwibbu"] = [
+        {"Date": "1151204", "Code": "1101", "Name": "台泥", "PEratio": "12.00", "DividendYield": "", "PBratio": "0.79"},
+    ]
+    client, _, _ = make_client(tmp_path, fake, at(2026, 12, 7, 10))
+    r = client.valuation_all()
+    assert pd.isna(r.frame.iloc[0]["dividend_yield"])
 
 
 def test_daily_turnover_missing_turnover_field_is_format_error(tmp_path):

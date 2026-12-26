@@ -15,9 +15,10 @@ import pandas as pd
 from stock_report.data.twse import ListedCompany
 from stock_report.dates import shift_month, years_before
 from stock_report.metrics import financial_statements, fundamentals
+from stock_report.metrics.screen_config import ScreenConfig
 from stock_report.numbers import to_float
 
-# 第一版的參數固定；報告的篩選說明直接列出這個字典
+# 固定參數；報告的篩選說明直接列出這個字典。可由設定檔調整的項目見 screen_config
 EXCLUDED_INDUSTRIES = {"17": "金融保險業", "91": "存託憑證"}
 PARAMS: dict[str, Any] = {
     "turnover_days": 20,
@@ -41,7 +42,6 @@ PARAMS: dict[str, Any] = {
     "ni_to_oi": 1.2,  # 風險標記：業外收益占比高
     "long_run_gap": 15.0,  # 風險標記：獲利高於長期水準（近 4 季 ROE − 近 3 年平均，百分點）
     "low_liquidity_turnover": 20_000_000,  # 元，風險等級：成交金額中位數（四捨五入到萬元）低於此值為「中」
-    "top": 10,
 }
 
 
@@ -81,7 +81,6 @@ def param_labels() -> list[tuple[str, str]]:
          f"近 4 季 ROE − 近 3 年平均 ≥ {PARAMS['long_run_gap']:g} 個百分點"),
         ("風險等級", f"高：2 個以上風險標記成立；中：1 個標記成立、有標記無法判斷，或近 {PARAMS['turnover_days']} 日成交金額中位數 < "
          f"{PARAMS['low_liquidity_turnover'] / 1e4:,.0f} 萬元；低：以上皆非"),
-        ("前幾名", f"{PARAMS['top']} 名"),
     ]
 
 NO_PER = "無本益比"
@@ -91,7 +90,26 @@ OPERATING_LOSS = "本業虧損"
 NO_OPERATING_INCOME = "營業利益缺值"
 NO_INCOME = "查無一般業損益表"
 NOT_CHEAP = "估值未低於中位數"
-STAGE1_REASONS = (NO_PER, NO_PBR, LOW_TURNOVER, OPERATING_LOSS, NO_OPERATING_INCOME, NO_INCOME, NOT_CHEAP)
+# 使用者篩選條件（設定檔）；只有設定了對應項目時才檢查
+INDUSTRY_FILTERED = "產業別不在設定範圍"
+NO_PRICE = "查無股價"
+PRICE_OUT_OF_RANGE = "股價不在設定範圍"
+PER_ABOVE_MAX = "本益比高於上限"
+LOW_YIELD = "殖利率未達門檻"
+USER_REASONS = (INDUSTRY_FILTERED, NO_PRICE, PRICE_OUT_OF_RANGE, PER_ABOVE_MAX, LOW_YIELD)
+STAGE1_REASONS = (NO_PER, NO_PBR, LOW_TURNOVER, OPERATING_LOSS, NO_OPERATING_INCOME, NO_INCOME, *USER_REASONS, NOT_CHEAP)
+
+
+def active_user_reasons(cfg: ScreenConfig) -> tuple[str, ...]:
+    """有設定的使用者篩選條件對應的排除原因，依檢查順序；未設定的不列入漏斗。"""
+    on = {
+        INDUSTRY_FILTERED: cfg.industry_only is not None or cfg.industry_exclude is not None,
+        NO_PRICE: cfg.has_price,
+        PRICE_OUT_OF_RANGE: cfg.has_price,
+        PER_ABOVE_MAX: cfg.per_max is not None,
+        LOW_YIELD: cfg.yield_min is not None,
+    }
+    return tuple(r for r in USER_REASONS if on[r])
 LOW_ROE = f"ROE 未達 {PARAMS['min_roe']:g}%"
 OPERATING_LOSS_TTM = "近 4 季本業虧損"
 NET_LOSS_TTM = "近 4 季稅後虧損"
@@ -144,6 +162,9 @@ class Stage1Row:
     turnover_median: float  # 元
     operating_income: float | None
     income_period: tuple[int, int] | None  # (西元年, 季別)
+    close: float | None = None  # 元，依「篩選基準日的收盤價」
+    close_date: date | None = None
+    dividend_yield: float | None = None  # %，BWIBBU_ALL；空白為 None
     excluded: str | None = None
     per_median: float | None = None
     pbr_median: float | None = None
@@ -161,6 +182,7 @@ class Stage1:
     medians: dict[str, Median]  # 產業別代碼 → 實際使用的中位數
     market: Median
     days: int  # 成交金額中位數的交易日數
+    config: ScreenConfig = field(default_factory=ScreenConfig)
 
     def count(self, reason: str) -> int:
         return sum(r.excluded == reason for r in self.rows)
@@ -193,23 +215,29 @@ def _positive(v: Any) -> float | None:
 
 def stage1(
     uni: Universe, valuation: pd.DataFrame, income: pd.DataFrame, turnover: dict[date, dict[str, int]],
+    config: ScreenConfig | None = None, closes: dict[str, tuple[float, date]] | None = None,
 ) -> Stage1:
     """依序檢查排除條件，計算產業中位數、估值條件與相對估值。
 
-    valuation 欄位 code、per、pbr；income 欄位 code、year、quarter、operating_income；
-    turnover 為 {日期: {代號: 成交金額(元)}}；查無的日期以 0 計。
+    valuation 欄位 code、per、pbr，另可有 dividend_yield；income 欄位 code、year、quarter、operating_income；
+    turnover 為 {日期: {代號: 成交金額(元)}}，查無的日期以 0 計；closes 為 {代號: (收盤價, 日期)}。
+    config 的使用者篩選條件在既有 6 個排除原因之後檢查，不影響中位數母體。
     """
-    val = {r.code: (r.per, r.pbr) for r in valuation.itertuples()}
+    cfg = config or ScreenConfig()
+    closes = closes or {}
+    has_yield = "dividend_yield" in valuation.columns
+    val = {r.code: (r.per, r.pbr, r.dividend_yield if has_yield else None) for r in valuation.itertuples()}
     inc = {r.code: (r.operating_income, (int(r.year), int(r.quarter))) for r in income.itertuples()}
     days = len(turnover)
     rows = []
     for c in uni.companies:
-        per, pbr = val.get(c.code, (None, None))
+        per, pbr, dy = val.get(c.code, (None, None, None))
         op, period = inc.get(c.code, (None, None))
         values = [day.get(c.code, 0) for day in turnover.values()]
+        close, close_date = closes.get(c.code, (None, None))
         row = Stage1Row(
             c.code, c.name, c.industry_code, c.industry, _positive(per), _positive(pbr),
-            float(median(values)) if values else 0.0, to_float(op), period,
+            float(median(values)) if values else 0.0, to_float(op), period, close, close_date, to_float(dy),
         )
         if row.per is None:
             row.excluded = NO_PER
@@ -223,6 +251,8 @@ def stage1(
             row.excluded = NO_OPERATING_INCOME
         elif row.operating_income <= 0:
             row.excluded = OPERATING_LOSS
+        else:
+            row.excluded = user_filter(row, cfg)
         rows.append(row)
 
     # 中位數母體：兩個指標各自取大於 0 的公司；成交金額不足、本業虧損等排除原因不影響
@@ -251,7 +281,25 @@ def stage1(
         per_ratio, pbr_ratio = r.per / m.per, r.pbr / m.pbr
         r.rel_val = round(max(per_ratio, pbr_ratio), 4)  # 兩個面向都要低於中位數，一個極低不能彌補另一個
         r.rel_val_avg = round((per_ratio + pbr_ratio) / 2, 4)
-    return Stage1(rows, medians, market, days)
+    return Stage1(rows, medians, market, days, cfg)
+
+
+def user_filter(row: Stage1Row, cfg: ScreenConfig) -> str | None:
+    """使用者篩選條件的第一個排除原因；只檢查有設定的項目，比較時用原始數值，上下限本身符合條件。"""
+    if cfg.industry_only is not None and row.industry not in cfg.industry_only:
+        return INDUSTRY_FILTERED
+    if cfg.industry_exclude is not None and row.industry in cfg.industry_exclude:
+        return INDUSTRY_FILTERED
+    if cfg.has_price:
+        if row.close is None:
+            return NO_PRICE
+        if (cfg.price_min is not None and row.close < cfg.price_min) or (cfg.price_max is not None and row.close > cfg.price_max):
+            return PRICE_OUT_OF_RANGE
+    if cfg.per_max is not None and row.per > cfg.per_max:
+        return PER_ABOVE_MAX
+    if cfg.yield_min is not None and (row.dividend_yield is None or row.dividend_yield <= 0 or row.dividend_yield < cfg.yield_min):
+        return LOW_YIELD
+    return None
 
 
 def ordered(s1: Stage1) -> list[Stage1Row]:

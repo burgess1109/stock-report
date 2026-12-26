@@ -95,7 +95,7 @@ def render(report: Path, analysis_text: str, output: Path | None = None) -> Rend
 
 
 def render_screen(report: Path, analysis_text: str, output: Path | None = None) -> Rendered:
-    """篩選報告：檢查通過才把 AI 理由插到前 10 名每家公司下方；不寫入建議紀錄。"""
+    """篩選報告：檢查通過才把 AI 理由插到前 N 名每家公司下方；不寫入建議紀錄。"""
     page, doc = load(report, None, "stock-report screen", version=None)
     if doc.get("code") != fx.SCREEN_CODE:
         raise RenderError(f"{report.name} 不是篩選報告；個股報告請改用 stock-report render <代號>")

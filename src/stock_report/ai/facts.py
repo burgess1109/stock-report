@@ -380,7 +380,7 @@ SCREEN_SOURCE = "全市場篩選（證交所 BWIBBU_ALL、t187ap06_L_ci、MI_IND
 
 
 def build_screen_facts(context: dict, report_name: str, generated_at: datetime) -> dict:
-    """篩選的 facts.json：每家評分候選股的 s.<代號>.<m>、漏斗家數 funnel.<step>。代號見 openspec/specs/screen-report/spec.md。"""
+    """篩選的 facts.json：每家評分候選股的 s.<代號>.<m>、漏斗家數 funnel.<step>、實際使用的設定 config。代號見 openspec/specs/screen-report/spec.md。"""
     f = _Facts()
     base, val_date = context["base_date"], context["valuation_date"]
     val_src = "臺灣證券交易所 BWIBBU_ALL"
@@ -424,6 +424,9 @@ def build_screen_facts(context: dict, report_name: str, generated_at: datetime) 
         f.put(f"{k}.revenue_3m_yoy", r["revenue_3m_yoy"], "%", month, "FinMind TaiwanStockMonthRevenue", "近 3 個月合計")
         f.put(f"{k}.turnover_median20", r["turnover_median20"], "萬元", base, "臺灣證券交易所 MI_INDEX",
               f"近 {context['turnover_days']} 個交易日成交金額中位數")
+        f.put(f"{k}.close", r["close"], "元", r["close_date"], "臺灣證券交易所 MI_INDEX",
+              "收盤價，未還原除權息" + ("；篩選基準日無成交，用最近一個收盤價" if r["close_date"] and r["close_date"] != base else ""))
+        f.put(f"{k}.dividend_yield", r["dividend_yield"], "%", val_date, val_src, "證交所提供的殖利率")
     for key, label, n in context["funnel"]:
         f.put(f"funnel.{key}", n, "家", base, SCREEN_SOURCE, label)
     return {
@@ -434,6 +437,7 @@ def build_screen_facts(context: dict, report_name: str, generated_at: datetime) 
         "generated_at": generated_at.isoformat(),
         "report": report_name,
         "top": [{"code": r["code"], "name": r["name"]} for r in context["top"]],
+        "config": context["config"],
         "facts": dict(sorted(f.data.items())),
     }
 
