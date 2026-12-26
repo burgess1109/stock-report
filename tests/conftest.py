@@ -16,7 +16,7 @@ class NetworkBlockedError(RuntimeError):
 
 @pytest.fixture(autouse=True)
 def _isolate_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """不讓開發者本機的 FINMIND_TOKEN 或專案根目錄的 .env 影響測試。"""
+    """不讓開發者本機的 FINMIND_TOKEN，或專案根目錄的 .env、screen.toml 影響測試。"""
     monkeypatch.delenv("FINMIND_TOKEN", raising=False)
     monkeypatch.chdir(tmp_path)
 

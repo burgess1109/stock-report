@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Any
+from typing import Any, NamedTuple
 
 import httpx
 import pandas as pd
@@ -120,6 +121,15 @@ def parse_number(text: str | None) -> float | None:
     if s in _MISSING:
         return None
     return float(s)
+
+
+def parse_optional_number(text: str | None) -> float | None:
+    """篩選另外讀取、不屬於必要欄位的數值（收盤價、殖利率）：無法解析或不是有限數字時為缺值，只影響那一列。"""
+    try:
+        v = parse_number(text)
+    except ValueError:
+        return None
+    return v if v is not None and math.isfinite(v) else None
 
 
 def parse_change(text: str) -> tuple[float | None, bool]:
@@ -440,11 +450,13 @@ class TwseClient:
         return DatasetResult("一般業綜合損益表", DatasetStatus.OK, meta, frame)
 
     def daily_turnover(self, dates: list[date]) -> DailyTurnover:
-        """dates 各日全部上市證券的成交金額；由新到舊請求，任一日失敗即停止並拋出 DailyTurnoverError。
+        """dates 各日全部上市證券的成交金額與收盤價；由新到舊請求，任一日失敗即停止並拋出 DailyTurnoverError。
 
         成功取得含「每日收盤行情」表格的回應永久快取；快取鍵與類股指數（type=IND）分開。
         """
         turnover: dict[date, dict[str, int]] = {}
+        close: dict[date, dict[str, float | None]] = {}
+        close_missing: list[date] = []
         fetched, stale_hits, all_cached = [], [], True
         for d in sorted(dates, reverse=True):
             params = {"date": d.strftime("%Y%m%d"), "type": "ALLBUT0999", "response": "json"}
@@ -456,7 +468,11 @@ class TwseClient:
                 raise DailyTurnoverError(d, str(exc)) from exc
             if table is None:
                 raise DailyTurnoverError(d, "當日查無每日收盤行情", no_data=True)
-            turnover[d] = table
+            quotes, has_close = table
+            turnover[d] = {code: q.turnover for code, q in quotes.items()}
+            close[d] = {code: q.close for code, q in quotes.items()}
+            if not has_close:
+                close_missing.append(d)
             all_cached &= got.cached
             if got.fetched_at:
                 fetched.append(got.fetched_at)
@@ -471,7 +487,7 @@ class TwseClient:
             from_cache=all_cached,
             stale_reason=stale_hits[0][1].stale_reason if stale_hits else None,
         )
-        return DailyTurnover(turnover, meta, [d for d, _ in stale_hits])
+        return DailyTurnover(turnover, meta, [d for d, _ in stale_hits], close, sorted(close_missing))
 
     # 個股日成交
 
@@ -534,13 +550,29 @@ class SectorCloses:
     meta: SourceMeta
 
 
+class DailyQuote(NamedTuple):
+    turnover: int  # 元
+    close: float | None  # 元；當日無成交為 None
+
+
 @dataclass
 class DailyTurnover:
-    """各交易日全部上市證券的成交金額 {日期: {代號: 元}}。"""
+    """各交易日全部上市證券的成交金額 {日期: {代號: 元}} 與收盤價 {日期: {代號: 元或 None}}。"""
 
     turnover: dict[date, dict[str, int]]
     meta: SourceMeta
     stale_dates: list[date] = field(default_factory=list)
+    close: dict[date, dict[str, float | None]] = field(default_factory=dict)
+    close_missing: list[date] = field(default_factory=list)  # 回應缺少「收盤價」欄位的日期
+
+    def closes(self) -> dict[str, tuple[float, date]]:
+        """每個代號由最新交易日往前第一個有收盤價的 (收盤價, 日期)；全部日期都沒有收盤價的代號不列出。"""
+        out: dict[str, tuple[float, date]] = {}
+        for d in sorted(self.close, reverse=True):
+            for code, price in self.close[d].items():
+                if price is not None and code not in out:
+                    out[code] = (price, d)
+        return out
 
 
 def _quarter_end(year: int, quarter: int) -> date:
@@ -549,18 +581,22 @@ def _quarter_end(year: int, quarter: int) -> date:
 
 
 def _parse_bwibbu_all(payload: Any) -> pd.DataFrame:
-    """全市場本益比；空清單不正常，視為格式錯誤。PEratio 空白為缺值（近四季 EPS 為負或無資料）。"""
+    """全市場本益比、殖利率、股價淨值比；空清單不正常，視為格式錯誤。PEratio 空白為缺值（近四季 EPS 為負或無資料）。
+
+    殖利率不是必要欄位：缺少、空白或無法解析時為缺值，不影響本益比與股價淨值比。
+    """
     if not isinstance(payload, list):
         raise TwseFormatError(f"本益比回應形狀不符：{type(payload).__name__}")
     if not payload:
         raise TwseFormatError("本益比回應為空")
     rows = [
         {"date": roc_compact_to_date(str(r["Date"])), "code": str(r["Code"]).strip(),
-         "per": parse_number(r.get("PEratio")), "pbr": parse_number(r.get("PBratio"))}
+         "per": parse_number(r.get("PEratio")), "pbr": parse_number(r.get("PBratio")),
+         "dividend_yield": parse_optional_number(r.get("DividendYield"))}
         for r in payload
     ]
-    frame = pd.DataFrame(rows, columns=["date", "code", "per", "pbr"])
-    frame[["per", "pbr"]] = frame[["per", "pbr"]].astype("Float64")
+    frame = pd.DataFrame(rows, columns=["date", "code", "per", "pbr", "dividend_yield"])
+    frame[["per", "pbr", "dividend_yield"]] = frame[["per", "pbr", "dividend_yield"]].astype("Float64")
     return frame
 
 
@@ -583,8 +619,13 @@ def _parse_income_all(payload: Any) -> pd.DataFrame:
     return frame
 
 
-def _parse_daily_all(payload: Any) -> dict[str, int] | None:
-    """單日每日收盤行情：以標題辨識表格，回傳 {證券代號: 成交金額}；當日無資料回傳 None，找不到表格視為格式異常。"""
+def _parse_daily_all(payload: Any) -> tuple[dict[str, DailyQuote], bool] | None:
+    """單日每日收盤行情：以標題辨識表格，回傳 ({證券代號: (成交金額, 收盤價)}, 是否有收盤價欄位)；
+    當日無資料回傳 None，找不到表格或缺少證券代號、成交金額欄位視為格式異常。
+
+    成交金額空白以 0 計。收盤價不是必要欄位：「--」、空白（當日無成交）或無法解析時為 None；
+    缺少收盤價欄位時全部為 None，由呼叫端在設定了股價條件時處理。
+    """
     if not isinstance(payload, dict):
         raise TwseFormatError(f"每日收盤行情回應形狀不符：{type(payload).__name__}")
     stat = str(payload.get("stat"))
@@ -596,16 +637,19 @@ def _parse_daily_all(payload: Any) -> dict[str, int] | None:
         if DAILY_ALL_TABLE not in str(table.get("title") or ""):
             continue
         fields = table.get("fields") or []
-        if not {"證券代號", "成交金額"} <= set(fields):
-            raise TwseFormatError(f"每日收盤行情欄位與預期不符，實際欄位：{fields}")
+        missing = [f for f in ("證券代號", "成交金額") if f not in fields]
+        if missing:
+            raise TwseFormatError(f"每日收盤行情欄位與預期不符，缺少：{'、'.join(missing)}；實際欄位：{fields}")
         ci, ti = fields.index("證券代號"), fields.index("成交金額")
+        pi = fields.index("收盤價") if "收盤價" in fields else None
         out = {}
         for r in table.get("data") or []:
             if not isinstance(r, list) or len(r) <= max(ci, ti):
                 raise TwseFormatError(f"每日收盤行情資料列欄位數不足：{r!r}")
             t = parse_number(r[ti])
-            out[str(r[ci]).strip()] = int(t) if t is not None else 0
-        return out
+            close = parse_optional_number(r[pi]) if pi is not None and len(r) > pi else None
+            out[str(r[ci]).strip()] = DailyQuote(int(t) if t is not None else 0, close if close and close > 0 else None)
+        return out, pi is not None
     raise TwseFormatError("回應中沒有標題含「每日收盤行情」的表格")
 
 

@@ -28,17 +28,25 @@
 <p class="note">{{ scope_note }}</p>
 <p class="note">{{ cheap_note }}</p>
 <ol>
-<li><strong>全市場初篩</strong>（證交所全市場資料）：排除無本益比、無股價淨值比、近 {{ turnover_days }} 個交易日成交金額中位數不足、本業虧損、查無一般業損益表的公司；
+<li><strong>全市場初篩</strong>（證交所全市場資料）：排除無本益比、無股價淨值比、近 {{ turnover_days }} 個交易日成交金額中位數不足、本業虧損、查無一般業損益表的公司，以及不符合篩選設定的公司；
 其餘公司的本益比與股價淨值比都低於所屬產業別的中位數才通過，依相對估值由小到大逐家進入第二段。</li>
 <li><strong>候選股深篩</strong>（FinMind 逐檔）：依序檢查，直到評分達 {{ max_scored }} 家、已檢查 {{ max_checked }} 家或 FinMind 額度用完。估值歷史不足 {{ min_valuation_years }} 年者不評分；近 4 季本業虧損、稅後虧損、ROE 與現金流品質未達門檻者排除；其餘依估值、品質、趨勢計算分數並排序，近 3 個完整年度不齊全者品質分數設上限，趨勢分數過低者設總分上限；另標示風險標記，不影響分數。</li>
 <li><strong>風險等級</strong>：依成立的風險標記數量與成交金額，以固定規則判斷高、中、低，不影響分數與排名。</li>
-<li><strong>理由</strong>：render 產生的報告才有，由 AI 替前 10 名寫出數值上的理由與風險，不改變排序與風險等級。</li>
+<li><strong>理由</strong>：render 產生的報告才有，由 AI 替前 {{ top_n }} 名寫出數值上的理由與風險，不改變排序與風險等級。</li>
 </ol>
 <h3>排除的產業別</h3>
 <ul>
 {% for name, n, why in exclusions %}<li><strong>{{ name }}（{{ n }} 家）</strong>：{{ why }}</li>
 {% endfor %}
 </ul>
+<h3>篩選設定</h3>
+<p class="note" data-config-path>{% if config_path %}設定檔：{{ config_path }}{% else %}未使用設定檔{% endif %}</p>
+<div class="table-wrap"><table data-config>
+<tr><th>設定</th><th>使用的值</th><th>來源</th></tr>
+{% for name, value, source in config_rows %}<tr><td>{{ name }}</td><td style="text-align:left">{{ value }}</td><td>{{ source }}</td></tr>
+{% endfor %}
+</table></div>
+<p class="note">被篩選設定排除的公司仍納入產業與全市場中位數的母體；漏斗只列出有設定的條件。</p>
 <h3>參數</h3>
 <div class="table-wrap"><table>
 <tr><th>參數</th><th>值</th></tr>
@@ -63,7 +71,7 @@
 </section>
 
 <section data-section="top">
-<h2>前 10 名</h2>
+<h2>前 {{ top_n }} 名</h2>
 <p class="note">{{ score_note }}</p>
 {% for r in top %}
 <div class="card" data-code="{{ r.code }}">
@@ -77,6 +85,8 @@
 <tr><td>本益比</td><td>{{ r.per | num }}</td><td>中位數 {{ r.per_median | num }}</td><td>{{ valuation_date or "—" }}</td></tr>
 <tr><td>股價淨值比</td><td>{{ r.pbr | num }}</td><td>中位數 {{ r.pbr_median | num }}</td><td>{{ valuation_date or "—" }}</td></tr>
 <tr><td>相對估值</td><td>{{ r.rel_val | num(4) }}</td><td>比值平均 {{ r.rel_val_avg | num(4) }}</td><td>{{ valuation_date or "—" }}</td></tr>
+<tr><td>收盤價</td><td>{% if r.close is none %}—{% else %}{{ r.close | num }} 元{% endif %}</td><td>未還原除權息</td><td>{{ r.close_date or "—" }}{% if r.close_date and r.close_date != base_date %}<span class="note">（篩選基準日無成交）</span>{% endif %}</td></tr>
+<tr><td>殖利率</td><td>{{ pct(r.dividend_yield) }}</td><td>證交所提供</td><td>{{ valuation_date or "—" }}</td></tr>
 <tr><td>近 10 年百分位（本益比／股價淨值比）</td><td>{{ pct(r.per_pct_10y) }}／{{ pct(r.pbr_pct_10y) }}</td><td>—</td><td>{{ r.per_date or "—" }}</td></tr>
 <tr><td>近 4 季 ROE</td><td>{{ pct(r.roe) }}</td><td>前一年同期 {{ pp(r.roe_change) }}</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
 <tr><td>近 3 個完整年度 ROE 平均</td><td>{{ pct(r.roe_3y_avg) }}</td><td>採用 {{ r.roe_years_used }} 年</td><td>{% if r.quarter_end %}{{ r.quarter_end | ql }}{% else %}—{% endif %}</td></tr>
@@ -103,7 +113,7 @@
 </section>
 
 <section data-section="rest">
-<h2>其餘評分候選</h2>
+<h2>其餘評分候選<span class="note">（第 {{ top_n + 1 }} 名以後）</span></h2>
 {% if rest %}
 <div class="table-wrap"><table>
 <tr><th>排名</th><th>公司</th><th>總分</th><th>估值</th><th>品質</th><th>趨勢</th><th>本益比</th><th>股價淨值比</th><th>品質用 ROE</th><th>風險等級</th><th>成立標記數</th><th>風險標記</th></tr>
@@ -138,7 +148,7 @@
 <td>{{ d.status }}</td></tr>
 {% endfor %}
 </table></div>
-<p class="note">第二段每家候選股另向 FinMind 取得 {{ finmind_datasets | join("、") }}（免費方案，帶 data_id 查詢）；各公司的資料日期見前 10 名的表格。</p>
+<p class="note">第二段每家候選股另向 FinMind 取得 {{ finmind_datasets | join("、") }}（免費方案，帶 data_id 查詢）；各公司的資料日期見前 {{ top_n }} 名的表格。</p>
 <p class="note">{{ version_note }}</p>
 <h3>計算方式</h3>
 <ol class="formulas">

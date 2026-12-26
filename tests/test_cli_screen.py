@@ -302,3 +302,148 @@ def test_funnel_mismatch_exit_1(tmp_path, capsys, monkeypatch):
     err = capsys.readouterr().err
     assert "漏斗家數不一致：已檢查" in err and "≠ 第二段排除、未評分、評分合計" in err
     assert not (tmp_path / "out" / "screen.html").exists() and not (tmp_path / "out" / "screen.facts.json").exists()
+
+
+# ---- 篩選設定檔 ----
+
+
+def write_config(tmp_path, text, name="screen.toml"):
+    p = tmp_path / name
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+@pytest.mark.parametrize("text, message", [
+    ("[report]\ntop = 25\n", "report.top 必須是 1～20 的整數：25"),
+    ("[dividend]\nmin = 3\n", "未知的設定「dividend」"),
+    ("[price]\nmin = 500\nmax = 100\n", "price.min 不得大於 price.max"),
+])
+def test_config_invalid_exit_2_without_requests(tmp_path, capsys, text, message):
+    write_config(tmp_path, text)
+    net = FakeNet()
+    assert screen(tmp_path, net) == 2
+    assert message in capsys.readouterr().err
+    assert net.count() == 0
+
+
+def test_config_missing_explicit_file_exit_2(tmp_path, capsys):
+    """screen-report「指定的設定檔不存在」。"""
+    net = FakeNet()
+    assert screen(tmp_path, net, "--config", "my.toml") == 2
+    assert "找不到設定檔：my.toml" in capsys.readouterr().err
+    assert net.count() == 0
+
+
+def test_config_explicit_overrides_default(tmp_path):
+    """screen-report「指定設定檔」：--config 指定的檔案取代 screen.toml。"""
+    write_config(tmp_path, "[report]\ntop = 15\n")
+    write_config(tmp_path, "[report]\ntop = 1\n", "my.toml")
+    assert screen(tmp_path, FakeNet(), "--config", "my.toml") == 0
+    f = facts(tmp_path)
+    assert f["config"]["path"] == "my.toml" and f["config"]["top"] == 1 and len(f["top"]) == 1
+
+
+def test_config_default_file_used(tmp_path):
+    write_config(tmp_path, "[report]\ntop = 2\n")
+    assert screen(tmp_path, FakeNet()) == 0
+    f = facts(tmp_path)
+    assert f["config"]["path"] == "screen.toml" and len(f["top"]) == min(2, sum(k.endswith(".rank") for k in f["facts"]))
+
+
+def test_config_none_same_as_before(tmp_path):
+    assert screen(tmp_path, FakeNet()) == 0
+    f = facts(tmp_path)
+    assert f["config"] == {"path": None, "top": 10, "price_min": None, "price_max": None, "per_max": None, "yield_min": None,
+                           "industry_only": None, "industry_exclude": None}
+    assert not any(k in f["facts"] for k in ("funnel.no_price", "funnel.price_out_of_range", "funnel.per_above_max",
+                                             "funnel.low_yield", "funnel.industry_filtered"))
+
+
+def test_config_summary_lists_settings(tmp_path, capsys):
+    """screen-report「列出設定」。"""
+    write_config(tmp_path, "[price]\nmax = 100\n[dividend_yield]\nmin = 3\n")
+    assert screen(tmp_path, FakeNet()) == 0
+    out = capsys.readouterr().out
+    assert "篩選設定：screen.toml" in out and "price.max = 100" in out and "dividend_yield.min = 3" in out
+    assert "初篩排除：股價不在設定範圍" in out and "初篩排除：殖利率未達門檻" in out and "初篩排除：查無股價" in out
+    assert "本益比高於上限" not in out
+
+
+def _drop_close_column(yyyymmdd):
+    from twse_helpers import daily_all_payload
+
+    body = daily_all_payload(yyyymmdd)
+    for t in body["tables"]:
+        if "每日收盤行情" in str(t.get("title")):
+            pi = t["fields"].index("收盤價")
+            t["fields"] = [f for i, f in enumerate(t["fields"]) if i != pi]
+            t["data"] = [[v for i, v in enumerate(r) if i != pi] for r in t["data"]]
+    return body
+
+
+def test_close_column_missing_ok_without_price_config(tmp_path):
+    """沒有設定股價條件時，每日收盤行情缺少收盤價欄位不影響篩選。"""
+    net = FakeNet()
+    net.twse.screen_override["daily_20261204"] = _drop_close_column("20261204")
+    assert screen(tmp_path, net) == 0
+
+
+def test_close_column_missing_exit_1_with_price_config(tmp_path, capsys):
+    write_config(tmp_path, "[price]\nmax = 100\n")
+    net = FakeNet()
+    net.twse.screen_override["daily_20261204"] = _drop_close_column("20261204")
+    assert screen(tmp_path, net) == 1
+    assert "每日收盤行情缺少「收盤價」欄位：2026-12-04，無法套用股價條件" in capsys.readouterr().err
+    assert net.finmind.requests == []
+
+
+def _bwibbu_without_yield():
+    body = load_fixture("bwibbu_all_24_17.json")
+    for r in body:
+        r.pop("DividendYield", None)
+    return body
+
+
+def test_yield_all_missing_ok_without_yield_config(tmp_path):
+    net = FakeNet()
+    net.twse.screen_override["bwibbu"] = _bwibbu_without_yield()
+    assert screen(tmp_path, net) == 0
+
+
+def test_yield_all_missing_exit_1_with_yield_config(tmp_path, capsys):
+    write_config(tmp_path, "[dividend_yield]\nmin = 3\n")
+    net = FakeNet()
+    net.twse.screen_override["bwibbu"] = _bwibbu_without_yield()
+    assert screen(tmp_path, net) == 1
+    assert "殖利率全部缺值，無法套用最低殖利率" in capsys.readouterr().err
+    assert net.finmind.requests == []
+
+
+def test_config_summary_full_precision(tmp_path, capsys):
+    write_config(tmp_path, "[per]\nmax = 12.345678\n")
+    assert screen(tmp_path, FakeNet()) == 0
+    assert "per.max = 12.345678" in capsys.readouterr().out
+
+
+def test_config_summary_without_config(tmp_path, capsys):
+    assert screen(tmp_path, FakeNet()) == 0
+    assert "篩選設定：未使用設定檔" in capsys.readouterr().out
+
+
+def test_config_user_filters_funnel_and_median(tmp_path):
+    """設定後漏斗多出使用者條件且照常勾稽；本益比中位數不變。"""
+    assert screen(tmp_path, FakeNet()) == 0
+    before = facts(tmp_path)
+    write_config(tmp_path, "[per]\nmax = 12\n[dividend_yield]\nmin = 3\n")
+    assert screen(tmp_path, FakeNet()) == 0
+    after = facts(tmp_path)
+    fa = after["facts"]
+    assert fa["funnel.per_above_max"]["value"] + fa["funnel.low_yield"]["value"] > 0
+    assert fa["funnel.scope"]["value"] == before["facts"]["funnel.scope"]["value"]
+    assert fa["funnel.no_per"]["value"] == before["facts"]["funnel.no_per"]["value"]
+    medians = lambda f: {k: v["value"] for k, v in f["facts"].items() if k.endswith("_median")}
+    common = set(medians(before)) & set(medians(after))
+    assert all(medians(before)[k] == medians(after)[k] for k in common)
+    for k, v in fa.items():
+        if k.endswith(".per"):
+            assert v["value"] <= 12

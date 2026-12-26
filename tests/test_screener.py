@@ -688,3 +688,133 @@ def test_income_period_previous_year_used_as_latest():
     inc = pd.DataFrame([("1", 2026, 3, -5.0)], columns=["code", "year", "quarter", "operating_income"])
     r = s.stage1(s.Universe([comp("1")], {}), val, inc, turnover).rows[0]
     assert (r.income_period, r.excluded) == ((2026, 3), s.OPERATING_LOSS)
+
+
+# ---- 使用者篩選條件（設定檔） ----
+
+from stock_report.metrics.screen_config import ScreenConfig, parse  # noqa: E402
+
+
+def run_user(rows, cfg: ScreenConfig, closes=None, yields=None, companies=None):
+    """rows 同 frames()；closes 為 {代號: 收盤價}，yields 為 {代號: 殖利率}。"""
+    val, inc, turnover = frames(rows)
+    val["dividend_yield"] = [(yields or {}).get(c) for c in val["code"]]
+    closes = {c: (p, BASE) for c, p in (closes or {}).items()}
+    companies = companies or [comp(c) for c, *_ in rows]
+    return s.stage1(s.Universe(companies, {}), val, inc, turnover, cfg, closes)
+
+
+def reason(s1, code):
+    return next(r for r in s1.rows if r.code == code).excluded
+
+
+CHEAP = (8.0, 0.8, 100, 10**6)  # 本益比、股價淨值比、營業利益、每日成交股數
+
+
+def test_user_filter_none_by_default():
+    rows = [(str(i), 10 + i, 1 + i / 10, 100, 10**6) for i in range(6)]
+    a = run_stage1([comp(c) for c, *_ in rows], rows)
+    b = run_user(rows, ScreenConfig())
+    assert [r.excluded for r in a.rows] == [r.excluded for r in b.rows]
+    assert s.active_user_reasons(ScreenConfig()) == ()
+
+
+def test_user_filter_per_equal_max_kept():
+    """spec「本益比剛好等於上限」。"""
+    rows = [("1", 15.0, 0.5, 100, 10**6), ("2", 15.01, 0.5, 100, 10**6)] + [(str(i), 30, 3, 100, 10**6) for i in range(3, 8)]
+    s1 = run_user(rows, parse({"per": {"max": 15}}, None))
+    assert reason(s1, "1") is None and reason(s1, "2") == s.PER_ABOVE_MAX
+
+
+def test_user_filter_yield_blank_excluded():
+    """spec「殖利率空白」「殖利率門檻」（2.99% 未達 3%）；剛好 3% 保留。"""
+    rows = [(c, 8, 0.5, 100, 10**6) for c in "123"] + [(str(i), 30, 3, 100, 10**6) for i in range(4, 9)]
+    s1 = run_user(rows, parse({"dividend_yield": {"min": 3}}, None), yields={"1": None, "2": 2.99, "3": 3.0})
+    assert reason(s1, "1") == s.LOW_YIELD and reason(s1, "2") == s.LOW_YIELD and reason(s1, "3") is None
+
+
+def test_user_filter_yield_not_set_zero_ok():
+    """spec「未設定殖利率」：殖利率 0 不排除，也不列入使用者條件。"""
+    rows = [("1", 8, 0.5, 100, 10**6)] + [(str(i), 30, 3, 100, 10**6) for i in range(2, 7)]
+    s1 = run_user(rows, ScreenConfig(), yields={"1": 0.0})
+    assert reason(s1, "1") is None and s.LOW_YIELD not in s.active_user_reasons(s1.config)
+
+
+def test_user_filter_existing_reason_first():
+    """spec「既有原因優先」：收盤價 600 元超過上限，但成交金額不足，只計入成交金額不足。"""
+    s1 = run_user([("1", 8, 0.5, 100, 10)], parse({"price": {"max": 100}}, None), closes={"1": 600})
+    assert reason(s1, "1") == s.LOW_TURNOVER
+
+
+def test_user_filter_industry_only():
+    """spec「只看特定產業」：鋼鐵工業的公司排除為產業別不在設定範圍。"""
+    companies = [comp("1", "10"), comp("2", "24")]
+    companies[0] = ListedCompany("1", "鋼", "鋼鐵工業", None, None, "10", 1000)
+    s1 = run_user([("1", *CHEAP), ("2", *CHEAP)], parse({"industry": {"only": ["半導體業", "電子零組件業"]}}, None), companies=companies)
+    assert reason(s1, "1") == s.INDUSTRY_FILTERED and reason(s1, "2") != s.INDUSTRY_FILTERED
+
+
+def test_user_filter_industry_exclude():
+    s1 = run_user([("1", *CHEAP)], parse({"industry": {"exclude": ["半導體業"]}}, None))
+    assert reason(s1, "1") == s.INDUSTRY_FILTERED
+
+
+def test_user_filter_price_range_and_no_price():
+    rows = [(c, 8, 0.5, 100, 10**6) for c in "12345"] + [(str(i), 30, 3, 100, 10**6) for i in range(6, 11)]
+    cfg = parse({"price": {"min": 10, "max": 100}}, None)
+    s1 = run_user(rows, cfg, closes={"1": 9.99, "2": 10, "3": 100, "4": 100.5, **{str(i): 50 for i in range(6, 11)}})
+    assert [reason(s1, c) for c in "12345"] == [s.PRICE_OUT_OF_RANGE, None, None, s.PRICE_OUT_OF_RANGE, s.NO_PRICE]
+
+
+def test_user_filter_price_equal_bounds():
+    """spec「上下限相同」：price.min = price.max = 100 時只保留收盤價剛好 100 元的公司。"""
+    rows = [(c, 8, 0.5, 100, 10**6) for c in "123"] + [(str(i), 30, 3, 100, 10**6) for i in range(4, 9)]
+    cfg = parse({"price": {"min": 100, "max": 100}}, None)
+    s1 = run_user(rows, cfg, closes={"1": 99.99, "2": 100, "3": 100.01, **{str(i): 100 for i in range(4, 9)}})
+    assert [reason(s1, c) for c in "123"] == [s.PRICE_OUT_OF_RANGE, None, s.PRICE_OUT_OF_RANGE]
+
+
+def test_user_filter_no_price_only_when_price_set():
+    s1 = run_user([("1", *CHEAP)], parse({"per": {"max": 20}}, None))
+    assert reason(s1, "1") != s.NO_PRICE
+
+
+def test_user_filter_order():
+    """產業別 → 查無股價 → 股價範圍 → 本益比上限 → 殖利率，第一個不符合的即為原因。"""
+    cfg = parse({"industry": {"exclude": ["半導體業"]}, "price": {"max": 5}, "per": {"max": 1}, "dividend_yield": {"min": 9}}, None)
+    assert reason(run_user([("1", *CHEAP)], cfg, closes={"1": 50}), "1") == s.INDUSTRY_FILTERED
+    cfg = parse({"price": {"max": 5}, "per": {"max": 1}, "dividend_yield": {"min": 9}}, None)
+    assert reason(run_user([("1", *CHEAP)], cfg), "1") == s.NO_PRICE
+    assert reason(run_user([("1", *CHEAP)], cfg, closes={"1": 50}), "1") == s.PRICE_OUT_OF_RANGE
+    cfg = parse({"per": {"max": 1}, "dividend_yield": {"min": 9}}, None)
+    assert reason(run_user([("1", *CHEAP)], cfg), "1") == s.PER_ABOVE_MAX
+    assert s.active_user_reasons(parse({"price": {"min": 1}, "dividend_yield": {"min": 1}}, None)) == (s.NO_PRICE, s.PRICE_OUT_OF_RANGE, s.LOW_YIELD)
+
+
+def test_user_filter_records_close_and_yield():
+    s1 = run_user([("1", *CHEAP)], ScreenConfig(), closes={"1": 45.2}, yields={"1": 4.35})
+    r = s1.rows[0]
+    assert (r.close, r.close_date, r.dividend_yield) == (45.2, BASE, 4.35)
+
+
+def test_median_unaffected_by_user_filters():
+    """spec「使用者篩選條件不影響中位數」：設定前後每個產業別與全市場中位數相同。"""
+    companies = [comp(str(i), "24" if i < 8 else "10") for i in range(14)]
+    rows = [(str(i), 5 + i * 1.5, 0.4 + i / 10, 100, 10**6) for i in range(14)]
+    closes = {str(i): 20 + i * 15 for i in range(14)}
+    base = run_user(rows, ScreenConfig(), closes=closes, companies=companies)
+    cfg = parse({"price": {"max": 100}, "industry": {"only": ["半導體業"]}}, None)
+    filtered = run_user(rows, cfg, closes=closes, companies=companies)
+    assert any(r.excluded in s.USER_REASONS for r in filtered.rows)
+    assert base.medians == filtered.medians and base.market == filtered.market
+
+
+def test_rank_top_20():
+    """spec「前 20 名」：31 家評分，前 20 名之外 11 家。"""
+    ranked = s.rank([cand(f"{i:04d}", float(i)) for i in range(31)])
+    top = parse({"report": {"top": 20}}, None).top
+    assert len(ranked[:top]) == 20 and len(ranked[top:]) == 11 and ranked[19].rank == 20
+
+
+def test_param_labels_no_top():
+    assert "前幾名" not in dict(s.param_labels())

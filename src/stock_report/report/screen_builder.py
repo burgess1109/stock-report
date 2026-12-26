@@ -10,8 +10,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from stock_report.data.models import DatasetResult, DatasetStatus, success_text
 from stock_report.data.twse import LISTING_SOURCE, DailyTurnover
-from stock_report.metrics import fundamentals
+from stock_report.metrics import fundamentals, screen_config
 from stock_report.metrics import screener as sc
+from stock_report.metrics.screen_config import ScreenConfig
 from stock_report.report.builder import _env
 
 TITLE = "估值偏低候選排序"
@@ -48,14 +49,20 @@ def _wan(yuan: float) -> str:
     return f"{yuan / 1e4:,.0f} 萬元"
 
 
-def formulas() -> list[tuple[str, str]]:
-    """附錄的公式說明；門檻一律由 sc.PARAMS 產生，參數改變時文字跟著改變。"""
+def formulas(cfg: ScreenConfig | None = None) -> list[tuple[str, str]]:
+    """附錄的公式說明；門檻一律由 sc.PARAMS 與設定產生，參數改變時文字跟著改變。"""
     P, W = sc.PARAMS, sc.PARAMS["weights"]
+    cfg = cfg or ScreenConfig()
     return [
         ("篩選範圍", "證交所上市公司清單，不含上櫃、興櫃公司；排除金融保險業（產業別 17）與存託憑證（產業別 91）"),
         ("篩選基準日", "每日收盤行情已發布的最新交易日：先取加權指數的最新交易日，該日每日收盤行情尚未發布時改用前一個交易日，只退回一次"),
         ("初篩排除條件", "依序檢查，第一個不符合的條件即為排除原因：無本益比（空白或 ≤ 0）→ 無股價淨值比（空白或 ≤ 0）→ "
-         f"近 {P['turnover_days']} 日成交金額中位數 < {_wan(P['min_turnover'])} → 最新一期累計營業利益 ≤ 0 → 營業利益空白或無法解析 → 一般業綜合損益表中查無該公司"),
+         f"近 {P['turnover_days']} 日成交金額中位數 < {_wan(P['min_turnover'])} → 最新一期累計營業利益 ≤ 0 → 營業利益空白或無法解析 → 一般業綜合損益表中查無該公司；"
+         "之後依序檢查設定檔有設定的使用者篩選條件：產業別 → 查無股價 → 股價範圍 → 本益比上限 → 最低殖利率"),
+        ("使用者篩選條件", "只在設定檔有設定時檢查，上下限本身符合條件，比較時用原始數值；被排除的公司仍納入產業與全市場中位數的母體。"
+         "股價為篩選基準日的收盤價（未還原除權息），當日無成交時用近 "
+         f"{P['turnover_days']} 個交易日中最近一個收盤價；殖利率為證交所 BWIBBU_ALL 提供的殖利率（以最近一年度現金股利計算），"
+         "空白或 0 視為未達門檻"),
         (f"近 {P['turnover_days']} 日成交金額中位數", f"篩選基準日起往前 {P['turnover_days']} 個交易日（含篩選基準日）每日成交金額的中位數，"
          f"即由小到大排序後第 {P['turnover_days'] // 2} 與第 {P['turnover_days'] // 2 + 1} 個值的平均；"
          f"某日查無該公司或成交金額為 0 時以 0 計，仍納入 {P['turnover_days']} 個值；交易日以加權指數為準"),
@@ -102,7 +109,7 @@ def formulas() -> list[tuple[str, str]]:
          "判斷所需數值缺值時為「無法判斷」"),
         ("風險等級", "依序判斷，不影響分數與排名：2 個以上風險標記成立為「高」；1 個標記成立、有標記無法判斷，"
          f"或近 {P['turnover_days']} 日成交金額中位數（四捨五入到萬元）< {_wan(P['low_liquidity_turnover'])}為「中」；其餘為「低」"),
-        ("排序", f"依總分由高到低，同分依代號由小到大；前 {P['top']} 名列入排序，其餘列為其他評分候選"),
+        ("排序", f"依總分由高到低，同分依代號由小到大；前 {cfg.top} 名列入排序，其餘列為其他評分候選"),
     ]
 RISK_CLASS = {"低": "low", "中": "mid", "高": "high"}
 QUOTA_REASON = "FinMind 請求額度已用完"
@@ -146,6 +153,7 @@ def funnel(inp: ScreenInput) -> list[tuple[str, str, int]]:
         ("operating_loss", f"初篩排除：{sc.OPERATING_LOSS}", s1.count(sc.OPERATING_LOSS)),
         ("no_operating_income", f"初篩排除：{sc.NO_OPERATING_INCOME}", s1.count(sc.NO_OPERATING_INCOME)),
         ("no_income", f"初篩排除：{sc.NO_INCOME}", s1.count(sc.NO_INCOME)),
+        *((USER_KEYS[r], f"初篩排除：{r}", s1.count(r)) for r in sc.active_user_reasons(s1.config)),
         ("not_cheap", f"初篩排除：{sc.NOT_CHEAP}", s1.count(sc.NOT_CHEAP)),
         ("passed", "通過初篩", len(s1.passed)),
         ("checked", "已檢查", len(cands)),
@@ -165,7 +173,11 @@ class FunnelMismatchError(RuntimeError):
 
 
 # 漏斗的分組；funnel() 新增排除原因時要加入對應的組，test_funnel_keys_grouped 會檢查
-STAGE1_EXCLUDED = ("no_per", "no_pbr", "low_turnover", "operating_loss", "no_operating_income", "no_income", "not_cheap")
+USER_KEYS = {
+    sc.INDUSTRY_FILTERED: "industry_filtered", sc.NO_PRICE: "no_price", sc.PRICE_OUT_OF_RANGE: "price_out_of_range",
+    sc.PER_ABOVE_MAX: "per_above_max", sc.LOW_YIELD: "low_yield",
+}
+STAGE1_EXCLUDED = ("no_per", "no_pbr", "low_turnover", "operating_loss", "no_operating_income", "no_income", *USER_KEYS.values(), "not_cheap")
 STAGE2_EXCLUDED = ("excluded_oi_ttm", "excluded_net_loss", "excluded_roe", "excluded_cash")
 FUNNEL_RELATIONS = [
     ("上市公司清單", "listed", "排除金融保險業、存託憑證與篩選範圍合計", ("excluded_financial", "excluded_dr", "scope")),
@@ -179,10 +191,12 @@ FUNNEL_RELATIONS = [
 def check_funnel(rows: list[tuple[str, str, int]]) -> None:
     """依 screen-report「漏斗家數勾稽」檢查四個關係；不成立時拋出 FunnelMismatchError，列出每個不成立的關係。"""
     n = {key: count for key, _, count in rows}
+    # 只有未設定的使用者篩選條件不在漏斗中，以 0 計；其餘項目缺漏時拋出 KeyError，避免漏列卻剛好為 0 而沒發現
+    get = lambda k: n.get(k, 0) if k in USER_KEYS.values() else n[k]  # noqa: E731
     errors = [
-        f"{label} {n[key]} 家 ≠ {parts_label} {sum(n[k] for k in parts)} 家"
+        f"{label} {n[key]} 家 ≠ {parts_label} {sum(get(k) for k in parts)} 家"
         for label, key, parts_label, parts in FUNNEL_RELATIONS
-        if n[key] != sum(n[k] for k in parts)
+        if n[key] != sum(get(k) for k in parts)
     ]
     if errors:
         raise FunnelMismatchError("漏斗家數不一致：" + "；".join(errors))
@@ -194,7 +208,7 @@ def candidate_row(c: sc.Candidate) -> dict:
         "rank": c.rank, "code": c.code, "name": row.name, "industry": row.industry,
         "score": r.score, "score_val": r.score_val, "score_quality": r.score_quality, "score_trend": r.score_trend,
         "per": row.per, "pbr": row.pbr, "per_median": row.per_median, "pbr_median": row.pbr_median, "rel_val": row.rel_val,
-        "rel_val_avg": row.rel_val_avg,
+        "rel_val_avg": row.rel_val_avg, "close": row.close, "close_date": row.close_date, "dividend_yield": row.dividend_yield,
         "per_pct_10y": m.per_pct_10y, "pbr_pct_10y": m.pbr_pct_10y, "per_date": m.per_date,
         "roe": m.roe, "roe_3y_avg": m.roe_3y_avg, "roe_quality": m.roe_quality, "roe_years_note": m.roe_years_note,
         "roe_years_used": m.roe_years_used, "roe_change": m.roe_change, "ocf_to_profit": m.ocf_to_profit,
@@ -292,7 +306,8 @@ def build_screen_context(inp: ScreenInput) -> dict:
     check_funnel(rows)
     ranked = [c for c in inp.candidates if c.rank is not None]
     ranked.sort(key=lambda c: c.rank)
-    top, rest = ranked[: sc.PARAMS["top"]], ranked[sc.PARAMS["top"]:]
+    cfg = inp.stage1.config
+    top, rest = ranked[: cfg.top], ranked[cfg.top:]
     others = [candidate_row(c) for c in sorted((c for c in inp.candidates if c.rank is None), key=lambda c: (c.result.status, c.code))]
     others += [{"code": r.code, "name": r.name, "status": "未檢查", "reason": QUOTA_REASON} for r in inp.not_checked]
     val_date = inp.valuation.meta.latest_date
@@ -324,7 +339,11 @@ def build_screen_context(inp: ScreenInput) -> dict:
         "version_note": VERSION_NOTE,
         "datasets": datasets(inp),
         "finmind_datasets": FINMIND_LABELS,
-        "formulas": formulas(),
+        "formulas": formulas(cfg),
+        "top_n": cfg.top,
+        "config_path": cfg.path,
+        "config": cfg.as_dict(),
+        "config_rows": config_rows(cfg),
         "turnover_days": inp.stage1.days,
         "trend_floor": sc.PARAMS["trend_floor"],
         "quality_cap": sc.PARAMS["partial_quality_cap"],
@@ -334,6 +353,14 @@ def build_screen_context(inp: ScreenInput) -> dict:
         "max_checked": sc.PARAMS["max_checked"],
         "min_valuation_years": sc.PARAMS["min_valuation_years"],
     }
+
+
+def config_rows(cfg: ScreenConfig) -> list[tuple[str, str, str]]:
+    """篩選設定表：(設定名稱, 使用的值, 來源)；未設定的上下限為「不限」。"""
+    return [
+        (name, screen_config.display(cfg, attr, unit), "設定檔" if name in cfg.explicit else "預設")
+        for name, attr, unit in screen_config.ITEMS
+    ]
 
 
 def render(context: dict) -> str:

@@ -614,3 +614,167 @@ def test_finmind_fetched_range_with_failures():
     inp = type("Inp", (), {"finmind": {"2002": {"a": fail}}})()
     row = screen_builder.finmind_row(inp)
     assert (row["fetched_text"], row["status"]) == (None, "共 0 個資料集，來自快取 0 個；無法取得 1 個")
+
+
+# ---- 篩選設定 ----
+
+
+def made_with(tmp_path, monkeypatch, config: str):
+    """以 tmp_path/screen.toml 產生篩選報告；回傳 (報告路徑, facts.json 內容)。"""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "screen.toml").write_text(config, encoding="utf-8")
+    assert main(["screen", "--cache-dir", str(tmp_path / "cache")], http=FakeNet().client(),
+                now=lambda: NOW, sleep=lambda s: None) == 0
+    report = tmp_path / "reports" / "screen_2026-12-04.html"
+    return report, json.loads(report.with_name("screen_2026-12-04.facts.json").read_text(encoding="utf-8"))
+
+
+def section(page: str, name: str) -> str:
+    return page.split(f'data-section="{name}"')[1].split("</section>")[0]
+
+
+def test_top_15_cards_and_rest(tmp_path, monkeypatch):
+    """spec「前 15 名」：區塊標題、15 張卡片，其餘從第 16 名開始。"""
+    report, doc = made_with(tmp_path, monkeypatch, "[report]\ntop = 15\n")
+    page = report.read_text(encoding="utf-8")
+    assert "<h2>前 15 名</h2>" in page and page.count('<div class="card"') == 15 and len(doc["top"]) == 15
+    rest = section(page, "rest")
+    assert "第 16 名以後" in rest and re.search(r"<tr><td>16</td>", rest)
+    assert "由 AI 替前 15 名寫出" in page and "前 10 名" not in page
+
+
+def test_top_default_title(made):
+    page = made[0].read_text(encoding="utf-8")
+    assert "<h2>前 10 名</h2>" in page and "第 11 名以後" in page
+
+
+def test_template_has_no_fixed_top_count():
+    text = (Path(screen_builder.__file__).parent / "templates" / "screen.html.j2").read_text(encoding="utf-8")
+    assert "10 名" not in text
+
+
+def test_config_table_with_file(tmp_path, monkeypatch):
+    """spec「使用設定檔」。"""
+    report, _ = made_with(tmp_path, monkeypatch, "[report]\ntop = 15\n[per]\nmax = 12\n")
+    method = section(report.read_text(encoding="utf-8"), "method")
+    assert "設定檔：screen.toml" in method and str(tmp_path) not in method
+    rows = dict((m.group(1), (m.group(2), m.group(3))) for m in re.finditer(
+        r"<tr><td>([a-z_.]+)</td><td[^>]*>([^<]*)</td><td>([^<]*)</td></tr>", method))
+    assert rows["report.top"] == ("15 名", "設定檔") and rows["per.max"] == ("12 倍", "設定檔")
+    assert rows["price.min"] == ("不限", "預設") and rows["industry.only"] == ("不限", "預設")
+
+
+def test_config_table_without_file(made):
+    """spec「未使用設定檔」。"""
+    method = section(made[0].read_text(encoding="utf-8"), "method")
+    assert "未使用設定檔" in method
+    sources = re.findall(r"<tr><td>[a-z_.]+</td><td[^>]*>[^<]*</td><td>([^<]*)</td></tr>", method)
+    assert len(sources) == 7 and set(sources) == {"預設"}
+    assert "<td>report.top</td><td style=\"text-align:left\">10 名</td>" in method
+
+
+def test_funnel_check_strict_for_fixed_keys():
+    """只有使用者篩選條件可以不在漏斗中；固定項目漏列時報錯，即使家數剛好為 0。"""
+    rows = [("listed", "", 1), ("excluded_financial", "", 0), ("excluded_dr", "", 0), ("scope", "", 1),
+            ("no_per", "", 0), ("no_pbr", "", 0), ("low_turnover", "", 0), ("operating_loss", "", 0),
+            ("no_operating_income", "", 0), ("not_cheap", "", 1), ("passed", "", 0),
+            ("checked", "", 0), ("over_limit", "", 0), ("not_checked", "", 0),
+            ("excluded_oi_ttm", "", 0), ("excluded_net_loss", "", 0), ("excluded_roe", "", 0), ("excluded_cash", "", 0),
+            ("unscored", "", 0), ("scored", "", 0)]  # 少了 no_income；使用者條件全部未列出
+    with pytest.raises(KeyError, match="no_income"):
+        screen_builder.check_funnel(rows)
+    screen_builder.check_funnel(rows + [("no_income", "", 0)])  # 補上後通過，使用者條件以 0 計
+
+
+def test_funnel_user_reasons_only_when_set(tmp_path, monkeypatch):
+    report, doc = made_with(tmp_path, monkeypatch, "[dividend_yield]\nmin = 3\n")
+    funnel = section(report.read_text(encoding="utf-8"), "funnel")
+    assert "初篩排除：殖利率未達門檻" in funnel and "查無股價" not in funnel and "本益比高於上限" not in funnel
+    n = {k.split(".", 1)[1]: v["value"] for k, v in doc["facts"].items() if k.startswith("funnel.")}
+    assert n["low_yield"] > 0
+    assert n["scope"] == sum(n.get(k, 0) for k in screen_builder.STAGE1_EXCLUDED) + n["passed"]
+    used = {key for _, key, _, parts in screen_builder.FUNNEL_RELATIONS for key in (key, *parts)}
+    assert set(n) <= used
+
+
+def test_card_shows_close_and_yield(made):
+    page = made[0].read_text(encoding="utf-8")
+    code = made[1]["top"][0]["code"]
+    card = page.split(f'<div class="card" data-code="{code}">')[1].split("<!--AI-SCREEN")[0]
+    fact = made[1]["facts"][f"s.{code}.close"]
+    assert "<td>收盤價</td>" in card and "<td>殖利率</td>" in card and "未還原除權息" in card
+    assert fact["unit"] == "元" and fact["value"] is not None and fact["date"] == "2026-12-04"
+
+
+def test_card_close_date_differs(made, tmp_path):
+    """spec「卡片顯示收盤價的日期」「收盤價代號」：第 1 名在篩選基準日無成交時，改用 2026-12-03 的收盤價並標示日期。"""
+    from twse_helpers import daily_all_payload
+
+    code = made[1]["top"][0]["code"]
+    body = daily_all_payload("20261204")
+    for t in body["tables"]:
+        if "每日收盤行情" in str(t.get("title")):
+            ci, pi = t["fields"].index("證券代號"), t["fields"].index("收盤價")
+            for r in t["data"]:
+                if r[ci] == code:
+                    r[pi] = "--"
+    prev = next(r for t in daily_all_payload("20261203")["tables"] if "每日收盤行情" in str(t.get("title"))
+                for r in t["data"] if r[0] == code)
+    net = FakeNet()
+    net.twse.screen_override["daily_20261204"] = body
+    assert screen(tmp_path / "second", net) == 0
+    out = tmp_path / "second" / "out"
+    doc = json.loads((out / "screen.facts.json").read_text(encoding="utf-8"))
+    fact = doc["facts"][f"s.{code}.close"]
+    assert fact["date"] == "2026-12-03" and fact["value"] == float(prev[8].replace(",", "")) and "篩選基準日無成交" in fact["note"]
+    page = (out / "screen.html").read_text(encoding="utf-8")
+    card = page.split(f'<div class="card" data-code="{code}">')[1].split("<!--AI-SCREEN")[0]
+    assert "2026-12-03<span class=\"note\">（篩選基準日無成交）</span>" in card
+
+
+def test_facts_close_and_yield_codes(made):
+    """spec「殖利率代號」：沒有設定檔時也列出。"""
+    facts = made[1]["facts"]
+    for t in made[1]["top"]:
+        assert facts[f"s.{t['code']}.dividend_yield"]["unit"] == "%"
+        assert f"s.{t['code']}.close" in facts
+
+
+def test_facts_records_config(tmp_path, monkeypatch):
+    """spec「記錄設定」：top 20 個元素，config 記錄設定。"""
+    _, doc = made_with(tmp_path, monkeypatch, "[report]\ntop = 20\n")
+    assert len(doc["top"]) == 20 and doc["config"]["path"] == "screen.toml" and doc["config"]["top"] == 20
+    assert doc["config"]["price_min"] is None and doc["schema_version"] == 3
+
+
+def test_analysis_count_follows_top(tmp_path, monkeypatch):
+    """top 15 家時只寫 10 段會失敗，錯誤訊息列出應為 15 家；寫滿 15 段則通過。"""
+    _, doc = made_with(tmp_path, monkeypatch, "[report]\ntop = 15\n")
+    assert check(doc, analysis_text(doc)).issues == []
+    short = dict(doc, top=doc["top"][:10])
+    msgs = [i.message for i in check(doc, analysis_text(short)).issues]
+    assert "段落家數必須與排名相同：應為 15 家，目前為 10 家" in msgs
+
+
+def test_render_top_15(tmp_path, monkeypatch, capsys):
+    report, doc = made_with(tmp_path, monkeypatch, "[report]\ntop = 15\n")
+    a = tmp_path / "a.md"
+    a.write_text(analysis_text(doc), encoding="utf-8")
+    assert run_render(tmp_path, "--analysis", str(a)) == 0
+    page = report.with_name("screen_2026-12-04_ai.html").read_text(encoding="utf-8")
+    assert page.count("AI 生成｜模型：test-model") == 15 and "<!--AI-SCREEN:" not in page
+
+
+def test_render_old_facts_without_config(made, tmp_path, capsys):
+    """spec「加入設定功能前的篩選報告」：沒有 config 的 facts.json 照常 render。"""
+    report, doc = made
+    path = report.with_name("screen_2026-12-04.facts.json")
+    old = json.loads(path.read_text(encoding="utf-8"))
+    del old["config"]
+    text = render.fx.dumps(old)
+    path.write_text(text, encoding="utf-8")
+    page = report.read_text(encoding="utf-8")
+    report.write_text(re.sub(r'(<meta name="facts-sha256" content=")[0-9a-f]{64}', r"\g<1>" + render.fx.sha256(text), page), encoding="utf-8")
+    a = tmp_path / "a.md"
+    a.write_text(analysis_text(doc), encoding="utf-8")
+    assert run_render(tmp_path, "--analysis", str(a)) == 0
